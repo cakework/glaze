@@ -1,0 +1,14 @@
+node_modules/
+dist/
+bundle/
+dist-catalog/
+tmp/
+.superpowers/
+result
+result-*
+*.tgz
+.DS_Store
+!icons/
+!src/icons/
+!src/icons/**
+
