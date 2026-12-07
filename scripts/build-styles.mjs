@@ -7,7 +7,10 @@ const srcStylesDir = resolve(rootDir, "src/styles");
 const distDir = resolve(rootDir, "dist");
 const distFontsDir = resolve(distDir, "fonts");
 
-const FONT_PACKAGES = ["@fontsource-variable/inter", "@fontsource-variable/jetbrains-mono"];
+const FONT_PACKAGES = [
+  { pkg: "@fontsource-variable/geist", entry: "index.css" },
+  { pkg: "@fontsource-variable/geist-mono", entry: "index.css" },
+];
 
 function buildStyles() {
   mkdirSync(distFontsDir, { recursive: true });
@@ -18,9 +21,9 @@ function buildStyles() {
   const fontCssChunks = [];
   const copiedFiles = new Set();
 
-  for (const pkg of FONT_PACKAGES) {
+  for (const { pkg, entry } of FONT_PACKAGES) {
     const pkgDir = resolve(rootDir, "node_modules", pkg);
-    const cssPath = resolve(pkgDir, "index.css");
+    const cssPath = resolve(pkgDir, entry);
     const rawCss = readFileSync(cssPath, "utf8");
 
     const rewrittenCss = rawCss.replace(
@@ -41,7 +44,7 @@ function buildStyles() {
   if (/https?:\/\//i.test(combinedFontsCss)) {
     throw new Error("dist/fonts.css must not contain external URLs.");
   }
-  if (/@fontsource-variable\//.test(combinedFontsCss)) {
+  if (/@fontsource(?:-variable)?\//.test(combinedFontsCss)) {
     throw new Error("dist/fonts.css must not contain bare npm specifiers.");
   }
 

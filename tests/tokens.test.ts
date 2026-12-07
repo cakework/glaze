@@ -89,15 +89,72 @@ function extractBlock(css: string, marker: string): string {
   throw new Error(`Unclosed block for marker: ${marker}`);
 }
 
+function normalizeCssValue(value: string): string {
+  return value
+    .trim()
+    .replace(/\s+/g, " ")
+    .replace(/\(\s+/g, "(")
+    .replace(/\s+\)/g, ")")
+    .replace(/\s+,/g, ",");
+}
+
 function parseCustomProps(block: string): Record<string, string> {
   const props: Record<string, string> = {};
   const regex = /(--gz-[a-z0-9_-]+)\s*:\s*([^;]+);/gi;
   let match: RegExpExecArray | null = regex.exec(block);
   while (match !== null) {
-    props[match[1]] = match[2].trim().replace(/\s+/g, " ");
+    props[match[1]] = normalizeCssValue(match[2]);
     match = regex.exec(block);
   }
   return props;
+}
+
+function splitLightDark(value: string): [string, string] {
+  const normalized = normalizeCssValue(value);
+  if (!normalized.toLowerCase().startsWith("light-dark(") || !normalized.endsWith(")")) {
+    throw new Error(`Expected light-dark(...) value, got: ${value}`);
+  }
+  const inner = normalized.slice("light-dark(".length, -1);
+  let depth = 0;
+  let splitIndex = -1;
+  for (let i = 0; i < inner.length; i++) {
+    const ch = inner[i];
+    if (ch === "(") {
+      depth++;
+    } else if (ch === ")") {
+      depth--;
+    } else if (ch === "," && depth === 0) {
+      if (splitIndex !== -1) {
+        throw new Error(`Multiple top-level commas in light-dark(): ${value}`);
+      }
+      splitIndex = i;
+    }
+  }
+  if (depth !== 0 || splitIndex === -1) {
+    throw new Error(`Malformed light-dark() value: ${value}`);
+  }
+  return [inner.slice(0, splitIndex).trim(), inner.slice(splitIndex + 1).trim()];
+}
+
+function parseColorThemeMaps(block: string): {
+  light: Record<string, string>;
+  dark: Record<string, string>;
+  raw: Record<string, string>;
+} {
+  const raw = parseCustomProps(block);
+  const light: Record<string, string> = {};
+  const dark: Record<string, string> = {};
+  for (const [token, value] of Object.entries(raw)) {
+    if (value.toLowerCase().startsWith("light-dark(")) {
+      const [lightValue, darkValue] = splitLightDark(value);
+      light[token] = lightValue;
+      dark[token] = darkValue;
+    } else {
+      light[token] = value;
+      dark[token] = value;
+    }
+  }
+  return { light, dark, raw };
 }
 
 function extractSurfaceFallback(value: string | undefined): string | undefined {
@@ -115,13 +172,27 @@ function extractSurfaceFallback(value: string | undefined): string | undefined {
   }
 }
 
+const COLOR_THEME_SELECTOR = ':root,\n[data-theme="light"],\n[data-theme="dark"] {';
+
+const NON_COLOR_THEME_TOKENS = [
+  "--gz-shadow-xs",
+  "--gz-shadow-sm",
+  "--gz-shadow-md",
+  "--gz-shadow-inset",
+  "--gz-shadow-solid",
+  "--gz-shadow-solid-active",
+  "--gz-glaze-sheen",
+] as const;
+
 const EXPECTED_LIGHT: Record<string, string> = {
   "--gz-bg-canvas": "#FFFFFF",
-  "--gz-bg-subtle": "#F8F8F9",
-  "--gz-bg-surface": "#F1F1F4",
+  "--gz-bg-subtle": "#F6F6F7",
+  "--gz-bg-surface": "#ECECEF",
   "--gz-bg-elevated": "#FFFFFF",
   "--gz-bg-hover": "rgba(17, 17, 19, 0.045)",
   "--gz-bg-active": "rgba(17, 17, 19, 0.08)",
+  "--gz-shadow-color": "color-mix(in oklab, var(--gz-bg-surface) 18%, #111113)",
+  "--gz-scrim": "rgba(17, 17, 19, 0.44)",
   "--gz-fg-primary": "#111113",
   "--gz-fg-secondary": "#52525B",
   "--gz-fg-muted": "#60606B",
@@ -133,10 +204,19 @@ const EXPECTED_LIGHT: Record<string, string> = {
   "--gz-ink-solid": "#141417",
   "--gz-ink-solid-hover": "#27272E",
   "--gz-ink-solid-fg": "#FFFFFF",
-  "--gz-ink-rim": "inset 0 1px 0 rgba(255, 255, 255, 0.16)",
-  "--gz-shadow-xs": "0 1px 1px rgba(17, 17, 19, 0.05)",
-  "--gz-shadow-sm": "0 1px 2px rgba(17, 17, 19, 0.07), 0 0 0 1px rgba(17, 17, 19, 0.06)",
-  "--gz-shadow-md": "0 8px 24px rgba(17, 17, 19, 0.12), 0 1px 2px rgba(17, 17, 19, 0.06)",
+  "--gz-shadow-xs":
+    "inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px color-mix(in oklab, var(--gz-shadow-color) 5%, transparent)",
+  "--gz-shadow-sm":
+    "inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 0 1px color-mix(in oklab, var(--gz-shadow-color) 7%, transparent), 0 1px 2px -0.5px color-mix(in oklab, var(--gz-shadow-color) 6%, transparent), 0 3px 6px -1px color-mix(in oklab, var(--gz-shadow-color) 4%, transparent)",
+  "--gz-shadow-md":
+    "inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 0 1px color-mix(in oklab, var(--gz-shadow-color) 7.5%, transparent), 0 4px 8px -2px color-mix(in oklab, var(--gz-shadow-color) 7%, transparent), 0 12px 24px -4px color-mix(in oklab, var(--gz-shadow-color) 10%, transparent), 0 24px 48px -12px color-mix(in oklab, var(--gz-shadow-color) 7%, transparent)",
+  "--gz-shadow-inset":
+    "inset 0 1px 1.5px color-mix(in oklab, var(--gz-shadow-color) 4.5%, transparent)",
+  "--gz-shadow-solid":
+    "inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px color-mix(in oklab, var(--gz-shadow-color) 10%, transparent)",
+  "--gz-shadow-solid-active": "inset 0 1px 1.5px rgba(0, 0, 0, 0.14)",
+  "--gz-glaze-sheen":
+    "linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 100%)",
   "--gz-success-fg": "#146C43",
   "--gz-success-bg": "#ECF8F2",
   "--gz-success-border": "rgba(20, 108, 67, 0.2)",
@@ -158,6 +238,8 @@ const EXPECTED_DARK: Record<string, string> = {
   "--gz-bg-elevated": "#202026",
   "--gz-bg-hover": "rgba(255, 255, 255, 0.055)",
   "--gz-bg-active": "rgba(255, 255, 255, 0.09)",
+  "--gz-shadow-color": "#000000",
+  "--gz-scrim": "rgba(0, 0, 0, 0.6)",
   "--gz-fg-primary": "#F2F2F5",
   "--gz-fg-secondary": "#A0A0AC",
   "--gz-fg-muted": "#8E8E9B",
@@ -169,10 +251,16 @@ const EXPECTED_DARK: Record<string, string> = {
   "--gz-ink-solid": "#EFEFF3",
   "--gz-ink-solid-hover": "#FFFFFF",
   "--gz-ink-solid-fg": "#111113",
-  "--gz-ink-rim": "none",
-  "--gz-shadow-xs": "none",
-  "--gz-shadow-sm": "0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.08)",
-  "--gz-shadow-md": "0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08)",
+  "--gz-shadow-xs": "inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 1px 2px rgba(0, 0, 0, 0.34)",
+  "--gz-shadow-sm":
+    "inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 0 0 1px rgba(255, 255, 255, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.44), 0 4px 10px -2px rgba(0, 0, 0, 0.32)",
+  "--gz-shadow-md":
+    "inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.09), 0 8px 18px -4px rgba(0, 0, 0, 0.52), 0 20px 40px -10px rgba(0, 0, 0, 0.58)",
+  "--gz-shadow-inset": "inset 0 1px 2px rgba(0, 0, 0, 0.28)",
+  "--gz-shadow-solid": "inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(0, 0, 0, 0.34)",
+  "--gz-shadow-solid-active": "inset 0 1px 1.5px rgba(0, 0, 0, 0.24)",
+  "--gz-glaze-sheen":
+    "linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 100%)",
   "--gz-success-fg": "#5AD19A",
   "--gz-success-bg": "rgba(45, 190, 125, 0.11)",
   "--gz-success-border": "rgba(90, 209, 154, 0.22)",
@@ -187,16 +275,34 @@ const EXPECTED_DARK: Record<string, string> = {
   "--gz-danger-solid-fg": "#FFFFFF",
 };
 
-const EXPECTED_SCALE_TOKENS: Record<string, string> = {
+const EXPECTED_LIGHT_ACCENT_TOKENS: Record<string, string> = {
   "--gz-accent": "var(--_gz-p-light, var(--gz-ink-solid))",
   "--gz-accent-hover":
-    "var( --gz-primary-hover-light, var(--gz-primary-hover, var(--_gz-p-light-hover, var(--gz-ink-solid-hover))) )",
+    "var(--gz-primary-hover-light, var(--gz-primary-hover, var(--_gz-p-light-hover, var(--gz-ink-solid-hover))))",
   "--gz-accent-fg": "var(--gz-primary-fg-light, var(--gz-primary-fg, var(--gz-ink-solid-fg)))",
-  "--gz-accent-bg": "color-mix(in srgb, var(--gz-accent) 7%, var(--gz-bg-canvas))",
-  "--gz-accent-border": "color-mix(in srgb, var(--gz-accent) 22%, transparent)",
-  "--gz-accent-text": "color-mix(in srgb, var(--gz-accent) 82%, #000000)",
-  "--gz-focus-ring": "color-mix(in srgb, var(--gz-accent) 28%, transparent)",
-  "--gz-selection-bg": "color-mix(in srgb, var(--gz-accent) 14%, transparent)",
+  "--gz-accent-bg": "color-mix(in oklab, var(--gz-accent) 7%, var(--gz-bg-canvas))",
+  "--gz-accent-border": "color-mix(in oklab, var(--gz-accent) 22%, transparent)",
+  "--gz-accent-text": "color-mix(in oklab, var(--gz-accent) 82%, #000000)",
+  "--gz-focus-ring": "color-mix(in oklab, var(--gz-accent) 28%, transparent)",
+  "--gz-danger-focus-ring": "color-mix(in oklab, var(--gz-danger-fg) 28%, transparent)",
+  "--gz-selection-bg": "color-mix(in oklab, var(--gz-accent) 14%, transparent)",
+};
+
+const EXPECTED_DARK_ACCENT_TOKENS: Record<string, string> = {
+  "--gz-accent": "var(--_gz-p-dark, var(--gz-ink-solid))",
+  "--gz-accent-hover":
+    "var(--gz-primary-hover-dark, var(--gz-primary-hover, var(--_gz-p-dark-hover, var(--gz-ink-solid-hover))))",
+  "--gz-accent-fg": "var(--gz-primary-fg-dark, var(--gz-primary-fg, var(--gz-ink-solid-fg)))",
+  "--gz-accent-bg": "color-mix(in oklab, var(--gz-accent) 13%, var(--gz-bg-canvas))",
+  "--gz-accent-border": "color-mix(in oklab, var(--gz-accent) 28%, transparent)",
+  "--gz-accent-text": "color-mix(in oklab, var(--gz-accent) 88%, #ffffff)",
+  "--gz-focus-ring": "color-mix(in oklab, var(--gz-accent) 28%, transparent)",
+  "--gz-danger-focus-ring": "color-mix(in oklab, var(--gz-danger-fg) 28%, transparent)",
+  "--gz-selection-bg": "color-mix(in oklab, var(--gz-accent) 14%, transparent)",
+};
+
+const EXPECTED_SCALE_TOKENS: Record<string, string> = {
+  "--gz-heading-weight": "560",
   "--gz-text-xs": "0.8125rem",
   "--gz-text-sm": "0.875rem",
   "--gz-text-base": "1rem",
@@ -204,6 +310,7 @@ const EXPECTED_SCALE_TOKENS: Record<string, string> = {
   "--gz-text-xl": "1.375rem",
   "--gz-text-2xl": "1.75rem",
   "--gz-text-3xl": "2.125rem",
+  "--gz-text-4xl": "2.75rem",
   "--gz-control-sm": "1.875rem",
   "--gz-control-md": "2.25rem",
   "--gz-control-lg": "2.625rem",
@@ -220,9 +327,10 @@ const EXPECTED_SCALE_TOKENS: Record<string, string> = {
   "--gz-space-12": "3rem",
   "--gz-space-16": "4rem",
   "--gz-radius-sm": "4px",
-  "--gz-radius-md": "6px",
-  "--gz-radius-lg": "10px",
+  "--gz-radius-md": "7px",
+  "--gz-radius-lg": "12px",
   "--gz-radius-full": "9999px",
+  "--gz-duration-press": "100ms",
   "--gz-duration-fast": "160ms",
   "--gz-duration-base": "240ms",
   "--gz-duration-slow": "320ms",
@@ -235,40 +343,71 @@ const EXPECTED_SCALE_TOKENS: Record<string, string> = {
 describe("design tokens (tokens.css)", () => {
   const css = tokensCss;
 
-  it("defines exact Light theme defaults, typography, spacing, radii, and motion tokens on :root", () => {
+  it("defines exact Light defaults, typography, spacing, radii, and motion tokens across :root and the single light-dark() color block", () => {
     const rootBlock = extractBlock(css, ":root {");
     const rootProps = parseCustomProps(rootBlock);
+    const colorBlock = extractBlock(css, COLOR_THEME_SELECTOR);
+    const colorMaps = parseColorThemeMaps(colorBlock);
+    const resolvedLight = { ...colorMaps.light, ...rootProps };
 
     expect(rootBlock).toContain("color-scheme: light dark;");
     for (const [token, value] of Object.entries(EXPECTED_LIGHT)) {
-      expect(extractSurfaceFallback(rootProps[token])?.toLowerCase(), token).toBe(
+      expect(extractSurfaceFallback(resolvedLight[token])?.toLowerCase(), token).toBe(
         value.toLowerCase(),
       );
     }
     for (const [token, value] of Object.entries(EXPECTED_SCALE_TOKENS)) {
       expect(rootProps[token]?.toLowerCase(), token).toBe(value.toLowerCase());
     }
-    expect(rootProps["--gz-font-sans"]).toContain('"Inter Variable"');
-    expect(rootProps["--gz-font-mono"]).toContain('"JetBrains Mono Variable"');
+    expect(rootProps["--gz-font-sans"]).toContain('"Geist Variable"');
+    expect(rootProps["--gz-font-display"]).toBe("var(--gz-font-sans)");
+    expect(rootProps["--gz-font-mono"]).toContain('"Geist Mono Variable"');
   });
 
-  it("defines exact Dark theme fallback in @media (prefers-color-scheme: dark) and explicit [data-theme] subtree blocks", () => {
+  it("defines themeable corner presets without a redundant sans typography preset", () => {
+    const sharpProps = parseCustomProps(extractBlock(css, '[data-corners="sharp"] {'));
+    expect(sharpProps).toEqual({
+      "--gz-radius-sm": "2px",
+      "--gz-radius-md": "3px",
+      "--gz-radius-lg": "4px",
+    });
+
+    const softProps = parseCustomProps(extractBlock(css, '[data-corners="soft"] {'));
+    expect(softProps).toEqual({
+      "--gz-radius-sm": "6px",
+      "--gz-radius-md": "10px",
+      "--gz-radius-lg": "16px",
+    });
+
+    expect(css).not.toContain('[data-typography="sans"]');
+  });
+
+  it("defines Dark non-color tokens in @media (prefers-color-scheme: dark) and explicit [data-theme] subtree blocks without duplicating color tokens", () => {
+    const colorBlock = extractBlock(css, COLOR_THEME_SELECTOR);
+    const colorMaps = parseColorThemeMaps(colorBlock);
+    const sortedNonColorTokens = [...NON_COLOR_THEME_TOKENS].sort();
+
     expect(css).toContain("@media (prefers-color-scheme: dark)");
     const mediaBlock = extractBlock(css, "@media (prefers-color-scheme: dark)");
     expect(mediaBlock).toContain(':root:not([data-theme="light"])');
     const mediaProps = parseCustomProps(mediaBlock);
+    expect(Object.keys(mediaProps).sort()).toEqual(sortedNonColorTokens);
+    const resolvedMediaDark = { ...colorMaps.dark, ...mediaProps };
     for (const [token, value] of Object.entries(EXPECTED_DARK)) {
-      expect(extractSurfaceFallback(mediaProps[token])?.toLowerCase(), `media ${token}`).toBe(
-        value.toLowerCase(),
-      );
+      expect(
+        extractSurfaceFallback(resolvedMediaDark[token])?.toLowerCase(),
+        `media ${token}`,
+      ).toBe(value.toLowerCase());
     }
 
     const lightBlock = extractBlock(css, '[data-theme="light"] {');
     expect(lightBlock).toContain("color-scheme: light;");
     const lightProps = parseCustomProps(lightBlock);
+    expect(Object.keys(lightProps).sort()).toEqual(sortedNonColorTokens);
+    const resolvedLightSubtree = { ...colorMaps.light, ...lightProps };
     for (const [token, value] of Object.entries(EXPECTED_LIGHT)) {
       expect(
-        extractSurfaceFallback(lightProps[token])?.toLowerCase(),
+        extractSurfaceFallback(resolvedLightSubtree[token])?.toLowerCase(),
         `light subtree ${token}`,
       ).toBe(value.toLowerCase());
     }
@@ -276,153 +415,122 @@ describe("design tokens (tokens.css)", () => {
     const darkBlock = extractBlock(css, '[data-theme="dark"] {');
     expect(darkBlock).toContain("color-scheme: dark;");
     const darkProps = parseCustomProps(darkBlock);
+    expect(Object.keys(darkProps).sort()).toEqual(sortedNonColorTokens);
+    const resolvedDarkSubtree = { ...colorMaps.dark, ...darkProps };
     for (const [token, value] of Object.entries(EXPECTED_DARK)) {
-      expect(extractSurfaceFallback(darkProps[token])?.toLowerCase(), `dark subtree ${token}`).toBe(
-        value.toLowerCase(),
-      );
+      expect(
+        extractSurfaceFallback(resolvedDarkSubtree[token])?.toLowerCase(),
+        `dark subtree ${token}`,
+      ).toBe(value.toLowerCase());
     }
   });
 
-  it("defines progressive light-dark() pairs under @supports for :root and [data-theme] subtrees", () => {
-    expect(css).toContain("@supports (color: light-dark(white, black))");
-    const supportsBlock = extractBlock(css, "@supports (color: light-dark(white, black))");
-    expect(supportsBlock).toContain(":root,");
-    expect(supportsBlock).toContain('[data-theme="light"]');
-    expect(supportsBlock).toContain('[data-theme="dark"]');
-    expect(supportsBlock).toContain("light-dark(");
-    expect(supportsBlock).toContain("--gz-bg-canvas: light-dark(");
-    expect(supportsBlock).toContain("--gz-bg-hover: light-dark(");
-    expect(supportsBlock).toContain("--gz-bg-active: light-dark(");
-    expect(supportsBlock).toContain("--gz-fg-primary: light-dark(");
-    expect(supportsBlock).toContain("--gz-border-control: light-dark(");
-    expect(supportsBlock).toContain("--gz-border-control-hover: light-dark(");
-    expect(supportsBlock).toContain("--gz-accent: light-dark(");
-    expect(supportsBlock).toContain("--gz-accent-hover: light-dark(");
-    expect(supportsBlock).toContain("--gz-accent-fg: light-dark(");
-    expect(supportsBlock).toContain("--gz-accent-bg: light-dark(");
-    expect(supportsBlock).toContain("--gz-accent-border: light-dark(");
-    expect(supportsBlock).toContain("--gz-accent-text: light-dark(");
+  it("defines all color tokens once in a single :root, [data-theme] light-dark() block", () => {
+    expect(css).not.toContain("@supports (color: light-dark(white, black))");
+    const colorBlock = extractBlock(css, COLOR_THEME_SELECTOR);
+    expect(colorBlock).toContain("--gz-bg-canvas: light-dark(");
+    expect(colorBlock).toContain("--gz-bg-hover: light-dark(");
+    expect(colorBlock).toContain("--gz-bg-active: light-dark(");
+    expect(colorBlock).toContain("--gz-fg-primary: light-dark(");
+    expect(colorBlock).toContain("--gz-border-control: light-dark(");
+    expect(colorBlock).toContain("--gz-border-control-hover: light-dark(");
+    expect(colorBlock).toContain("--gz-accent: light-dark(");
+    expect(colorBlock).toContain("--gz-accent-hover: light-dark(");
+    expect(colorBlock).toContain("--gz-accent-fg: light-dark(");
+    expect(colorBlock).toContain("--gz-accent-bg: light-dark(");
+    expect(colorBlock).toContain("--gz-accent-border: light-dark(");
+    expect(colorBlock).toContain("--gz-accent-text: light-dark(");
+    expect(colorBlock).toContain("caret-color: var(--gz-accent);");
+    expect(colorBlock).toContain("scrollbar-color: var(--gz-border-strong) transparent;");
   });
 
-  it("wires local accent surface tokens and surface tint tokens across :root, dark media, [data-theme], and @supports light-dark()", () => {
-    const rootBlock = extractBlock(css, ":root {");
-    const mediaBlock = extractBlock(css, "@media (prefers-color-scheme: dark)");
-    const lightBlock = extractBlock(css, '[data-theme="light"] {');
-    const darkBlock = extractBlock(css, '[data-theme="dark"] {');
-    const supportsBlock = extractBlock(css, "@supports (color: light-dark(white, black))");
+  it("wires local accent tokens and surface tint fallback chains in the single light-dark() color block", () => {
+    const colorBlock = extractBlock(css, COLOR_THEME_SELECTOR);
+    const colorMaps = parseColorThemeMaps(colorBlock);
 
-    const lightAccentTokens = {
-      "--gz-accent-bg": "color-mix(in srgb, var(--gz-accent) 7%, var(--gz-bg-canvas))",
-      "--gz-accent-border": "color-mix(in srgb, var(--gz-accent) 22%, transparent)",
-      "--gz-accent-text": "color-mix(in srgb, var(--gz-accent) 82%, #000000)",
-    };
-    const darkAccentTokens = {
-      "--gz-accent-bg": "color-mix(in srgb, var(--gz-accent) 13%, var(--gz-bg-canvas))",
-      "--gz-accent-border": "color-mix(in srgb, var(--gz-accent) 28%, transparent)",
-      "--gz-accent-text": "color-mix(in srgb, var(--gz-accent) 88%, #ffffff)",
-    };
+    expect(colorBlock).toContain("var(--gz-surface-tint-strength, 1)");
+    expect(colorBlock).toContain("var(--gz-surface-tint-light, var(--gz-surface-tint))");
+    expect(colorBlock).toContain("var(--gz-surface-tint-dark, var(--gz-surface-tint))");
 
-    for (const [label, block, expectedAccent, mode] of [
-      [":root", rootBlock, lightAccentTokens, "light"],
-      ["@media dark", mediaBlock, darkAccentTokens, "dark"],
-      ['[data-theme="light"]', lightBlock, lightAccentTokens, "light"],
-      ['[data-theme="dark"]', darkBlock, darkAccentTokens, "dark"],
+    for (const [mode, props, expectedAccent] of [
+      ["light", colorMaps.light, EXPECTED_LIGHT_ACCENT_TOKENS],
+      ["dark", colorMaps.dark, EXPECTED_DARK_ACCENT_TOKENS],
     ] as const) {
-      const props = parseCustomProps(block);
-      expect(block, `${label} --gz-surface-tint-strength`).toContain(
-        "var(--gz-surface-tint-strength, 1)",
-      );
-      expect(block, `${label} --gz-surface-tint`).toContain(
-        `var(--gz-surface-tint-${mode}, var(--gz-surface-tint))`,
-      );
-      expect(props["--gz-bg-canvas"], `${label} --gz-bg-canvas chain`).toContain(
+      expect(props["--gz-bg-canvas"], `${mode} --gz-bg-canvas chain`).toContain(
         `--_gz-surface-canvas-${mode}`,
       );
-      expect(props["--gz-bg-subtle"], `${label} --gz-bg-subtle chain`).toContain(
+      expect(props["--gz-bg-subtle"], `${mode} --gz-bg-subtle chain`).toContain(
         `--_gz-surface-subtle-${mode}`,
       );
-      expect(props["--gz-bg-surface"], `${label} --gz-bg-surface chain`).toContain(
+      expect(props["--gz-bg-surface"], `${mode} --gz-bg-surface chain`).toContain(
         `--_gz-surface-surface-${mode}`,
       );
-      expect(props["--gz-bg-elevated"], `${label} --gz-bg-elevated chain`).toContain(
+      expect(props["--gz-bg-elevated"], `${mode} --gz-bg-elevated chain`).toContain(
         `--_gz-surface-elevated-${mode}`,
       );
-      expect(props["--gz-bg-hover"], `${label} --gz-bg-hover chain`).toContain(
+      expect(props["--gz-bg-hover"], `${mode} --gz-bg-hover chain`).toContain(
         `--_gz-surface-hover-${mode}`,
       );
-      expect(props["--gz-bg-hover"], `${label} --gz-bg-hover tint`).toContain(
+      expect(props["--gz-bg-hover"], `${mode} --gz-bg-hover tint`).toContain(
         `--_gz-bg-hover-tint-${mode}`,
       );
-      expect(props["--gz-bg-active"], `${label} --gz-bg-active chain`).toContain(
+      expect(props["--gz-bg-active"], `${mode} --gz-bg-active chain`).toContain(
         `--_gz-surface-active-${mode}`,
       );
-      expect(props["--gz-bg-active"], `${label} --gz-bg-active tint`).toContain(
+      expect(props["--gz-bg-active"], `${mode} --gz-bg-active tint`).toContain(
         `--_gz-bg-active-tint-${mode}`,
       );
-      expect(props["--gz-border-subtle"], `${label} --gz-border-subtle chain`).toContain(
+      expect(props["--gz-border-subtle"], `${mode} --gz-border-subtle chain`).toContain(
         `--_gz-surface-border-subtle-${mode}`,
       );
-      expect(props["--gz-border-default"], `${label} --gz-border-default chain`).toContain(
+      expect(props["--gz-border-default"], `${mode} --gz-border-default chain`).toContain(
         `--_gz-surface-border-default-${mode}`,
       );
-      expect(props["--gz-border-strong"], `${label} --gz-border-strong chain`).toContain(
+      expect(props["--gz-border-strong"], `${mode} --gz-border-strong chain`).toContain(
         `--_gz-surface-border-strong-${mode}`,
       );
-      expect(props["--gz-border-control"], `${label} --gz-border-control chain`).toContain(
+      expect(props["--gz-border-control"], `${mode} --gz-border-control chain`).toContain(
         `--_gz-surface-border-control-${mode}`,
       );
-      expect(props["--gz-border-control"], `${label} --gz-border-control tint`).toContain(
+      expect(props["--gz-border-control"], `${mode} --gz-border-control tint`).toContain(
         `--_gz-border-control-tint-${mode}`,
       );
       expect(
         props["--gz-border-control-hover"],
-        `${label} --gz-border-control-hover chain`,
+        `${mode} --gz-border-control-hover chain`,
       ).toContain(`--_gz-surface-border-control-hover-${mode}`);
       expect(
         props["--gz-border-control-hover"],
-        `${label} --gz-border-control-hover tint`,
+        `${mode} --gz-border-control-hover tint`,
       ).toContain(`--_gz-border-control-hover-tint-${mode}`);
       for (const [token, value] of Object.entries(expectedAccent)) {
-        expect(props[token]?.toLowerCase(), `${label} ${token}`).toBe(value.toLowerCase());
+        expect(props[token]?.toLowerCase(), `${mode} ${token}`).toBe(value.toLowerCase());
       }
     }
 
-    expect(supportsBlock).toContain("var(--gz-surface-tint-strength, 1)");
-    expect(supportsBlock).toContain("var(--gz-surface-tint-light, var(--gz-surface-tint))");
-    expect(supportsBlock).toContain("var(--gz-surface-tint-dark, var(--gz-surface-tint))");
-    expect(supportsBlock).toContain("--_gz-surface-canvas-light");
-    expect(supportsBlock).toContain("--_gz-surface-canvas-dark");
-    expect(supportsBlock).toContain("--_gz-surface-hover-light");
-    expect(supportsBlock).toContain("--_gz-surface-hover-dark");
-    expect(supportsBlock).toContain("--_gz-surface-active-light");
-    expect(supportsBlock).toContain("--_gz-surface-active-dark");
-    expect(supportsBlock).toContain("--_gz-surface-border-strong-light");
-    expect(supportsBlock).toContain("--_gz-surface-border-strong-dark");
-    expect(supportsBlock).toContain("--_gz-surface-border-control-light");
-    expect(supportsBlock).toContain("--_gz-surface-border-control-dark");
-    expect(supportsBlock).toContain("--_gz-surface-border-control-hover-light");
-    expect(supportsBlock).toContain("--_gz-surface-border-control-hover-dark");
-    const supportsProps = parseCustomProps(supportsBlock);
-    expect(supportsProps["--gz-bg-hover"]?.toLowerCase()).toBe(
-      "light-dark( var(--_gz-surface-hover-light, var(--_gz-bg-hover-tint-light, rgba(17, 17, 19, 0.045))), var(--_gz-surface-hover-dark, var(--_gz-bg-hover-tint-dark, rgba(255, 255, 255, 0.055))) )",
+    expect(colorBlock).toContain("in oklab,");
+    expect(colorBlock).not.toContain("in oklch,");
+    expect(colorBlock).not.toContain("in srgb,");
+    expect(colorMaps.raw["--gz-bg-hover"]?.toLowerCase()).toBe(
+      "light-dark(var(--_gz-surface-hover-light, var(--_gz-bg-hover-tint-light, rgba(17, 17, 19, 0.045))), var(--_gz-surface-hover-dark, var(--_gz-bg-hover-tint-dark, rgba(255, 255, 255, 0.055))))",
     );
-    expect(supportsProps["--gz-bg-active"]?.toLowerCase()).toBe(
-      "light-dark( var(--_gz-surface-active-light, var(--_gz-bg-active-tint-light, rgba(17, 17, 19, 0.08))), var(--_gz-surface-active-dark, var(--_gz-bg-active-tint-dark, rgba(255, 255, 255, 0.09))) )",
+    expect(colorMaps.raw["--gz-bg-active"]?.toLowerCase()).toBe(
+      "light-dark(var(--_gz-surface-active-light, var(--_gz-bg-active-tint-light, rgba(17, 17, 19, 0.08))), var(--_gz-surface-active-dark, var(--_gz-bg-active-tint-dark, rgba(255, 255, 255, 0.09))))",
     );
-    expect(supportsProps["--gz-border-control"]?.toLowerCase()).toBe(
-      "light-dark( var(--_gz-surface-border-control-light, var(--_gz-border-control-tint-light, #7d7d8a)), var(--_gz-surface-border-control-dark, var(--_gz-border-control-tint-dark, #767685)) )",
+    expect(colorMaps.raw["--gz-border-control"]?.toLowerCase()).toBe(
+      "light-dark(var(--_gz-surface-border-control-light, var(--_gz-border-control-tint-light, #7d7d8a)), var(--_gz-surface-border-control-dark, var(--_gz-border-control-tint-dark, #767685)))",
     );
-    expect(supportsProps["--gz-border-control-hover"]?.toLowerCase()).toBe(
-      "light-dark( var( --_gz-surface-border-control-hover-light, var(--_gz-border-control-hover-tint-light, #52525b) ), var( --_gz-surface-border-control-hover-dark, var(--_gz-border-control-hover-tint-dark, #a0a0ac) ) )",
+    expect(colorMaps.raw["--gz-border-control-hover"]?.toLowerCase()).toBe(
+      "light-dark(var(--_gz-surface-border-control-hover-light, var(--_gz-border-control-hover-tint-light, #52525b)), var(--_gz-surface-border-control-hover-dark, var(--_gz-border-control-hover-tint-dark, #a0a0ac)))",
     );
-    expect(supportsProps["--gz-accent-bg"]?.toLowerCase()).toBe(
-      "light-dark( color-mix(in srgb, var(--gz-accent) 7%, var(--gz-bg-canvas)), color-mix(in srgb, var(--gz-accent) 13%, var(--gz-bg-canvas)) )",
+    expect(colorMaps.raw["--gz-accent-bg"]?.toLowerCase()).toBe(
+      "light-dark(color-mix(in oklab, var(--gz-accent) 7%, var(--gz-bg-canvas)), color-mix(in oklab, var(--gz-accent) 13%, var(--gz-bg-canvas)))",
     );
-    expect(supportsProps["--gz-accent-border"]?.toLowerCase()).toBe(
-      "light-dark( color-mix(in srgb, var(--gz-accent) 22%, transparent), color-mix(in srgb, var(--gz-accent) 28%, transparent) )",
+    expect(colorMaps.raw["--gz-accent-border"]?.toLowerCase()).toBe(
+      "light-dark(color-mix(in oklab, var(--gz-accent) 22%, transparent), color-mix(in oklab, var(--gz-accent) 28%, transparent))",
     );
-    expect(supportsProps["--gz-accent-text"]?.toLowerCase()).toBe(
-      "light-dark( color-mix(in srgb, var(--gz-accent) 82%, #000000), color-mix(in srgb, var(--gz-accent) 88%, #ffffff) )",
+    expect(colorMaps.raw["--gz-accent-text"]?.toLowerCase()).toBe(
+      "light-dark(color-mix(in oklab, var(--gz-accent) 82%, #000000), color-mix(in oklab, var(--gz-accent) 88%, #ffffff))",
     );
   });
 
@@ -594,9 +702,13 @@ describe("design tokens (tokens.css)", () => {
 
     const lightBlock = extractBlock(css, '[data-theme="light"] {');
     const darkBlock = extractBlock(css, '[data-theme="dark"] {');
-    const lightProps = parseCustomProps(lightBlock);
-    const darkProps = parseCustomProps(darkBlock);
+    const colorBlock = extractBlock(css, COLOR_THEME_SELECTOR);
+    const colorMaps = parseColorThemeMaps(colorBlock);
+    const lightProps = { ...colorMaps.light, ...parseCustomProps(lightBlock) };
+    const darkProps = { ...colorMaps.dark, ...parseCustomProps(darkBlock) };
 
+    expect(lightBlock).toContain("color-scheme: light;");
+    expect(darkBlock).toContain("color-scheme: dark;");
     expect(extractSurfaceFallback(lightProps["--gz-bg-canvas"])?.toLowerCase()).toBe("#ffffff");
     expect(extractSurfaceFallback(darkProps["--gz-bg-canvas"])?.toLowerCase()).toBe("#0b0b0d");
     expect(lightProps["--gz-fg-primary"]?.toLowerCase()).toBe("#111113");
@@ -605,20 +717,30 @@ describe("design tokens (tokens.css)", () => {
       "#7d7d8a",
     );
     expect(extractSurfaceFallback(darkProps["--gz-border-control"])?.toLowerCase()).toBe("#767685");
+    expect(lightProps["--gz-shadow-sm"]?.toLowerCase()).toBe(
+      EXPECTED_LIGHT["--gz-shadow-sm"].toLowerCase(),
+    );
+    expect(darkProps["--gz-shadow-sm"]?.toLowerCase()).toBe(
+      EXPECTED_DARK["--gz-shadow-sm"].toLowerCase(),
+    );
   });
 });
 
 describe("fonts, base, shared styles, and icons", () => {
-  it("loads self-hosted variable fonts with zero external URLs", () => {
-    expect(fontsCss).toContain("@fontsource-variable/inter");
-    expect(fontsCss).toContain("@fontsource-variable/jetbrains-mono");
+  it("loads self-hosted Geist fonts with zero external URLs", () => {
+    expect(fontsCss).toContain("@fontsource-variable/geist");
+    expect(fontsCss).toContain("@fontsource-variable/geist-mono");
     expect(fontsCss).not.toMatch(/https?:\/\//i);
   });
 
-  it("defines base reset and scoped .gz-prose rules", () => {
+  it("defines base reset, unified display headings, and scoped .gz-prose rules", () => {
     expect(baseCss).toContain("box-sizing: border-box");
     expect(baseCss).toContain("var(--gz-bg-canvas)");
     expect(baseCss).toContain("var(--gz-fg-primary)");
+    expect(baseCss).toContain("var(--gz-font-display)");
+    expect(baseCss).toContain("var(--gz-heading-weight)");
+    expect(baseCss).toContain("text-wrap: pretty");
+    expect(baseCss).not.toContain('"cv02"');
     expect(baseCss).toContain(".gz-prose");
   });
 
@@ -626,6 +748,7 @@ describe("fonts, base, shared styles, and icons", () => {
     expect(sharedStyles.cssText).toContain(":host([hidden])");
     expect(sharedStyles.cssText).toContain("display: none !important");
     expect(sharedStyles.cssText).toContain("var(--gz-font-sans)");
+    expect(sharedStyles.cssText).not.toContain('"cv02"');
     expect(reducedMotionStyles.cssText).toContain("prefers-reduced-motion: reduce");
   });
 

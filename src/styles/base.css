@@ -9,11 +9,17 @@ html {
   color: var(--gz-fg-primary);
   font-family: var(--gz-font-sans);
   font-size: 100%;
+  font-synthesis: none;
   line-height: 1.6;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
   text-rendering: optimizeLegibility;
+}
+
+:where(a, button, input, select, textarea, [role="button"]) {
+  touch-action: manipulation;
 }
 
 body {
@@ -40,31 +46,39 @@ dd {
 
 h1,
 h2,
-h3,
-h4 {
+h3 {
   color: var(--gz-fg-primary);
-  font-weight: 600;
-  line-height: 1.25;
+  font-family: var(--gz-font-display);
+  font-weight: var(--gz-heading-weight);
+  text-wrap: balance;
 }
 
 h1 {
-  font-size: var(--gz-text-3xl);
-  letter-spacing: -0.03em;
+  font-size: clamp(2rem, 3.2vw, var(--gz-text-4xl));
+  line-height: 1.08;
+  letter-spacing: -0.035em;
 }
 
 h2 {
   font-size: var(--gz-text-2xl);
-  letter-spacing: -0.025em;
+  line-height: 1.18;
+  letter-spacing: -0.024em;
 }
 
 h3 {
   font-size: var(--gz-text-xl);
-  letter-spacing: -0.02em;
+  line-height: 1.24;
+  letter-spacing: -0.018em;
 }
 
 h4 {
+  color: var(--gz-fg-primary);
+  font-family: var(--gz-font-sans);
   font-size: var(--gz-text-lg);
-  letter-spacing: -0.015em;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
 code,
@@ -89,13 +103,8 @@ pre {
   vertical-align: 0.08em;
   color: var(--gz-fg-primary);
   background-color: var(--gz-bg-elevated);
-  background-image: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--gz-bg-elevated) 92%, var(--gz-fg-primary) 8%),
-    var(--gz-bg-elevated)
-  );
-  border: max(1px, 0.06em) solid var(--gz-border-strong);
-  border-bottom-width: max(2px, 0.2em);
+  background-image: var(--gz-surface-gradient);
+  border: 1px solid var(--gz-border-default);
   border-radius: max(4px, 0.35em);
   box-shadow: var(--gz-shadow-xs);
   white-space: nowrap;
@@ -104,11 +113,15 @@ pre {
 a {
   color: inherit;
   text-decoration-color: var(--gz-border-strong);
-  text-underline-offset: 0.16em;
+  text-decoration-thickness: 0.09em;
+  text-decoration-skip-ink: auto;
+  text-underline-offset: 0.2em;
 }
 
-a:hover {
-  text-decoration-color: var(--gz-fg-primary);
+@media (hover: hover) and (pointer: fine) {
+  a:hover {
+    text-decoration-color: var(--gz-fg-primary);
+  }
 }
 
 .gz-prose {
@@ -116,6 +129,11 @@ a:hover {
   color: var(--gz-fg-primary);
   font-size: var(--gz-text-base);
   line-height: 1.6;
+}
+
+.gz-prose p,
+.gz-prose blockquote {
+  text-wrap: pretty;
 }
 
 :where(.gz-prose ul, .gz-prose ol) {

@@ -1,5 +1,5 @@
 {
-  description = "@cakeworkco/glaze — Glaze, Cakework's universal Lit web component design system, tokens, bundle, and catalog";
+  description = "@cakeworkco/glaze — Lit web component design system, tokens, bundle, and catalog";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
@@ -68,7 +68,7 @@
             src = pnpmDepsSrc;
             pnpm = pkgs.pnpm;
             fetcherVersion = 5;
-            hash = "sha256-baekybTS21b0XwCmseRALCIx/n08al9ISUBLOsi571Q=";
+            hash = "sha256-gghCtpMejdNDYBL3dny227WqG4vCsf/XSOzHpKzJ+Mw=";
           };
 
           defaultPkg = pkgs.stdenvNoCC.mkDerivation {

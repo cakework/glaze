@@ -1,144 +1,42 @@
 :root {
   color-scheme: light dark;
 
-  --_gz-tint-strength: var(--gz-surface-tint-strength, 1);
-  --_gz-tint-light: var(--gz-surface-tint-light, var(--gz-surface-tint));
-  --_gz-bg-canvas-tint-light: color-mix(
-    in oklch,
-    #ffffff,
-    var(--_gz-tint-light) calc(1.5% * var(--_gz-tint-strength))
+  --gz-shadow-xs:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 1px 2px color-mix(in oklab, var(--gz-shadow-color) 5%, transparent);
+  --gz-shadow-sm:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 0 0 1px color-mix(in oklab, var(--gz-shadow-color) 7%, transparent),
+    0 1px 2px -0.5px color-mix(in oklab, var(--gz-shadow-color) 6%, transparent),
+    0 3px 6px -1px color-mix(in oklab, var(--gz-shadow-color) 4%, transparent);
+  --gz-shadow-md:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 0 0 1px color-mix(in oklab, var(--gz-shadow-color) 7.5%, transparent),
+    0 4px 8px -2px color-mix(in oklab, var(--gz-shadow-color) 7%, transparent),
+    0 12px 24px -4px color-mix(in oklab, var(--gz-shadow-color) 10%, transparent),
+    0 24px 48px -12px color-mix(in oklab, var(--gz-shadow-color) 7%, transparent);
+  --gz-shadow-inset: inset 0 1px 1.5px color-mix(in oklab, var(--gz-shadow-color) 4.5%, transparent);
+  --gz-shadow-solid:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 1px 2px color-mix(in oklab, var(--gz-shadow-color) 10%, transparent);
+  --gz-shadow-solid-active: inset 0 1px 1.5px rgba(0, 0, 0, 0.14);
+  --gz-glaze-sheen: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(255, 255, 255, 0) 100%
   );
-  --_gz-bg-subtle-tint-light: color-mix(
-    in oklch,
-    #f8f8f9,
-    var(--_gz-tint-light) calc(3% * var(--_gz-tint-strength))
+  --gz-surface-gradient: linear-gradient(
+    180deg,
+    var(--gz-bg-elevated) 0%,
+    color-mix(in oklab, var(--gz-bg-elevated) 96%, var(--gz-bg-subtle)) 100%
   );
-  --_gz-bg-surface-tint-light: color-mix(
-    in oklch,
-    #f1f1f4,
-    var(--_gz-tint-light) calc(4.5% * var(--_gz-tint-strength))
-  );
-  --_gz-bg-elevated-tint-light: color-mix(
-    in oklch,
-    #ffffff,
-    var(--_gz-tint-light) calc(0.8% * var(--_gz-tint-strength))
-  );
-  --_gz-bg-hover-tint-light: color-mix(
-    in oklch,
-    rgba(17, 17, 19, 0.045),
-    var(--_gz-tint-light) calc(8% * var(--_gz-tint-strength))
-  );
-  --_gz-bg-active-tint-light: color-mix(
-    in oklch,
-    rgba(17, 17, 19, 0.08),
-    var(--_gz-tint-light) calc(12% * var(--_gz-tint-strength))
-  );
-  --_gz-border-subtle-tint-light: color-mix(
-    in oklch,
-    rgba(17, 17, 19, 0.08),
-    var(--_gz-tint-light) calc(12% * var(--_gz-tint-strength))
-  );
-  --_gz-border-default-tint-light: color-mix(
-    in oklch,
-    rgba(17, 17, 19, 0.14),
-    var(--_gz-tint-light) calc(16% * var(--_gz-tint-strength))
-  );
-  --_gz-border-strong-tint-light: color-mix(
-    in oklch,
-    rgba(17, 17, 19, 0.24),
-    var(--_gz-tint-light) calc(20% * var(--_gz-tint-strength))
-  );
-  --_gz-border-control-tint-light: color-mix(
-    in oklch,
-    #7d7d8a,
-    var(--_gz-tint-light) calc(16% * var(--_gz-tint-strength))
-  );
-  --_gz-border-control-hover-tint-light: color-mix(
-    in oklch,
-    #52525b,
-    var(--_gz-tint-light) calc(20% * var(--_gz-tint-strength))
-  );
-
-  --gz-bg-canvas: var(--_gz-surface-canvas-light, var(--_gz-bg-canvas-tint-light, #ffffff));
-  --gz-bg-subtle: var(--_gz-surface-subtle-light, var(--_gz-bg-subtle-tint-light, #f8f8f9));
-  --gz-bg-surface: var(--_gz-surface-surface-light, var(--_gz-bg-surface-tint-light, #f1f1f4));
-  --gz-bg-elevated: var(--_gz-surface-elevated-light, var(--_gz-bg-elevated-tint-light, #ffffff));
-  --gz-bg-hover: var(
-    --_gz-surface-hover-light,
-    var(--_gz-bg-hover-tint-light, rgba(17, 17, 19, 0.045))
-  );
-  --gz-bg-active: var(
-    --_gz-surface-active-light,
-    var(--_gz-bg-active-tint-light, rgba(17, 17, 19, 0.08))
-  );
-
-  --gz-fg-primary: #111113;
-  --gz-fg-secondary: #52525b;
-  --gz-fg-muted: #60606b;
-
-  --gz-border-subtle: var(
-    --_gz-surface-border-subtle-light,
-    var(--_gz-border-subtle-tint-light, rgba(17, 17, 19, 0.08))
-  );
-  --gz-border-default: var(
-    --_gz-surface-border-default-light,
-    var(--_gz-border-default-tint-light, rgba(17, 17, 19, 0.14))
-  );
-  --gz-border-strong: var(
-    --_gz-surface-border-strong-light,
-    var(--_gz-border-strong-tint-light, rgba(17, 17, 19, 0.24))
-  );
-  --gz-border-control: var(
-    --_gz-surface-border-control-light,
-    var(--_gz-border-control-tint-light, #7d7d8a)
-  );
-  --gz-border-control-hover: var(
-    --_gz-surface-border-control-hover-light,
-    var(--_gz-border-control-hover-tint-light, #52525b)
-  );
-
-  --gz-ink-solid: #141417;
-  --gz-ink-solid-hover: #27272e;
-  --gz-ink-solid-fg: #ffffff;
-  --gz-ink-rim: inset 0 1px 0 rgba(255, 255, 255, 0.16);
-
-  --gz-shadow-xs: 0 1px 1px rgba(17, 17, 19, 0.05);
-  --gz-shadow-sm: 0 1px 2px rgba(17, 17, 19, 0.07), 0 0 0 1px rgba(17, 17, 19, 0.06);
-  --gz-shadow-md: 0 8px 24px rgba(17, 17, 19, 0.12), 0 1px 2px rgba(17, 17, 19, 0.06);
-
-  --gz-success-fg: #146c43;
-  --gz-success-bg: #ecf8f2;
-  --gz-success-border: rgba(20, 108, 67, 0.2);
-
-  --gz-warning-fg: #8a5300;
-  --gz-warning-bg: #fef7e6;
-  --gz-warning-border: rgba(138, 83, 0, 0.2);
-
-  --gz-danger-fg: #b4232c;
-  --gz-danger-bg: #fdf0f1;
-  --gz-danger-border: rgba(180, 35, 44, 0.22);
-  --gz-danger-solid: #c92a34;
-  --gz-danger-solid-hover: #ad2029;
-  --gz-danger-solid-fg: #ffffff;
-
-  --_gz-p-light: var(--gz-primary-light, var(--gz-primary));
-  --_gz-p-light-hover: color-mix(in srgb, var(--_gz-p-light) 86%, #000000);
-  --gz-accent: var(--_gz-p-light, var(--gz-ink-solid));
-  --gz-accent-hover: var(
-    --gz-primary-hover-light,
-    var(--gz-primary-hover, var(--_gz-p-light-hover, var(--gz-ink-solid-hover)))
-  );
-  --gz-accent-fg: var(--gz-primary-fg-light, var(--gz-primary-fg, var(--gz-ink-solid-fg)));
-  --gz-accent-bg: color-mix(in srgb, var(--gz-accent) 7%, var(--gz-bg-canvas));
-  --gz-accent-border: color-mix(in srgb, var(--gz-accent) 22%, transparent);
-  --gz-accent-text: color-mix(in srgb, var(--gz-accent) 82%, #000000);
-  --gz-focus-ring: color-mix(in srgb, var(--gz-accent) 28%, transparent);
-  --gz-selection-bg: color-mix(in srgb, var(--gz-accent) 14%, transparent);
 
   --gz-font-sans:
-    "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    "Geist Variable", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --gz-font-display: var(--gz-font-sans);
   --gz-font-mono:
-    "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --gz-heading-weight: 560;
 
   --gz-text-xs: 0.8125rem;
   --gz-text-sm: 0.875rem;
@@ -147,6 +45,7 @@
   --gz-text-xl: 1.375rem;
   --gz-text-2xl: 1.75rem;
   --gz-text-3xl: 2.125rem;
+  --gz-text-4xl: 2.75rem;
 
   --gz-control-sm: 1.875rem;
   --gz-control-md: 2.25rem;
@@ -166,10 +65,19 @@
   --gz-space-16: 4rem;
 
   --gz-radius-sm: 4px;
-  --gz-radius-md: 6px;
-  --gz-radius-lg: 10px;
+  --gz-radius-md: 7px;
+  --gz-radius-lg: 12px;
   --gz-radius-full: 9999px;
 
+  --gz-border-hairline: 1px;
+
+  --gz-z-sticky: 30;
+  --gz-z-dropdown: 100;
+  --gz-z-modal: 200;
+  --gz-z-tooltip: 300;
+  --gz-z-toast: 400;
+
+  --gz-duration-press: 100ms;
   --gz-duration-fast: 160ms;
   --gz-duration-base: 240ms;
   --gz-duration-slow: 320ms;
@@ -177,673 +85,343 @@
   --gz-ease-in: cubic-bezier(0.55, 0, 1, 0.45);
   --gz-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --gz-ease-spring: cubic-bezier(0.22, 1.15, 0.36, 1);
+  --gz-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@media (min-resolution: 2dppx) {
+  :root {
+    --gz-border-hairline: 0.5px;
+  }
+}
+
+[data-corners="sharp"] {
+  --gz-radius-sm: 2px;
+  --gz-radius-md: 3px;
+  --gz-radius-lg: 4px;
+}
+
+[data-corners="soft"] {
+  --gz-radius-sm: 6px;
+  --gz-radius-md: 10px;
+  --gz-radius-lg: 16px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --_gz-tint-strength: var(--gz-surface-tint-strength, 1);
-    --_gz-tint-dark: var(--gz-surface-tint-dark, var(--gz-surface-tint));
-    --_gz-bg-canvas-tint-dark: color-mix(
-      in oklch,
-      #0b0b0d,
-      var(--_gz-tint-dark) calc(4.5% * var(--_gz-tint-strength))
+    --gz-shadow-xs: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 1px 2px rgba(0, 0, 0, 0.34);
+    --gz-shadow-sm:
+      inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 0 0 1px rgba(255, 255, 255, 0.08),
+      0 2px 4px -1px rgba(0, 0, 0, 0.44), 0 4px 10px -2px rgba(0, 0, 0, 0.32);
+    --gz-shadow-md:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.09),
+      0 8px 18px -4px rgba(0, 0, 0, 0.52), 0 20px 40px -10px rgba(0, 0, 0, 0.58);
+    --gz-shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.28);
+    --gz-shadow-solid: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(0, 0, 0, 0.34);
+    --gz-shadow-solid-active: inset 0 1px 1.5px rgba(0, 0, 0, 0.24);
+    --gz-glaze-sheen: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(255, 255, 255, 0) 100%
     );
-    --_gz-bg-subtle-tint-dark: color-mix(
-      in oklch,
-      #111114,
-      var(--_gz-tint-dark) calc(6.5% * var(--_gz-tint-strength))
-    );
-    --_gz-bg-surface-tint-dark: color-mix(
-      in oklch,
-      #17171b,
-      var(--_gz-tint-dark) calc(8.5% * var(--_gz-tint-strength))
-    );
-    --_gz-bg-elevated-tint-dark: color-mix(
-      in oklch,
-      #202026,
-      var(--_gz-tint-dark) calc(9.5% * var(--_gz-tint-strength))
-    );
-    --_gz-bg-hover-tint-dark: color-mix(
-      in oklch,
-      rgba(255, 255, 255, 0.055),
-      var(--_gz-tint-dark) calc(10% * var(--_gz-tint-strength))
-    );
-    --_gz-bg-active-tint-dark: color-mix(
-      in oklch,
-      rgba(255, 255, 255, 0.09),
-      var(--_gz-tint-dark) calc(14% * var(--_gz-tint-strength))
-    );
-    --_gz-border-subtle-tint-dark: color-mix(
-      in oklch,
-      rgba(255, 255, 255, 0.08),
-      var(--_gz-tint-dark) calc(16% * var(--_gz-tint-strength))
-    );
-    --_gz-border-default-tint-dark: color-mix(
-      in oklch,
-      rgba(255, 255, 255, 0.14),
-      var(--_gz-tint-dark) calc(20% * var(--_gz-tint-strength))
-    );
-    --_gz-border-strong-tint-dark: color-mix(
-      in oklch,
-      rgba(255, 255, 255, 0.24),
-      var(--_gz-tint-dark) calc(24% * var(--_gz-tint-strength))
-    );
-    --_gz-border-control-tint-dark: color-mix(
-      in oklch,
-      #767685,
-      var(--_gz-tint-dark) calc(18% * var(--_gz-tint-strength))
-    );
-    --_gz-border-control-hover-tint-dark: color-mix(
-      in oklch,
-      #a0a0ac,
-      var(--_gz-tint-dark) calc(20% * var(--_gz-tint-strength))
-    );
-
-    --gz-bg-canvas: var(--_gz-surface-canvas-dark, var(--_gz-bg-canvas-tint-dark, #0b0b0d));
-    --gz-bg-subtle: var(--_gz-surface-subtle-dark, var(--_gz-bg-subtle-tint-dark, #111114));
-    --gz-bg-surface: var(--_gz-surface-surface-dark, var(--_gz-bg-surface-tint-dark, #17171b));
-    --gz-bg-elevated: var(--_gz-surface-elevated-dark, var(--_gz-bg-elevated-tint-dark, #202026));
-    --gz-bg-hover: var(
-      --_gz-surface-hover-dark,
-      var(--_gz-bg-hover-tint-dark, rgba(255, 255, 255, 0.055))
-    );
-    --gz-bg-active: var(
-      --_gz-surface-active-dark,
-      var(--_gz-bg-active-tint-dark, rgba(255, 255, 255, 0.09))
-    );
-
-    --gz-fg-primary: #f2f2f5;
-    --gz-fg-secondary: #a0a0ac;
-    --gz-fg-muted: #8e8e9b;
-
-    --gz-border-subtle: var(
-      --_gz-surface-border-subtle-dark,
-      var(--_gz-border-subtle-tint-dark, rgba(255, 255, 255, 0.08))
-    );
-    --gz-border-default: var(
-      --_gz-surface-border-default-dark,
-      var(--_gz-border-default-tint-dark, rgba(255, 255, 255, 0.14))
-    );
-    --gz-border-strong: var(
-      --_gz-surface-border-strong-dark,
-      var(--_gz-border-strong-tint-dark, rgba(255, 255, 255, 0.24))
-    );
-    --gz-border-control: var(
-      --_gz-surface-border-control-dark,
-      var(--_gz-border-control-tint-dark, #767685)
-    );
-    --gz-border-control-hover: var(
-      --_gz-surface-border-control-hover-dark,
-      var(--_gz-border-control-hover-tint-dark, #a0a0ac)
-    );
-
-    --gz-ink-solid: #efeff3;
-    --gz-ink-solid-hover: #ffffff;
-    --gz-ink-solid-fg: #111113;
-    --gz-ink-rim: none;
-
-    --gz-shadow-xs: none;
-    --gz-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.08);
-    --gz-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
-
-    --gz-success-fg: #5ad19a;
-    --gz-success-bg: rgba(45, 190, 125, 0.11);
-    --gz-success-border: rgba(90, 209, 154, 0.22);
-
-    --gz-warning-fg: #efc05b;
-    --gz-warning-bg: rgba(235, 178, 52, 0.11);
-    --gz-warning-border: rgba(239, 192, 91, 0.22);
-
-    --gz-danger-fg: #f57a82;
-    --gz-danger-bg: rgba(229, 72, 85, 0.12);
-    --gz-danger-border: rgba(245, 122, 130, 0.24);
-    --gz-danger-solid: #d93843;
-    --gz-danger-solid-hover: #e64b55;
-    --gz-danger-solid-fg: #ffffff;
-
-    --_gz-p-dark: var(--gz-primary-dark, var(--gz-primary));
-    --_gz-p-dark-hover: color-mix(in srgb, var(--_gz-p-dark) 86%, #ffffff);
-    --gz-accent: var(--_gz-p-dark, var(--gz-ink-solid));
-    --gz-accent-hover: var(
-      --gz-primary-hover-dark,
-      var(--gz-primary-hover, var(--_gz-p-dark-hover, var(--gz-ink-solid-hover)))
-    );
-    --gz-accent-fg: var(--gz-primary-fg-dark, var(--gz-primary-fg, var(--gz-ink-solid-fg)));
-    --gz-accent-bg: color-mix(in srgb, var(--gz-accent) 13%, var(--gz-bg-canvas));
-    --gz-accent-border: color-mix(in srgb, var(--gz-accent) 28%, transparent);
-    --gz-accent-text: color-mix(in srgb, var(--gz-accent) 88%, #ffffff);
-    --gz-focus-ring: color-mix(in srgb, var(--gz-accent) 28%, transparent);
-    --gz-selection-bg: color-mix(in srgb, var(--gz-accent) 14%, transparent);
   }
 }
 
 [data-theme="light"] {
   color-scheme: light;
 
-  --_gz-tint-strength: var(--gz-surface-tint-strength, 1);
-  --_gz-tint-light: var(--gz-surface-tint-light, var(--gz-surface-tint));
-  --_gz-bg-canvas-tint-light: color-mix(
-    in oklch,
-    #ffffff,
-    var(--_gz-tint-light) calc(1.5% * var(--_gz-tint-strength))
+  --gz-shadow-xs:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 1px 2px color-mix(in oklab, var(--gz-shadow-color) 5%, transparent);
+  --gz-shadow-sm:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 0 0 1px color-mix(in oklab, var(--gz-shadow-color) 7%, transparent),
+    0 1px 2px -0.5px color-mix(in oklab, var(--gz-shadow-color) 6%, transparent),
+    0 3px 6px -1px color-mix(in oklab, var(--gz-shadow-color) 4%, transparent);
+  --gz-shadow-md:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 0 0 1px color-mix(in oklab, var(--gz-shadow-color) 7.5%, transparent),
+    0 4px 8px -2px color-mix(in oklab, var(--gz-shadow-color) 7%, transparent),
+    0 12px 24px -4px color-mix(in oklab, var(--gz-shadow-color) 10%, transparent),
+    0 24px 48px -12px color-mix(in oklab, var(--gz-shadow-color) 7%, transparent);
+  --gz-shadow-inset: inset 0 1px 1.5px color-mix(in oklab, var(--gz-shadow-color) 4.5%, transparent);
+  --gz-shadow-solid:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 1px 2px color-mix(in oklab, var(--gz-shadow-color) 10%, transparent);
+  --gz-shadow-solid-active: inset 0 1px 1.5px rgba(0, 0, 0, 0.14);
+  --gz-glaze-sheen: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(255, 255, 255, 0) 100%
   );
-  --_gz-bg-subtle-tint-light: color-mix(
-    in oklch,
-    #f8f8f9,
-    var(--_gz-tint-light) calc(3% * var(--_gz-tint-strength))
-  );
-  --_gz-bg-surface-tint-light: color-mix(
-    in oklch,
-    #f1f1f4,
-    var(--_gz-tint-light) calc(4.5% * var(--_gz-tint-strength))
-  );
-  --_gz-bg-elevated-tint-light: color-mix(
-    in oklch,
-    #ffffff,
-    var(--_gz-tint-light) calc(0.8% * var(--_gz-tint-strength))
-  );
-  --_gz-bg-hover-tint-light: color-mix(
-    in oklch,
-    rgba(17, 17, 19, 0.045),
-    var(--_gz-tint-light) calc(8% * var(--_gz-tint-strength))
-  );
-  --_gz-bg-active-tint-light: color-mix(
-    in oklch,
-    rgba(17, 17, 19, 0.08),
-    var(--_gz-tint-light) calc(12% * var(--_gz-tint-strength))
-  );
-  --_gz-border-subtle-tint-light: color-mix(
-    in oklch,
-    rgba(17, 17, 19, 0.08),
-    var(--_gz-tint-light) calc(12% * var(--_gz-tint-strength))
-  );
-  --_gz-border-default-tint-light: color-mix(
-    in oklch,
-    rgba(17, 17, 19, 0.14),
-    var(--_gz-tint-light) calc(16% * var(--_gz-tint-strength))
-  );
-  --_gz-border-strong-tint-light: color-mix(
-    in oklch,
-    rgba(17, 17, 19, 0.24),
-    var(--_gz-tint-light) calc(20% * var(--_gz-tint-strength))
-  );
-  --_gz-border-control-tint-light: color-mix(
-    in oklch,
-    #7d7d8a,
-    var(--_gz-tint-light) calc(16% * var(--_gz-tint-strength))
-  );
-  --_gz-border-control-hover-tint-light: color-mix(
-    in oklch,
-    #52525b,
-    var(--_gz-tint-light) calc(20% * var(--_gz-tint-strength))
-  );
-
-  --gz-bg-canvas: var(--_gz-surface-canvas-light, var(--_gz-bg-canvas-tint-light, #ffffff));
-  --gz-bg-subtle: var(--_gz-surface-subtle-light, var(--_gz-bg-subtle-tint-light, #f8f8f9));
-  --gz-bg-surface: var(--_gz-surface-surface-light, var(--_gz-bg-surface-tint-light, #f1f1f4));
-  --gz-bg-elevated: var(--_gz-surface-elevated-light, var(--_gz-bg-elevated-tint-light, #ffffff));
-  --gz-bg-hover: var(
-    --_gz-surface-hover-light,
-    var(--_gz-bg-hover-tint-light, rgba(17, 17, 19, 0.045))
-  );
-  --gz-bg-active: var(
-    --_gz-surface-active-light,
-    var(--_gz-bg-active-tint-light, rgba(17, 17, 19, 0.08))
-  );
-
-  --gz-fg-primary: #111113;
-  --gz-fg-secondary: #52525b;
-  --gz-fg-muted: #60606b;
-
-  --gz-border-subtle: var(
-    --_gz-surface-border-subtle-light,
-    var(--_gz-border-subtle-tint-light, rgba(17, 17, 19, 0.08))
-  );
-  --gz-border-default: var(
-    --_gz-surface-border-default-light,
-    var(--_gz-border-default-tint-light, rgba(17, 17, 19, 0.14))
-  );
-  --gz-border-strong: var(
-    --_gz-surface-border-strong-light,
-    var(--_gz-border-strong-tint-light, rgba(17, 17, 19, 0.24))
-  );
-  --gz-border-control: var(
-    --_gz-surface-border-control-light,
-    var(--_gz-border-control-tint-light, #7d7d8a)
-  );
-  --gz-border-control-hover: var(
-    --_gz-surface-border-control-hover-light,
-    var(--_gz-border-control-hover-tint-light, #52525b)
-  );
-
-  --gz-ink-solid: #141417;
-  --gz-ink-solid-hover: #27272e;
-  --gz-ink-solid-fg: #ffffff;
-  --gz-ink-rim: inset 0 1px 0 rgba(255, 255, 255, 0.16);
-
-  --gz-shadow-xs: 0 1px 1px rgba(17, 17, 19, 0.05);
-  --gz-shadow-sm: 0 1px 2px rgba(17, 17, 19, 0.07), 0 0 0 1px rgba(17, 17, 19, 0.06);
-  --gz-shadow-md: 0 8px 24px rgba(17, 17, 19, 0.12), 0 1px 2px rgba(17, 17, 19, 0.06);
-
-  --gz-success-fg: #146c43;
-  --gz-success-bg: #ecf8f2;
-  --gz-success-border: rgba(20, 108, 67, 0.2);
-
-  --gz-warning-fg: #8a5300;
-  --gz-warning-bg: #fef7e6;
-  --gz-warning-border: rgba(138, 83, 0, 0.2);
-
-  --gz-danger-fg: #b4232c;
-  --gz-danger-bg: #fdf0f1;
-  --gz-danger-border: rgba(180, 35, 44, 0.22);
-  --gz-danger-solid: #c92a34;
-  --gz-danger-solid-hover: #ad2029;
-  --gz-danger-solid-fg: #ffffff;
-
-  --_gz-p-light: var(--gz-primary-light, var(--gz-primary));
-  --_gz-p-light-hover: color-mix(in srgb, var(--_gz-p-light) 86%, #000000);
-  --gz-accent: var(--_gz-p-light, var(--gz-ink-solid));
-  --gz-accent-hover: var(
-    --gz-primary-hover-light,
-    var(--gz-primary-hover, var(--_gz-p-light-hover, var(--gz-ink-solid-hover)))
-  );
-  --gz-accent-fg: var(--gz-primary-fg-light, var(--gz-primary-fg, var(--gz-ink-solid-fg)));
-  --gz-accent-bg: color-mix(in srgb, var(--gz-accent) 7%, var(--gz-bg-canvas));
-  --gz-accent-border: color-mix(in srgb, var(--gz-accent) 22%, transparent);
-  --gz-accent-text: color-mix(in srgb, var(--gz-accent) 82%, #000000);
-  --gz-focus-ring: color-mix(in srgb, var(--gz-accent) 28%, transparent);
-  --gz-selection-bg: color-mix(in srgb, var(--gz-accent) 14%, transparent);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --_gz-tint-strength: var(--gz-surface-tint-strength, 1);
-  --_gz-tint-dark: var(--gz-surface-tint-dark, var(--gz-surface-tint));
-  --_gz-bg-canvas-tint-dark: color-mix(
-    in oklch,
-    #0b0b0d,
-    var(--_gz-tint-dark) calc(4.5% * var(--_gz-tint-strength))
+  --gz-shadow-xs: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 1px 2px rgba(0, 0, 0, 0.34);
+  --gz-shadow-sm:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 2px 4px -1px rgba(0, 0, 0, 0.44), 0 4px 10px -2px rgba(0, 0, 0, 0.32);
+  --gz-shadow-md:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.09),
+    0 8px 18px -4px rgba(0, 0, 0, 0.52), 0 20px 40px -10px rgba(0, 0, 0, 0.58);
+  --gz-shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.28);
+  --gz-shadow-solid: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(0, 0, 0, 0.34);
+  --gz-shadow-solid-active: inset 0 1px 1.5px rgba(0, 0, 0, 0.24);
+  --gz-glaze-sheen: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0) 100%
   );
-  --_gz-bg-subtle-tint-dark: color-mix(
-    in oklch,
-    #111114,
-    var(--_gz-tint-dark) calc(6.5% * var(--_gz-tint-strength))
-  );
-  --_gz-bg-surface-tint-dark: color-mix(
-    in oklch,
-    #17171b,
-    var(--_gz-tint-dark) calc(8.5% * var(--_gz-tint-strength))
-  );
-  --_gz-bg-elevated-tint-dark: color-mix(
-    in oklch,
-    #202026,
-    var(--_gz-tint-dark) calc(9.5% * var(--_gz-tint-strength))
-  );
-  --_gz-bg-hover-tint-dark: color-mix(
-    in oklch,
-    rgba(255, 255, 255, 0.055),
-    var(--_gz-tint-dark) calc(10% * var(--_gz-tint-strength))
-  );
-  --_gz-bg-active-tint-dark: color-mix(
-    in oklch,
-    rgba(255, 255, 255, 0.09),
-    var(--_gz-tint-dark) calc(14% * var(--_gz-tint-strength))
-  );
-  --_gz-border-subtle-tint-dark: color-mix(
-    in oklch,
-    rgba(255, 255, 255, 0.08),
-    var(--_gz-tint-dark) calc(16% * var(--_gz-tint-strength))
-  );
-  --_gz-border-default-tint-dark: color-mix(
-    in oklch,
-    rgba(255, 255, 255, 0.14),
-    var(--_gz-tint-dark) calc(20% * var(--_gz-tint-strength))
-  );
-  --_gz-border-strong-tint-dark: color-mix(
-    in oklch,
-    rgba(255, 255, 255, 0.24),
-    var(--_gz-tint-dark) calc(24% * var(--_gz-tint-strength))
-  );
-  --_gz-border-control-tint-dark: color-mix(
-    in oklch,
-    #767685,
-    var(--_gz-tint-dark) calc(18% * var(--_gz-tint-strength))
-  );
-  --_gz-border-control-hover-tint-dark: color-mix(
-    in oklch,
-    #a0a0ac,
-    var(--_gz-tint-dark) calc(20% * var(--_gz-tint-strength))
-  );
-
-  --gz-bg-canvas: var(--_gz-surface-canvas-dark, var(--_gz-bg-canvas-tint-dark, #0b0b0d));
-  --gz-bg-subtle: var(--_gz-surface-subtle-dark, var(--_gz-bg-subtle-tint-dark, #111114));
-  --gz-bg-surface: var(--_gz-surface-surface-dark, var(--_gz-bg-surface-tint-dark, #17171b));
-  --gz-bg-elevated: var(--_gz-surface-elevated-dark, var(--_gz-bg-elevated-tint-dark, #202026));
-  --gz-bg-hover: var(
-    --_gz-surface-hover-dark,
-    var(--_gz-bg-hover-tint-dark, rgba(255, 255, 255, 0.055))
-  );
-  --gz-bg-active: var(
-    --_gz-surface-active-dark,
-    var(--_gz-bg-active-tint-dark, rgba(255, 255, 255, 0.09))
-  );
-
-  --gz-fg-primary: #f2f2f5;
-  --gz-fg-secondary: #a0a0ac;
-  --gz-fg-muted: #8e8e9b;
-
-  --gz-border-subtle: var(
-    --_gz-surface-border-subtle-dark,
-    var(--_gz-border-subtle-tint-dark, rgba(255, 255, 255, 0.08))
-  );
-  --gz-border-default: var(
-    --_gz-surface-border-default-dark,
-    var(--_gz-border-default-tint-dark, rgba(255, 255, 255, 0.14))
-  );
-  --gz-border-strong: var(
-    --_gz-surface-border-strong-dark,
-    var(--_gz-border-strong-tint-dark, rgba(255, 255, 255, 0.24))
-  );
-  --gz-border-control: var(
-    --_gz-surface-border-control-dark,
-    var(--_gz-border-control-tint-dark, #767685)
-  );
-  --gz-border-control-hover: var(
-    --_gz-surface-border-control-hover-dark,
-    var(--_gz-border-control-hover-tint-dark, #a0a0ac)
-  );
-
-  --gz-ink-solid: #efeff3;
-  --gz-ink-solid-hover: #ffffff;
-  --gz-ink-solid-fg: #111113;
-  --gz-ink-rim: none;
-
-  --gz-shadow-xs: none;
-  --gz-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.08);
-  --gz-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
-
-  --gz-success-fg: #5ad19a;
-  --gz-success-bg: rgba(45, 190, 125, 0.11);
-  --gz-success-border: rgba(90, 209, 154, 0.22);
-
-  --gz-warning-fg: #efc05b;
-  --gz-warning-bg: rgba(235, 178, 52, 0.11);
-  --gz-warning-border: rgba(239, 192, 91, 0.22);
-
-  --gz-danger-fg: #f57a82;
-  --gz-danger-bg: rgba(229, 72, 85, 0.12);
-  --gz-danger-border: rgba(245, 122, 130, 0.24);
-  --gz-danger-solid: #d93843;
-  --gz-danger-solid-hover: #e64b55;
-  --gz-danger-solid-fg: #ffffff;
-
-  --_gz-p-dark: var(--gz-primary-dark, var(--gz-primary));
-  --_gz-p-dark-hover: color-mix(in srgb, var(--_gz-p-dark) 86%, #ffffff);
-  --gz-accent: var(--_gz-p-dark, var(--gz-ink-solid));
-  --gz-accent-hover: var(
-    --gz-primary-hover-dark,
-    var(--gz-primary-hover, var(--_gz-p-dark-hover, var(--gz-ink-solid-hover)))
-  );
-  --gz-accent-fg: var(--gz-primary-fg-dark, var(--gz-primary-fg, var(--gz-ink-solid-fg)));
-  --gz-accent-bg: color-mix(in srgb, var(--gz-accent) 13%, var(--gz-bg-canvas));
-  --gz-accent-border: color-mix(in srgb, var(--gz-accent) 28%, transparent);
-  --gz-accent-text: color-mix(in srgb, var(--gz-accent) 88%, #ffffff);
-  --gz-focus-ring: color-mix(in srgb, var(--gz-accent) 28%, transparent);
-  --gz-selection-bg: color-mix(in srgb, var(--gz-accent) 14%, transparent);
-}
-
-@supports (color: light-dark(white, black)) {
-  :root,
-  [data-theme="light"],
-  [data-theme="dark"] {
-    --_gz-tint-strength: var(--gz-surface-tint-strength, 1);
-    --_gz-tint-light: var(--gz-surface-tint-light, var(--gz-surface-tint));
-    --_gz-tint-dark: var(--gz-surface-tint-dark, var(--gz-surface-tint));
-    --_gz-bg-canvas-tint-light: color-mix(
-      in oklch,
-      #ffffff,
-      var(--_gz-tint-light) calc(1.5% * var(--_gz-tint-strength))
-    );
-    --_gz-bg-subtle-tint-light: color-mix(
-      in oklch,
-      #f8f8f9,
-      var(--_gz-tint-light) calc(3% * var(--_gz-tint-strength))
-    );
-    --_gz-bg-surface-tint-light: color-mix(
-      in oklch,
-      #f1f1f4,
-      var(--_gz-tint-light) calc(4.5% * var(--_gz-tint-strength))
-    );
-    --_gz-bg-elevated-tint-light: color-mix(
-      in oklch,
-      #ffffff,
-      var(--_gz-tint-light) calc(0.8% * var(--_gz-tint-strength))
-    );
-    --_gz-bg-hover-tint-light: color-mix(
-      in oklch,
-      rgba(17, 17, 19, 0.045),
-      var(--_gz-tint-light) calc(8% * var(--_gz-tint-strength))
-    );
-    --_gz-bg-active-tint-light: color-mix(
-      in oklch,
-      rgba(17, 17, 19, 0.08),
-      var(--_gz-tint-light) calc(12% * var(--_gz-tint-strength))
-    );
-    --_gz-border-subtle-tint-light: color-mix(
-      in oklch,
-      rgba(17, 17, 19, 0.08),
-      var(--_gz-tint-light) calc(12% * var(--_gz-tint-strength))
-    );
-    --_gz-border-default-tint-light: color-mix(
-      in oklch,
-      rgba(17, 17, 19, 0.14),
-      var(--_gz-tint-light) calc(16% * var(--_gz-tint-strength))
-    );
-    --_gz-border-strong-tint-light: color-mix(
-      in oklch,
-      rgba(17, 17, 19, 0.24),
-      var(--_gz-tint-light) calc(20% * var(--_gz-tint-strength))
-    );
-    --_gz-border-control-tint-light: color-mix(
-      in oklch,
-      #7d7d8a,
-      var(--_gz-tint-light) calc(16% * var(--_gz-tint-strength))
-    );
-    --_gz-border-control-hover-tint-light: color-mix(
-      in oklch,
-      #52525b,
-      var(--_gz-tint-light) calc(20% * var(--_gz-tint-strength))
-    );
-    --_gz-bg-canvas-tint-dark: color-mix(
-      in oklch,
-      #0b0b0d,
-      var(--_gz-tint-dark) calc(4.5% * var(--_gz-tint-strength))
-    );
-    --_gz-bg-subtle-tint-dark: color-mix(
-      in oklch,
-      #111114,
-      var(--_gz-tint-dark) calc(6.5% * var(--_gz-tint-strength))
-    );
-    --_gz-bg-surface-tint-dark: color-mix(
-      in oklch,
-      #17171b,
-      var(--_gz-tint-dark) calc(8.5% * var(--_gz-tint-strength))
-    );
-    --_gz-bg-elevated-tint-dark: color-mix(
-      in oklch,
-      #202026,
-      var(--_gz-tint-dark) calc(9.5% * var(--_gz-tint-strength))
-    );
-    --_gz-bg-hover-tint-dark: color-mix(
-      in oklch,
-      rgba(255, 255, 255, 0.055),
-      var(--_gz-tint-dark) calc(10% * var(--_gz-tint-strength))
-    );
-    --_gz-bg-active-tint-dark: color-mix(
-      in oklch,
-      rgba(255, 255, 255, 0.09),
-      var(--_gz-tint-dark) calc(14% * var(--_gz-tint-strength))
-    );
-    --_gz-border-subtle-tint-dark: color-mix(
-      in oklch,
-      rgba(255, 255, 255, 0.08),
-      var(--_gz-tint-dark) calc(16% * var(--_gz-tint-strength))
-    );
-    --_gz-border-default-tint-dark: color-mix(
-      in oklch,
-      rgba(255, 255, 255, 0.14),
-      var(--_gz-tint-dark) calc(20% * var(--_gz-tint-strength))
-    );
-    --_gz-border-strong-tint-dark: color-mix(
-      in oklch,
-      rgba(255, 255, 255, 0.24),
-      var(--_gz-tint-dark) calc(24% * var(--_gz-tint-strength))
-    );
-    --_gz-border-control-tint-dark: color-mix(
-      in oklch,
-      #767685,
-      var(--_gz-tint-dark) calc(18% * var(--_gz-tint-strength))
-    );
-    --_gz-border-control-hover-tint-dark: color-mix(
-      in oklch,
-      #a0a0ac,
-      var(--_gz-tint-dark) calc(20% * var(--_gz-tint-strength))
-    );
-
-    --gz-bg-canvas: light-dark(
-      var(--_gz-surface-canvas-light, var(--_gz-bg-canvas-tint-light, #ffffff)),
-      var(--_gz-surface-canvas-dark, var(--_gz-bg-canvas-tint-dark, #0b0b0d))
-    );
-    --gz-bg-subtle: light-dark(
-      var(--_gz-surface-subtle-light, var(--_gz-bg-subtle-tint-light, #f8f8f9)),
-      var(--_gz-surface-subtle-dark, var(--_gz-bg-subtle-tint-dark, #111114))
-    );
-    --gz-bg-surface: light-dark(
-      var(--_gz-surface-surface-light, var(--_gz-bg-surface-tint-light, #f1f1f4)),
-      var(--_gz-surface-surface-dark, var(--_gz-bg-surface-tint-dark, #17171b))
-    );
-    --gz-bg-elevated: light-dark(
-      var(--_gz-surface-elevated-light, var(--_gz-bg-elevated-tint-light, #ffffff)),
-      var(--_gz-surface-elevated-dark, var(--_gz-bg-elevated-tint-dark, #202026))
-    );
-    --gz-bg-hover: light-dark(
-      var(--_gz-surface-hover-light, var(--_gz-bg-hover-tint-light, rgba(17, 17, 19, 0.045))),
-      var(--_gz-surface-hover-dark, var(--_gz-bg-hover-tint-dark, rgba(255, 255, 255, 0.055)))
-    );
-    --gz-bg-active: light-dark(
-      var(--_gz-surface-active-light, var(--_gz-bg-active-tint-light, rgba(17, 17, 19, 0.08))),
-      var(--_gz-surface-active-dark, var(--_gz-bg-active-tint-dark, rgba(255, 255, 255, 0.09)))
-    );
-
-    --gz-fg-primary: light-dark(#111113, #f2f2f5);
-    --gz-fg-secondary: light-dark(#52525b, #a0a0ac);
-    --gz-fg-muted: light-dark(#60606b, #8e8e9b);
-
-    --gz-border-subtle: light-dark(
-      var(
-        --_gz-surface-border-subtle-light,
-        var(--_gz-border-subtle-tint-light, rgba(17, 17, 19, 0.08))
-      ),
-      var(
-        --_gz-surface-border-subtle-dark,
-        var(--_gz-border-subtle-tint-dark, rgba(255, 255, 255, 0.08))
-      )
-    );
-    --gz-border-default: light-dark(
-      var(
-        --_gz-surface-border-default-light,
-        var(--_gz-border-default-tint-light, rgba(17, 17, 19, 0.14))
-      ),
-      var(
-        --_gz-surface-border-default-dark,
-        var(--_gz-border-default-tint-dark, rgba(255, 255, 255, 0.14))
-      )
-    );
-    --gz-border-strong: light-dark(
-      var(
-        --_gz-surface-border-strong-light,
-        var(--_gz-border-strong-tint-light, rgba(17, 17, 19, 0.24))
-      ),
-      var(
-        --_gz-surface-border-strong-dark,
-        var(--_gz-border-strong-tint-dark, rgba(255, 255, 255, 0.24))
-      )
-    );
-    --gz-border-control: light-dark(
-      var(--_gz-surface-border-control-light, var(--_gz-border-control-tint-light, #7d7d8a)),
-      var(--_gz-surface-border-control-dark, var(--_gz-border-control-tint-dark, #767685))
-    );
-    --gz-border-control-hover: light-dark(
-      var(
-        --_gz-surface-border-control-hover-light,
-        var(--_gz-border-control-hover-tint-light, #52525b)
-      ),
-      var(
-        --_gz-surface-border-control-hover-dark,
-        var(--_gz-border-control-hover-tint-dark, #a0a0ac)
-      )
-    );
-
-    --gz-ink-solid: light-dark(#141417, #efeff3);
-    --gz-ink-solid-hover: light-dark(#27272e, #ffffff);
-    --gz-ink-solid-fg: light-dark(#ffffff, #111113);
-
-    --gz-success-fg: light-dark(#146c43, #5ad19a);
-    --gz-success-bg: light-dark(#ecf8f2, rgba(45, 190, 125, 0.11));
-    --gz-success-border: light-dark(rgba(20, 108, 67, 0.2), rgba(90, 209, 154, 0.22));
-
-    --gz-warning-fg: light-dark(#8a5300, #efc05b);
-    --gz-warning-bg: light-dark(#fef7e6, rgba(235, 178, 52, 0.11));
-    --gz-warning-border: light-dark(rgba(138, 83, 0, 0.2), rgba(239, 192, 91, 0.22));
-
-    --gz-danger-fg: light-dark(#b4232c, #f57a82);
-    --gz-danger-bg: light-dark(#fdf0f1, rgba(229, 72, 85, 0.12));
-    --gz-danger-border: light-dark(rgba(180, 35, 44, 0.22), rgba(245, 122, 130, 0.24));
-    --gz-danger-solid: light-dark(#c92a34, #d93843);
-    --gz-danger-solid-hover: light-dark(#ad2029, #e64b55);
-    --gz-danger-solid-fg: light-dark(#ffffff, #ffffff);
-
-    --_gz-p-light: var(--gz-primary-light, var(--gz-primary));
-    --_gz-p-dark: var(--gz-primary-dark, var(--gz-primary));
-    --_gz-p-light-hover: color-mix(in srgb, var(--_gz-p-light) 86%, #000000);
-    --_gz-p-dark-hover: color-mix(in srgb, var(--_gz-p-dark) 86%, #ffffff);
-    --gz-accent: light-dark(
-      var(--_gz-p-light, var(--gz-ink-solid)),
-      var(--_gz-p-dark, var(--gz-ink-solid))
-    );
-    --gz-accent-hover: light-dark(
-      var(
-        --gz-primary-hover-light,
-        var(--gz-primary-hover, var(--_gz-p-light-hover, var(--gz-ink-solid-hover)))
-      ),
-      var(
-        --gz-primary-hover-dark,
-        var(--gz-primary-hover, var(--_gz-p-dark-hover, var(--gz-ink-solid-hover)))
-      )
-    );
-    --gz-accent-fg: light-dark(
-      var(--gz-primary-fg-light, var(--gz-primary-fg, var(--gz-ink-solid-fg))),
-      var(--gz-primary-fg-dark, var(--gz-primary-fg, var(--gz-ink-solid-fg)))
-    );
-    --gz-accent-bg: light-dark(
-      color-mix(in srgb, var(--gz-accent) 7%, var(--gz-bg-canvas)),
-      color-mix(in srgb, var(--gz-accent) 13%, var(--gz-bg-canvas))
-    );
-    --gz-accent-border: light-dark(
-      color-mix(in srgb, var(--gz-accent) 22%, transparent),
-      color-mix(in srgb, var(--gz-accent) 28%, transparent)
-    );
-    --gz-accent-text: light-dark(
-      color-mix(in srgb, var(--gz-accent) 82%, #000000),
-      color-mix(in srgb, var(--gz-accent) 88%, #ffffff)
-    );
-  }
 }
 
 :root,
 [data-theme="light"],
 [data-theme="dark"] {
+  --_gz-tint-strength: var(--gz-surface-tint-strength, 1);
+  --_gz-tint-light: var(--gz-surface-tint-light, var(--gz-surface-tint));
+  --_gz-tint-dark: var(--gz-surface-tint-dark, var(--gz-surface-tint));
+  --_gz-bg-canvas-tint-light: color-mix(
+    in oklab,
+    #ffffff,
+    var(--_gz-tint-light) calc(1.5% * var(--_gz-tint-strength))
+  );
+  --_gz-bg-subtle-tint-light: color-mix(
+    in oklab,
+    #f6f6f7,
+    var(--_gz-tint-light) calc(3% * var(--_gz-tint-strength))
+  );
+  --_gz-bg-surface-tint-light: color-mix(
+    in oklab,
+    #ececef,
+    var(--_gz-tint-light) calc(4.5% * var(--_gz-tint-strength))
+  );
+  --_gz-bg-elevated-tint-light: color-mix(
+    in oklab,
+    #ffffff,
+    var(--_gz-tint-light) calc(0.8% * var(--_gz-tint-strength))
+  );
+  --_gz-bg-hover-tint-light: color-mix(
+    in oklab,
+    rgba(17, 17, 19, 0.045),
+    var(--_gz-tint-light) calc(8% * var(--_gz-tint-strength))
+  );
+  --_gz-bg-active-tint-light: color-mix(
+    in oklab,
+    rgba(17, 17, 19, 0.08),
+    var(--_gz-tint-light) calc(12% * var(--_gz-tint-strength))
+  );
+  --_gz-border-subtle-tint-light: color-mix(
+    in oklab,
+    rgba(17, 17, 19, 0.08),
+    var(--_gz-tint-light) calc(12% * var(--_gz-tint-strength))
+  );
+  --_gz-border-default-tint-light: color-mix(
+    in oklab,
+    rgba(17, 17, 19, 0.14),
+    var(--_gz-tint-light) calc(16% * var(--_gz-tint-strength))
+  );
+  --_gz-border-strong-tint-light: color-mix(
+    in oklab,
+    rgba(17, 17, 19, 0.24),
+    var(--_gz-tint-light) calc(20% * var(--_gz-tint-strength))
+  );
+  --_gz-border-control-tint-light: color-mix(
+    in oklab,
+    #7d7d8a,
+    var(--_gz-tint-light) calc(16% * var(--_gz-tint-strength))
+  );
+  --_gz-border-control-hover-tint-light: color-mix(
+    in oklab,
+    #52525b,
+    var(--_gz-tint-light) calc(20% * var(--_gz-tint-strength))
+  );
+  --_gz-bg-canvas-tint-dark: color-mix(
+    in oklab,
+    #0b0b0d,
+    var(--_gz-tint-dark) calc(4.5% * var(--_gz-tint-strength))
+  );
+  --_gz-bg-subtle-tint-dark: color-mix(
+    in oklab,
+    #111114,
+    var(--_gz-tint-dark) calc(6.5% * var(--_gz-tint-strength))
+  );
+  --_gz-bg-surface-tint-dark: color-mix(
+    in oklab,
+    #17171b,
+    var(--_gz-tint-dark) calc(8.5% * var(--_gz-tint-strength))
+  );
+  --_gz-bg-elevated-tint-dark: color-mix(
+    in oklab,
+    #202026,
+    var(--_gz-tint-dark) calc(9.5% * var(--_gz-tint-strength))
+  );
+  --_gz-bg-hover-tint-dark: color-mix(
+    in oklab,
+    rgba(255, 255, 255, 0.055),
+    var(--_gz-tint-dark) calc(10% * var(--_gz-tint-strength))
+  );
+  --_gz-bg-active-tint-dark: color-mix(
+    in oklab,
+    rgba(255, 255, 255, 0.09),
+    var(--_gz-tint-dark) calc(14% * var(--_gz-tint-strength))
+  );
+  --_gz-border-subtle-tint-dark: color-mix(
+    in oklab,
+    rgba(255, 255, 255, 0.08),
+    var(--_gz-tint-dark) calc(16% * var(--_gz-tint-strength))
+  );
+  --_gz-border-default-tint-dark: color-mix(
+    in oklab,
+    rgba(255, 255, 255, 0.14),
+    var(--_gz-tint-dark) calc(20% * var(--_gz-tint-strength))
+  );
+  --_gz-border-strong-tint-dark: color-mix(
+    in oklab,
+    rgba(255, 255, 255, 0.24),
+    var(--_gz-tint-dark) calc(24% * var(--_gz-tint-strength))
+  );
+  --_gz-border-control-tint-dark: color-mix(
+    in oklab,
+    #767685,
+    var(--_gz-tint-dark) calc(18% * var(--_gz-tint-strength))
+  );
+  --_gz-border-control-hover-tint-dark: color-mix(
+    in oklab,
+    #a0a0ac,
+    var(--_gz-tint-dark) calc(20% * var(--_gz-tint-strength))
+  );
+
+  --gz-bg-canvas: light-dark(
+    var(--_gz-surface-canvas-light, var(--_gz-bg-canvas-tint-light, #ffffff)),
+    var(--_gz-surface-canvas-dark, var(--_gz-bg-canvas-tint-dark, #0b0b0d))
+  );
+  --gz-bg-subtle: light-dark(
+    var(--_gz-surface-subtle-light, var(--_gz-bg-subtle-tint-light, #f6f6f7)),
+    var(--_gz-surface-subtle-dark, var(--_gz-bg-subtle-tint-dark, #111114))
+  );
+  --gz-bg-surface: light-dark(
+    var(--_gz-surface-surface-light, var(--_gz-bg-surface-tint-light, #ececef)),
+    var(--_gz-surface-surface-dark, var(--_gz-bg-surface-tint-dark, #17171b))
+  );
+  --gz-bg-elevated: light-dark(
+    var(--_gz-surface-elevated-light, var(--_gz-bg-elevated-tint-light, #ffffff)),
+    var(--_gz-surface-elevated-dark, var(--_gz-bg-elevated-tint-dark, #202026))
+  );
+  --gz-bg-hover: light-dark(
+    var(--_gz-surface-hover-light, var(--_gz-bg-hover-tint-light, rgba(17, 17, 19, 0.045))),
+    var(--_gz-surface-hover-dark, var(--_gz-bg-hover-tint-dark, rgba(255, 255, 255, 0.055)))
+  );
+  --gz-bg-active: light-dark(
+    var(--_gz-surface-active-light, var(--_gz-bg-active-tint-light, rgba(17, 17, 19, 0.08))),
+    var(--_gz-surface-active-dark, var(--_gz-bg-active-tint-dark, rgba(255, 255, 255, 0.09)))
+  );
+  --gz-shadow-color: light-dark(color-mix(in oklab, var(--gz-bg-surface) 18%, #111113), #000000);
+  --gz-scrim: light-dark(rgba(17, 17, 19, 0.44), rgba(0, 0, 0, 0.6));
+
+  --gz-fg-primary: light-dark(#111113, #f2f2f5);
+  --gz-fg-secondary: light-dark(#52525b, #a0a0ac);
+  --gz-fg-muted: light-dark(#60606b, #8e8e9b);
+
+  --gz-border-subtle: light-dark(
+    var(
+      --_gz-surface-border-subtle-light,
+      var(--_gz-border-subtle-tint-light, rgba(17, 17, 19, 0.08))
+    ),
+    var(
+      --_gz-surface-border-subtle-dark,
+      var(--_gz-border-subtle-tint-dark, rgba(255, 255, 255, 0.08))
+    )
+  );
+  --gz-border-default: light-dark(
+    var(
+      --_gz-surface-border-default-light,
+      var(--_gz-border-default-tint-light, rgba(17, 17, 19, 0.14))
+    ),
+    var(
+      --_gz-surface-border-default-dark,
+      var(--_gz-border-default-tint-dark, rgba(255, 255, 255, 0.14))
+    )
+  );
+  --gz-border-strong: light-dark(
+    var(
+      --_gz-surface-border-strong-light,
+      var(--_gz-border-strong-tint-light, rgba(17, 17, 19, 0.24))
+    ),
+    var(
+      --_gz-surface-border-strong-dark,
+      var(--_gz-border-strong-tint-dark, rgba(255, 255, 255, 0.24))
+    )
+  );
+  --gz-border-control: light-dark(
+    var(--_gz-surface-border-control-light, var(--_gz-border-control-tint-light, #7d7d8a)),
+    var(--_gz-surface-border-control-dark, var(--_gz-border-control-tint-dark, #767685))
+  );
+  --gz-border-control-hover: light-dark(
+    var(
+      --_gz-surface-border-control-hover-light,
+      var(--_gz-border-control-hover-tint-light, #52525b)
+    ),
+    var(--_gz-surface-border-control-hover-dark, var(--_gz-border-control-hover-tint-dark, #a0a0ac))
+  );
+
+  --gz-ink-solid: light-dark(#141417, #efeff3);
+  --gz-ink-solid-hover: light-dark(#27272e, #ffffff);
+  --gz-ink-solid-fg: light-dark(#ffffff, #111113);
+
+  --gz-success-fg: light-dark(#146c43, #5ad19a);
+  --gz-success-bg: light-dark(#ecf8f2, rgba(45, 190, 125, 0.11));
+  --gz-success-border: light-dark(rgba(20, 108, 67, 0.2), rgba(90, 209, 154, 0.22));
+
+  --gz-warning-fg: light-dark(#8a5300, #efc05b);
+  --gz-warning-bg: light-dark(#fef7e6, rgba(235, 178, 52, 0.11));
+  --gz-warning-border: light-dark(rgba(138, 83, 0, 0.2), rgba(239, 192, 91, 0.22));
+
+  --gz-danger-fg: light-dark(#b4232c, #f57a82);
+  --gz-danger-bg: light-dark(#fdf0f1, rgba(229, 72, 85, 0.12));
+  --gz-danger-border: light-dark(rgba(180, 35, 44, 0.22), rgba(245, 122, 130, 0.24));
+  --gz-danger-solid: light-dark(#c92a34, #d93843);
+  --gz-danger-solid-hover: light-dark(#ad2029, #e64b55);
+  --gz-danger-solid-fg: light-dark(#ffffff, #ffffff);
+
+  --_gz-p-light: var(--gz-primary-light, var(--gz-primary));
+  --_gz-p-dark: var(--gz-primary-dark, var(--gz-primary));
+  --_gz-p-light-hover: color-mix(in oklab, var(--_gz-p-light) 86%, #000000);
+  --_gz-p-dark-hover: color-mix(in oklab, var(--_gz-p-dark) 86%, #ffffff);
+  --gz-accent: light-dark(
+    var(--_gz-p-light, var(--gz-ink-solid)),
+    var(--_gz-p-dark, var(--gz-ink-solid))
+  );
+  --gz-accent-hover: light-dark(
+    var(
+      --gz-primary-hover-light,
+      var(--gz-primary-hover, var(--_gz-p-light-hover, var(--gz-ink-solid-hover)))
+    ),
+    var(
+      --gz-primary-hover-dark,
+      var(--gz-primary-hover, var(--_gz-p-dark-hover, var(--gz-ink-solid-hover)))
+    )
+  );
+  --gz-accent-fg: light-dark(
+    var(--gz-primary-fg-light, var(--gz-primary-fg, var(--gz-ink-solid-fg))),
+    var(--gz-primary-fg-dark, var(--gz-primary-fg, var(--gz-ink-solid-fg)))
+  );
+  --gz-accent-bg: light-dark(
+    color-mix(in oklab, var(--gz-accent) 7%, var(--gz-bg-canvas)),
+    color-mix(in oklab, var(--gz-accent) 13%, var(--gz-bg-canvas))
+  );
+  --gz-accent-border: light-dark(
+    color-mix(in oklab, var(--gz-accent) 22%, transparent),
+    color-mix(in oklab, var(--gz-accent) 28%, transparent)
+  );
+  --gz-accent-text: light-dark(
+    color-mix(in oklab, var(--gz-accent) 82%, #000000),
+    color-mix(in oklab, var(--gz-accent) 88%, #ffffff)
+  );
+  --gz-focus-ring: color-mix(in oklab, var(--gz-accent) 28%, transparent);
+  --gz-danger-focus-ring: color-mix(in oklab, var(--gz-danger-fg) 28%, transparent);
+  --gz-selection-bg: color-mix(in oklab, var(--gz-accent) 14%, transparent);
+
   caret-color: var(--gz-accent);
   scrollbar-color: var(--gz-border-strong) transparent;
 }
