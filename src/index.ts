@@ -111,6 +111,7 @@ export {
   getSurfaceTint,
   getTheme,
   initTheme,
+  isSurfaceTintStrength,
   PRIMARY_COLOR_STORAGE_KEY,
   type PrimaryColorConfig,
   type PrimaryColorInput,

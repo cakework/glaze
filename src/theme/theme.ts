@@ -1,4 +1,5 @@
 import {
+  isSurfaceTintStrength,
   type PrimaryShade,
   parseHexColor,
   type ResolvedPrimaryPalette,
@@ -17,7 +18,7 @@ export type {
   SurfaceTintShades,
   SurfaceTintStrength,
 };
-export { resolvePrimaryPalette, resolveSurfaceTint };
+export { isSurfaceTintStrength, resolvePrimaryPalette, resolveSurfaceTint };
 
 export type ThemeMode = "system" | "light" | "dark";
 export type ResolvedTheme = "light" | "dark";
@@ -52,52 +53,229 @@ export type SurfaceTintListener = (
 
 type ThemeListener = (mode: ThemeMode, resolved: ResolvedTheme) => void;
 
+type PersistedStoreListener<TConfig, TResolved> = (
+  config: TConfig | null,
+  resolved: TResolved | null,
+) => void;
+
+interface PersistedStoreOptions<TConfig, TResolved> {
+  storageKey: string;
+  parseStored(raw: string | null): TConfig | null;
+  resolveConfig(config: TConfig | null): TResolved | null;
+  normalizeStored?(parsed: TConfig, resolved: TResolved | null): TConfig | null;
+  isEqual(a: TConfig | null, b: TConfig | null): boolean;
+  applyToDocument(resolved: TResolved | null): void;
+}
+
+interface PersistedStore<TConfig, TResolved> {
+  get(): TConfig | null;
+  set(config: TConfig, resolved: TResolved | null): void;
+  reset(): void;
+  subscribe(listener: PersistedStoreListener<TConfig, TResolved>): () => void;
+  restore(): void;
+  reapply(): void;
+  handleStorageEvent(event: StorageEvent): void;
+}
+
+function createPersistedStore<TConfig, TResolved>(
+  options: PersistedStoreOptions<TConfig, TResolved>,
+): PersistedStore<TConfig, TResolved> {
+  const listeners = new Set<PersistedStoreListener<TConfig, TResolved>>();
+  let memoryConfig: TConfig | null = null;
+  let storageFallbackActive = false;
+
+  const readStored = (): { ok: true; value: TConfig | null } | { ok: false } => {
+    try {
+      if (typeof localStorage === "undefined") {
+        return { ok: false };
+      }
+      return {
+        ok: true,
+        value: options.parseStored(localStorage.getItem(options.storageKey)),
+      };
+    } catch {
+      return { ok: false };
+    }
+  };
+
+  const writeStored = (config: TConfig): boolean => {
+    try {
+      if (typeof localStorage !== "undefined") {
+        localStorage.setItem(options.storageKey, JSON.stringify(config));
+        return true;
+      }
+      return false;
+    } catch {
+      // Storage may be disabled in private or sandboxed contexts.
+      return false;
+    }
+  };
+
+  const removeStored = (): void => {
+    try {
+      if (typeof localStorage !== "undefined") {
+        localStorage.removeItem(options.storageKey);
+      }
+    } catch {
+      // Storage may be disabled in private or sandboxed contexts.
+    }
+  };
+
+  const notify = (config: TConfig | null, resolved: TResolved | null): void => {
+    for (const listener of [...listeners]) {
+      listener(config, resolved);
+    }
+  };
+
+  const get = (): TConfig | null => {
+    const stored = readStored();
+    if (stored.ok && !storageFallbackActive) {
+      return stored.value;
+    }
+    return memoryConfig;
+  };
+
+  return {
+    get,
+    set(config: TConfig, resolved: TResolved | null): void {
+      memoryConfig = config;
+      storageFallbackActive = !writeStored(config);
+      options.applyToDocument(resolved);
+      notify(config, resolved);
+    },
+    reset(): void {
+      memoryConfig = null;
+      storageFallbackActive = false;
+      removeStored();
+      options.applyToDocument(null);
+      notify(null, null);
+    },
+    subscribe(listener: PersistedStoreListener<TConfig, TResolved>): () => void {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    restore(): void {
+      options.applyToDocument(options.resolveConfig(get()));
+    },
+    reapply(): void {
+      const current = get();
+      const resolved = options.resolveConfig(current);
+      options.applyToDocument(resolved);
+      notify(current, resolved);
+    },
+    handleStorageEvent(event: StorageEvent): void {
+      if (event.key !== options.storageKey && event.key !== null) {
+        return;
+      }
+      const parsed = event.key === null ? null : options.parseStored(event.newValue);
+      const resolved = options.resolveConfig(parsed);
+      let nextConfig: TConfig | null = null;
+      if (parsed) {
+        if (options.normalizeStored) {
+          nextConfig = options.normalizeStored(parsed, resolved);
+        } else if (resolved) {
+          nextConfig = parsed;
+        }
+      }
+      const stored = readStored();
+      if (!nextConfig) {
+        memoryConfig = null;
+        storageFallbackActive = false;
+        if (stored.ok && stored.value !== null) {
+          removeStored();
+        }
+        options.applyToDocument(null);
+        notify(null, null);
+        return;
+      }
+      memoryConfig = nextConfig;
+      // Sync storage only when out of band (for example synthetic StorageEvents in tests);
+      // real cross-tab events already have the updated localStorage value.
+      if (!stored.ok || !options.isEqual(stored.value, nextConfig)) {
+        storageFallbackActive = !writeStored(nextConfig);
+      }
+      options.applyToDocument(resolved);
+      notify(nextConfig, resolved);
+    },
+  };
+}
+
 const listeners = new Set<ThemeListener>();
-const primaryListeners = new Set<PrimaryColorListener>();
-const surfaceTintListeners = new Set<SurfaceTintListener>();
 
-let memoryPrimaryConfig: PrimaryColorConfig | null = null;
-let primaryStorageFallbackActive = false;
+const PRIMARY_VAR_MAP: ReadonlyArray<
+  readonly [cssVar: string, mode: "light" | "dark", key: Exclude<keyof PrimaryShade, "contrast">]
+> = [
+  ["--gz-primary-light", "light", "color"],
+  ["--gz-primary-hover-light", "light", "hover"],
+  ["--gz-primary-fg-light", "light", "fg"],
+  ["--gz-primary-dark", "dark", "color"],
+  ["--gz-primary-hover-dark", "dark", "hover"],
+  ["--gz-primary-fg-dark", "dark", "fg"],
+];
 
-let memorySurfaceTintConfig: SurfaceTintConfig | null = null;
-let surfaceTintStorageFallbackActive = false;
+const SURFACE_TINT_VAR_MAP: ReadonlyArray<
+  readonly [
+    cssVar: string,
+    mode: "light" | "dark",
+    key: Exclude<keyof SurfaceTintShades, "contrast">,
+  ]
+> = [
+  ["--_gz-surface-canvas-light", "light", "canvas"],
+  ["--_gz-surface-subtle-light", "light", "subtle"],
+  ["--_gz-surface-surface-light", "light", "surface"],
+  ["--_gz-surface-elevated-light", "light", "elevated"],
+  ["--_gz-surface-hover-light", "light", "hover"],
+  ["--_gz-surface-active-light", "light", "active"],
+  ["--_gz-surface-border-subtle-light", "light", "borderSubtle"],
+  ["--_gz-surface-border-default-light", "light", "borderDefault"],
+  ["--_gz-surface-border-strong-light", "light", "borderStrong"],
+  ["--_gz-surface-border-control-light", "light", "borderControl"],
+  ["--_gz-surface-border-control-hover-light", "light", "borderControlHover"],
+  ["--_gz-surface-canvas-dark", "dark", "canvas"],
+  ["--_gz-surface-subtle-dark", "dark", "subtle"],
+  ["--_gz-surface-surface-dark", "dark", "surface"],
+  ["--_gz-surface-elevated-dark", "dark", "elevated"],
+  ["--_gz-surface-hover-dark", "dark", "hover"],
+  ["--_gz-surface-active-dark", "dark", "active"],
+  ["--_gz-surface-border-subtle-dark", "dark", "borderSubtle"],
+  ["--_gz-surface-border-default-dark", "dark", "borderDefault"],
+  ["--_gz-surface-border-strong-dark", "dark", "borderStrong"],
+  ["--_gz-surface-border-control-dark", "dark", "borderControl"],
+  ["--_gz-surface-border-control-hover-dark", "dark", "borderControlHover"],
+];
 
-const PRIMARY_CSS_VARS = [
-  "--gz-primary-light",
-  "--gz-primary-hover-light",
-  "--gz-primary-fg-light",
-  "--gz-primary-dark",
-  "--gz-primary-hover-dark",
-  "--gz-primary-fg-dark",
-] as const;
+function applyVarMap<TKey extends string>(
+  varMap: ReadonlyArray<readonly [cssVar: string, mode: "light" | "dark", key: TKey]>,
+  resolved: { light: Record<TKey, string>; dark: Record<TKey, string> } | null,
+): void {
+  if (typeof document === "undefined") {
+    return;
+  }
+  const style = document.documentElement.style;
+  for (const [cssVar, mode, key] of varMap) {
+    if (!resolved) {
+      style.removeProperty(cssVar);
+    } else {
+      style.setProperty(cssVar, resolved[mode][key]);
+    }
+  }
+}
 
-const SURFACE_TINT_CSS_VARS = [
-  "--_gz-surface-canvas-light",
-  "--_gz-surface-subtle-light",
-  "--_gz-surface-surface-light",
-  "--_gz-surface-elevated-light",
-  "--_gz-surface-hover-light",
-  "--_gz-surface-active-light",
-  "--_gz-surface-border-subtle-light",
-  "--_gz-surface-border-default-light",
-  "--_gz-surface-border-strong-light",
-  "--_gz-surface-border-control-light",
-  "--_gz-surface-border-control-hover-light",
-  "--_gz-surface-canvas-dark",
-  "--_gz-surface-subtle-dark",
-  "--_gz-surface-surface-dark",
-  "--_gz-surface-elevated-dark",
-  "--_gz-surface-hover-dark",
-  "--_gz-surface-active-dark",
-  "--_gz-surface-border-subtle-dark",
-  "--_gz-surface-border-default-dark",
-  "--_gz-surface-border-strong-dark",
-  "--_gz-surface-border-control-dark",
-  "--_gz-surface-border-control-hover-dark",
-] as const;
-
-function isSurfaceTintStrength(value: unknown): value is SurfaceTintStrength {
-  return value === "subtle" || value === "medium" || value === "strong";
+function parseJsonRecord(raw: string | null): Record<string, unknown> | null {
+  if (typeof raw !== "string" || raw.length === 0) {
+    return null;
+  }
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== "object" || parsed === null) {
+      return null;
+    }
+    return parsed as Record<string, unknown>;
+  } catch {
+    return null;
+  }
 }
 
 function isThemeMode(value: unknown): value is ThemeMode {
@@ -137,207 +315,66 @@ function removeStoredTheme(): void {
 }
 
 function parseStoredPrimaryColor(raw: string | null): PrimaryColorConfig | null {
-  if (typeof raw !== "string" || raw.length === 0) {
+  const record = parseJsonRecord(raw);
+  if (!record || typeof record.light !== "string" || typeof record.dark !== "string") {
     return null;
   }
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (typeof parsed !== "object" || parsed === null) {
-      return null;
-    }
-    const record = parsed as Record<string, unknown>;
-    if (typeof record.light !== "string" || typeof record.dark !== "string") {
-      return null;
-    }
-    const lightRgb = parseHexColor(record.light);
-    const darkRgb = parseHexColor(record.dark);
-    if (!lightRgb || !darkRgb) {
-      return null;
-    }
-    return {
-      light: rgbToHex(lightRgb),
-      dark: rgbToHex(darkRgb),
-    };
-  } catch {
+  const lightRgb = parseHexColor(record.light);
+  const darkRgb = parseHexColor(record.dark);
+  if (!lightRgb || !darkRgb) {
     return null;
   }
-}
-
-function readStoredPrimaryColor(): { ok: true; value: PrimaryColorConfig | null } | { ok: false } {
-  try {
-    if (typeof localStorage === "undefined") {
-      return { ok: false };
-    }
-    return {
-      ok: true,
-      value: parseStoredPrimaryColor(localStorage.getItem(PRIMARY_COLOR_STORAGE_KEY)),
-    };
-  } catch {
-    return { ok: false };
-  }
-}
-
-function writeStoredPrimaryColor(config: PrimaryColorConfig): boolean {
-  try {
-    if (typeof localStorage !== "undefined") {
-      localStorage.setItem(PRIMARY_COLOR_STORAGE_KEY, JSON.stringify(config));
-      return true;
-    }
-    return false;
-  } catch {
-    // Storage may be disabled in private or sandboxed contexts.
-    return false;
-  }
-}
-
-function removeStoredPrimaryColor(): void {
-  try {
-    if (typeof localStorage !== "undefined") {
-      localStorage.removeItem(PRIMARY_COLOR_STORAGE_KEY);
-    }
-  } catch {
-    // Storage may be disabled in private or sandboxed contexts.
-  }
-}
-
-function applyPrimaryToDocument(palette: ResolvedPrimaryPalette | null): void {
-  if (typeof document === "undefined") {
-    return;
-  }
-  const style = document.documentElement.style;
-  if (!palette) {
-    for (const prop of PRIMARY_CSS_VARS) {
-      style.removeProperty(prop);
-    }
-    return;
-  }
-  style.setProperty("--gz-primary-light", palette.light.color);
-  style.setProperty("--gz-primary-hover-light", palette.light.hover);
-  style.setProperty("--gz-primary-fg-light", palette.light.fg);
-  style.setProperty("--gz-primary-dark", palette.dark.color);
-  style.setProperty("--gz-primary-hover-dark", palette.dark.hover);
-  style.setProperty("--gz-primary-fg-dark", palette.dark.fg);
-}
-
-function notifyPrimaryColor(
-  config: PrimaryColorConfig | null,
-  palette: ResolvedPrimaryPalette | null,
-): void {
-  for (const listener of [...primaryListeners]) {
-    listener(config, palette);
-  }
+  return {
+    light: rgbToHex(lightRgb),
+    dark: rgbToHex(darkRgb),
+  };
 }
 
 function parseStoredSurfaceTint(raw: string | null): SurfaceTintConfig | null {
-  if (typeof raw !== "string" || raw.length === 0) {
+  const record = parseJsonRecord(raw);
+  if (!record || typeof record.color !== "string" || !isSurfaceTintStrength(record.strength)) {
     return null;
   }
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (typeof parsed !== "object" || parsed === null) {
-      return null;
-    }
-    const record = parsed as Record<string, unknown>;
-    if (typeof record.color !== "string" || !isSurfaceTintStrength(record.strength)) {
-      return null;
-    }
-    if (record.color === "primary") {
-      return {
-        color: "primary",
-        strength: record.strength,
-      };
-    }
-    const rgb = parseHexColor(record.color);
-    if (!rgb) {
-      return null;
-    }
+  if (record.color === "primary") {
     return {
-      color: rgbToHex(rgb),
+      color: "primary",
       strength: record.strength,
     };
-  } catch {
+  }
+  const rgb = parseHexColor(record.color);
+  if (!rgb) {
     return null;
   }
+  return {
+    color: rgbToHex(rgb),
+    strength: record.strength,
+  };
 }
 
-function readStoredSurfaceTint(): { ok: true; value: SurfaceTintConfig | null } | { ok: false } {
-  try {
-    if (typeof localStorage === "undefined") {
-      return { ok: false };
-    }
-    return {
-      ok: true,
-      value: parseStoredSurfaceTint(localStorage.getItem(SURFACE_TINT_STORAGE_KEY)),
-    };
-  } catch {
-    return { ok: false };
-  }
-}
-
-function writeStoredSurfaceTint(config: SurfaceTintConfig): boolean {
-  try {
-    if (typeof localStorage !== "undefined") {
-      localStorage.setItem(SURFACE_TINT_STORAGE_KEY, JSON.stringify(config));
-      return true;
-    }
-    return false;
-  } catch {
-    // Storage may be disabled in private or sandboxed contexts.
-    return false;
-  }
-}
-
-function removeStoredSurfaceTint(): void {
-  try {
-    if (typeof localStorage !== "undefined") {
-      localStorage.removeItem(SURFACE_TINT_STORAGE_KEY);
-    }
-  } catch {
-    // Storage may be disabled in private or sandboxed contexts.
-  }
+function applyPrimaryToDocument(palette: ResolvedPrimaryPalette | null): void {
+  applyVarMap(PRIMARY_VAR_MAP, palette);
 }
 
 function applySurfaceTintToDocument(resolved: ResolvedSurfaceTint | null): void {
-  if (typeof document === "undefined") {
-    return;
-  }
-  const style = document.documentElement.style;
-  if (!resolved) {
-    for (const prop of SURFACE_TINT_CSS_VARS) {
-      style.removeProperty(prop);
-    }
-    return;
-  }
-  style.setProperty("--_gz-surface-canvas-light", resolved.light.canvas);
-  style.setProperty("--_gz-surface-subtle-light", resolved.light.subtle);
-  style.setProperty("--_gz-surface-surface-light", resolved.light.surface);
-  style.setProperty("--_gz-surface-elevated-light", resolved.light.elevated);
-  style.setProperty("--_gz-surface-hover-light", resolved.light.hover);
-  style.setProperty("--_gz-surface-active-light", resolved.light.active);
-  style.setProperty("--_gz-surface-border-subtle-light", resolved.light.borderSubtle);
-  style.setProperty("--_gz-surface-border-default-light", resolved.light.borderDefault);
-  style.setProperty("--_gz-surface-border-strong-light", resolved.light.borderStrong);
-  style.setProperty("--_gz-surface-border-control-light", resolved.light.borderControl);
-  style.setProperty("--_gz-surface-border-control-hover-light", resolved.light.borderControlHover);
-  style.setProperty("--_gz-surface-canvas-dark", resolved.dark.canvas);
-  style.setProperty("--_gz-surface-subtle-dark", resolved.dark.subtle);
-  style.setProperty("--_gz-surface-surface-dark", resolved.dark.surface);
-  style.setProperty("--_gz-surface-elevated-dark", resolved.dark.elevated);
-  style.setProperty("--_gz-surface-hover-dark", resolved.dark.hover);
-  style.setProperty("--_gz-surface-active-dark", resolved.dark.active);
-  style.setProperty("--_gz-surface-border-subtle-dark", resolved.dark.borderSubtle);
-  style.setProperty("--_gz-surface-border-default-dark", resolved.dark.borderDefault);
-  style.setProperty("--_gz-surface-border-strong-dark", resolved.dark.borderStrong);
-  style.setProperty("--_gz-surface-border-control-dark", resolved.dark.borderControl);
-  style.setProperty("--_gz-surface-border-control-hover-dark", resolved.dark.borderControlHover);
+  applyVarMap(SURFACE_TINT_VAR_MAP, resolved);
 }
+
+const primaryColorStore = createPersistedStore<PrimaryColorConfig, ResolvedPrimaryPalette>({
+  storageKey: PRIMARY_COLOR_STORAGE_KEY,
+  parseStored: parseStoredPrimaryColor,
+  resolveConfig: (config) => (config ? resolvePrimaryPalette(config) : null),
+  normalizeStored: (_parsed, palette) =>
+    palette ? { light: palette.light.color, dark: palette.dark.color } : null,
+  isEqual: (a, b) => a?.light === b?.light && a?.dark === b?.dark,
+  applyToDocument: applyPrimaryToDocument,
+});
 
 function resolveSurfaceTintConfig(config: SurfaceTintConfig | null): ResolvedSurfaceTint | null {
   if (!config) {
     return null;
   }
   if (config.color === "primary") {
-    const activePrimary = getPrimaryColor();
+    const activePrimary = primaryColorStore.get();
     return activePrimary
       ? resolveSurfaceTint({ color: activePrimary.light, strength: config.strength })
       : null;
@@ -345,23 +382,25 @@ function resolveSurfaceTintConfig(config: SurfaceTintConfig | null): ResolvedSur
   return resolveSurfaceTint(config);
 }
 
+const surfaceTintStore = createPersistedStore<SurfaceTintConfig, ResolvedSurfaceTint>({
+  storageKey: SURFACE_TINT_STORAGE_KEY,
+  parseStored: parseStoredSurfaceTint,
+  resolveConfig: resolveSurfaceTintConfig,
+  normalizeStored: (parsed, resolved) => {
+    if (parsed.color === "primary") {
+      return { color: "primary", strength: parsed.strength };
+    }
+    return resolved ? { color: resolved.color, strength: parsed.strength } : null;
+  },
+  isEqual: (a, b) => a?.color === b?.color && a?.strength === b?.strength,
+  applyToDocument: applySurfaceTintToDocument,
+});
+
 function syncPrimaryLinkedSurfaceTint(): void {
-  const currentTint = getSurfaceTint();
-  if (currentTint?.color !== "primary") {
+  if (surfaceTintStore.get()?.color !== "primary") {
     return;
   }
-  const resolved = resolveSurfaceTintConfig(currentTint);
-  applySurfaceTintToDocument(resolved);
-  notifySurfaceTint(currentTint, resolved);
-}
-
-function notifySurfaceTint(
-  config: SurfaceTintConfig | null,
-  resolved: ResolvedSurfaceTint | null,
-): void {
-  for (const listener of [...surfaceTintListeners]) {
-    listener(config, resolved);
-  }
+  surfaceTintStore.reapply();
 }
 
 function getSystemTheme(): ResolvedTheme {
@@ -441,11 +480,7 @@ export function subscribeTheme(listener: ThemeListener): () => void {
 }
 
 export function getPrimaryColor(): PrimaryColorConfig | null {
-  const stored = readStoredPrimaryColor();
-  if (stored.ok && !primaryStorageFallbackActive) {
-    return stored.value;
-  }
-  return memoryPrimaryConfig;
+  return primaryColorStore.get();
 }
 
 export function setPrimaryColor(input: PrimaryColorInput): ResolvedPrimaryPalette | null {
@@ -457,40 +492,28 @@ export function setPrimaryColor(input: PrimaryColorInput): ResolvedPrimaryPalett
   if (!palette) {
     return null;
   }
-  const config: PrimaryColorConfig = {
-    light: palette.light.color,
-    dark: palette.dark.color,
-  };
-  memoryPrimaryConfig = config;
-  primaryStorageFallbackActive = !writeStoredPrimaryColor(config);
-  applyPrimaryToDocument(palette);
-  notifyPrimaryColor(config, palette);
+  primaryColorStore.set(
+    {
+      light: palette.light.color,
+      dark: palette.dark.color,
+    },
+    palette,
+  );
   syncPrimaryLinkedSurfaceTint();
   return palette;
 }
 
 export function resetPrimaryColor(): void {
-  memoryPrimaryConfig = null;
-  primaryStorageFallbackActive = false;
-  removeStoredPrimaryColor();
-  applyPrimaryToDocument(null);
-  notifyPrimaryColor(null, null);
+  primaryColorStore.reset();
   syncPrimaryLinkedSurfaceTint();
 }
 
 export function subscribePrimaryColor(listener: PrimaryColorListener): () => void {
-  primaryListeners.add(listener);
-  return () => {
-    primaryListeners.delete(listener);
-  };
+  return primaryColorStore.subscribe(listener);
 }
 
 export function getSurfaceTint(): SurfaceTintConfig | null {
-  const stored = readStoredSurfaceTint();
-  if (stored.ok && !surfaceTintStorageFallbackActive) {
-    return stored.value;
-  }
-  return memorySurfaceTintConfig;
+  return surfaceTintStore.get();
 }
 
 export function setSurfaceTint(input: SurfaceTintInput): ResolvedSurfaceTint | null {
@@ -509,48 +532,35 @@ export function setSurfaceTint(input: SurfaceTintInput): ResolvedSurfaceTint | n
       strength: rawStrength ?? "subtle",
     };
     const resolved = resolveSurfaceTintConfig(config);
-    memorySurfaceTintConfig = config;
-    surfaceTintStorageFallbackActive = !writeStoredSurfaceTint(config);
-    applySurfaceTintToDocument(resolved);
-    notifySurfaceTint(config, resolved);
+    surfaceTintStore.set(config, resolved);
     return resolved;
   }
   const resolved = resolveSurfaceTint(input);
   if (!resolved) {
     return null;
   }
-  const config: SurfaceTintConfig = {
-    color: resolved.color,
-    strength: resolved.strength,
-  };
-  memorySurfaceTintConfig = config;
-  surfaceTintStorageFallbackActive = !writeStoredSurfaceTint(config);
-  applySurfaceTintToDocument(resolved);
-  notifySurfaceTint(config, resolved);
+  surfaceTintStore.set(
+    {
+      color: resolved.color,
+      strength: resolved.strength,
+    },
+    resolved,
+  );
   return resolved;
 }
 
 export function resetSurfaceTint(): void {
-  memorySurfaceTintConfig = null;
-  surfaceTintStorageFallbackActive = false;
-  removeStoredSurfaceTint();
-  applySurfaceTintToDocument(null);
-  notifySurfaceTint(null, null);
+  surfaceTintStore.reset();
 }
 
 export function subscribeSurfaceTint(listener: SurfaceTintListener): () => void {
-  surfaceTintListeners.add(listener);
-  return () => {
-    surfaceTintListeners.delete(listener);
-  };
+  return surfaceTintStore.subscribe(listener);
 }
 
 export function initTheme(): () => void {
   applyThemeToDocument(getTheme());
-  const initialPrimary = getPrimaryColor();
-  applyPrimaryToDocument(initialPrimary ? resolvePrimaryPalette(initialPrimary) : null);
-  const initialSurfaceTint = getSurfaceTint();
-  applySurfaceTintToDocument(resolveSurfaceTintConfig(initialSurfaceTint));
+  primaryColorStore.restore();
+  surfaceTintStore.restore();
 
   const mediaQuery =
     typeof window !== "undefined" && typeof window.matchMedia === "function"
@@ -579,68 +589,11 @@ export function initTheme(): () => void {
       notify(nextMode);
     }
 
-    if (event.key === PRIMARY_COLOR_STORAGE_KEY || event.key === null) {
-      const parsed = event.key === null ? null : parseStoredPrimaryColor(event.newValue);
-      const palette = parsed ? resolvePrimaryPalette(parsed) : null;
-      const stored = readStoredPrimaryColor();
-      if (!parsed || !palette) {
-        memoryPrimaryConfig = null;
-        primaryStorageFallbackActive = false;
-        if (stored.ok && stored.value !== null) {
-          removeStoredPrimaryColor();
-        }
-        applyPrimaryToDocument(null);
-        notifyPrimaryColor(null, null);
-      } else {
-        const nextConfig: PrimaryColorConfig = {
-          light: palette.light.color,
-          dark: palette.dark.color,
-        };
-        memoryPrimaryConfig = nextConfig;
-        if (
-          !stored.ok ||
-          stored.value?.light !== nextConfig.light ||
-          stored.value?.dark !== nextConfig.dark
-        ) {
-          primaryStorageFallbackActive = !writeStoredPrimaryColor(nextConfig);
-        }
-        applyPrimaryToDocument(palette);
-        notifyPrimaryColor(nextConfig, palette);
-      }
-      if (event.key === PRIMARY_COLOR_STORAGE_KEY) {
-        syncPrimaryLinkedSurfaceTint();
-      }
+    primaryColorStore.handleStorageEvent(event);
+    if (event.key === PRIMARY_COLOR_STORAGE_KEY) {
+      syncPrimaryLinkedSurfaceTint();
     }
-
-    if (event.key === SURFACE_TINT_STORAGE_KEY || event.key === null) {
-      const parsed = event.key === null ? null : parseStoredSurfaceTint(event.newValue);
-      const resolved = resolveSurfaceTintConfig(parsed);
-      const stored = readStoredSurfaceTint();
-      if (!parsed || (parsed.color !== "primary" && !resolved)) {
-        memorySurfaceTintConfig = null;
-        surfaceTintStorageFallbackActive = false;
-        if (stored.ok && stored.value !== null) {
-          removeStoredSurfaceTint();
-        }
-        applySurfaceTintToDocument(null);
-        notifySurfaceTint(null, null);
-      } else {
-        const nextConfig: SurfaceTintConfig = {
-          color: parsed.color === "primary" ? "primary" : (resolved?.color ?? parsed.color),
-          strength: parsed.strength,
-        };
-        memorySurfaceTintConfig = nextConfig;
-        if (
-          !stored.ok ||
-          stored.value?.color !== nextConfig.color ||
-          stored.value?.strength !== nextConfig.strength
-        ) {
-          surfaceTintStorageFallbackActive = !writeStoredSurfaceTint(nextConfig);
-        }
-        applySurfaceTintToDocument(resolved);
-        notifySurfaceTint(nextConfig, resolved);
-      }
-    }
+    surfaceTintStore.handleStorageEvent(event);
   };
 
   mediaQuery?.addEventListener("change", onMediaChange);

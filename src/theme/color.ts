@@ -15,6 +15,10 @@ export interface ResolvedPrimaryPalette {
 
 export type SurfaceTintStrength = "subtle" | "medium" | "strong";
 
+export function isSurfaceTintStrength(value: unknown): value is SurfaceTintStrength {
+  return value === "subtle" || value === "medium" || value === "strong";
+}
+
 export interface SurfaceTintShades {
   canvas: string;
   subtle: string;
@@ -297,11 +301,7 @@ export function resolveSurfaceTint(
   let strength: SurfaceTintStrength;
   if (strengthInput === undefined) {
     strength = "subtle";
-  } else if (
-    strengthInput === "subtle" ||
-    strengthInput === "medium" ||
-    strengthInput === "strong"
-  ) {
+  } else if (isSurfaceTintStrength(strengthInput)) {
     strength = strengthInput;
   } else {
     return null;
