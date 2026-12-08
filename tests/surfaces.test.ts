@@ -108,8 +108,10 @@ describe("gz-card", () => {
   it("contains zero margin rules and uses single elevation declarations", () => {
     const cssText = combinedStyles("gz-card");
     expect(cssText).not.toMatch(/\bmargin(?:-[a-z-]+)?\s*:/i);
-    expect(cssText).toContain("--gz-border-default");
     expect(cssText).toContain("--gz-shadow-sm");
+    expect(cssText).toContain("--gz-shadow-md");
+    expect(cssText).toContain("--gz-border-subtle");
+    expect(cssText).toContain("forced-colors: active");
   });
 
   it('reflects variant="tinted" and styles .card, .header, and .footer with accent surface tokens', async () => {
@@ -271,7 +273,6 @@ describe("gz-banner", () => {
   it("uses full hairline border without any one-sided accent bar, aligns icons with 1lh, and contains zero margin rules", () => {
     const cssText = combinedStyles("gz-banner");
     expect(cssText).not.toMatch(/\bmargin(?:-[a-z-]+)?\s*:/i);
-    expect(cssText).not.toMatch(/:active[^{]*\{[^}]*transform\s*:\s*scale/i);
     expect(cssText).toContain("height: 1lh");
     expect(cssText).toMatch(/\bborder\s*:\s*1px\s+solid\b/i);
     expect(cssText).not.toMatch(
@@ -776,7 +777,7 @@ describe("gz-tabs", () => {
     expect(tabsCss).not.toMatch(/\bmargin(?:-[a-z-]+)?\s*:/i);
     expect(tabCss).not.toMatch(/\bmargin(?:-[a-z-]+)?\s*:/i);
     expect(panelCss).not.toMatch(/\bmargin(?:-[a-z-]+)?\s*:/i);
-    expect(tabsCss).not.toMatch(/:active[^{]*\{[^}]*transform\s*:\s*scale/i);
+    expect(tabsCss).toContain(".scroll-btn:focus-visible");
     expect(tabCss).toContain("flex-shrink: 0");
     expect(tabCss).toContain("outline-offset: -2px");
     expect(tabsCss).toContain("scrollbar-width: none");

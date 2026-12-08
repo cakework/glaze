@@ -40,6 +40,8 @@ export class GzCheckbox extends LitElement {
         line-height: 1.4;
         cursor: pointer;
         user-select: none;
+        -webkit-user-select: none;
+        touch-action: manipulation;
         color: var(--gz-fg-primary);
       }
 
@@ -73,30 +75,64 @@ export class GzCheckbox extends LitElement {
         width: var(--gz-space-4);
         height: var(--gz-space-4);
         background-color: var(--gz-bg-elevated);
-        border: 1.5px solid var(--gz-border-control);
+        border: 1px solid var(--gz-border-default);
         border-radius: var(--gz-radius-sm);
+        box-shadow: var(--gz-shadow-inset);
         color: var(--gz-accent-fg);
         transition:
-          background-color var(--gz-duration-base) var(--gz-ease-in-out),
-          border-color var(--gz-duration-base) var(--gz-ease-in-out),
-          box-shadow var(--gz-duration-fast) var(--gz-ease-in-out);
+          background-color var(--gz-duration-fast) var(--gz-ease-out),
+          border-color var(--gz-duration-fast) var(--gz-ease-out),
+          box-shadow var(--gz-duration-fast) var(--gz-ease-out),
+          transform var(--gz-duration-fast) var(--gz-ease-out);
       }
 
-      .control:hover:not([data-disabled="true"]) .box {
-        border-color: var(--gz-border-control-hover);
+      @media (prefers-reduced-motion: no-preference) {
+        .control:active:not([data-disabled="true"]) .box {
+          transform: scale(0.94);
+        }
+      }
+
+      .box::before {
+        content: "";
+        position: absolute;
+        inset: -6px;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .control:hover:not([data-disabled="true"]) .box {
+          border-color: var(--gz-border-strong);
+        }
+      }
+
+      .control:active:not([data-disabled="true"]) .box {
+        background-color: var(--gz-bg-active);
+        border-color: var(--gz-border-strong);
+        transition-duration: var(--gz-duration-press);
       }
 
       .control[data-checked="true"] .box,
       .control[data-indeterminate="true"] .box {
         background-color: var(--gz-accent);
-        border-color: var(--gz-accent);
-        box-shadow: var(--gz-ink-rim);
+        background-image: var(--gz-glaze-sheen);
+        border-color: color-mix(in oklab, var(--gz-accent) 92%, #000000);
+        box-shadow: var(--gz-shadow-solid);
       }
 
-      .control:hover:not([data-disabled="true"])[data-checked="true"] .box,
-      .control:hover:not([data-disabled="true"])[data-indeterminate="true"] .box {
-        background-color: var(--gz-accent-hover);
-        border-color: var(--gz-accent-hover);
+      @media (hover: hover) and (pointer: fine) {
+        .control:hover:not([data-disabled="true"])[data-checked="true"] .box,
+        .control:hover:not([data-disabled="true"])[data-indeterminate="true"] .box {
+          background-color: var(--gz-accent-hover);
+          border-color: color-mix(in oklab, var(--gz-accent-hover) 92%, #000000);
+        }
+      }
+
+      .control:active:not([data-disabled="true"])[data-checked="true"] .box,
+      .control:active:not([data-disabled="true"])[data-indeterminate="true"] .box {
+        background-color: color-mix(in oklab, var(--gz-accent) 88%, var(--gz-accent-fg));
+        background-image: none;
+        border-color: color-mix(in oklab, var(--gz-accent) 88%, var(--gz-accent-fg));
+        box-shadow: var(--gz-shadow-solid-active);
+        transition-duration: var(--gz-duration-press);
       }
 
       .control[data-invalid="true"] .box {
@@ -108,6 +144,12 @@ export class GzCheckbox extends LitElement {
         outline: 2px solid var(--gz-accent);
         outline-offset: 2px;
         box-shadow: 0 0 0 3px var(--gz-focus-ring);
+      }
+
+      .control[data-invalid="true"] .input:focus-visible + .box-wrap .box {
+        border-color: var(--gz-danger-fg);
+        outline-color: var(--gz-danger-fg);
+        box-shadow: 0 0 0 3px var(--gz-danger-focus-ring);
       }
 
       .icon {
@@ -142,7 +184,7 @@ export class GzCheckbox extends LitElement {
 
       @media (prefers-reduced-motion: no-preference) {
         .icon-minus {
-          transform: scale(0.75);
+          transform: scale(0.88);
         }
 
         .control[data-indeterminate="true"] .icon-minus {
@@ -152,7 +194,7 @@ export class GzCheckbox extends LitElement {
         .check-path {
           stroke-dasharray: 16;
           stroke-dashoffset: 16;
-          transition: stroke-dashoffset var(--gz-duration-slow) var(--gz-ease-out);
+          transition: stroke-dashoffset var(--gz-duration-base) var(--gz-ease-out);
         }
 
         .control[data-checked="true"]:not([data-indeterminate="true"]) .check-path {

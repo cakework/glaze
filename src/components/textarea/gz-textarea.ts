@@ -39,17 +39,17 @@ export class GzTextarea extends LitElement {
         width: 100%;
         padding: var(--gz-space-2) var(--gz-space-3);
         background-color: var(--gz-bg-elevated);
-        border: 1px solid var(--gz-border-control);
+        border: 1px solid var(--gz-border-default);
         border-radius: var(--gz-radius-md);
+        box-shadow: var(--gz-shadow-inset);
         color: var(--gz-fg-primary);
         font-family: var(--gz-font-sans);
         font-size: var(--gz-text-sm);
         line-height: 1.5;
         resize: vertical;
         outline: none;
+        touch-action: manipulation;
         transition:
-          padding var(--gz-duration-base) var(--gz-ease-in-out),
-          font-size var(--gz-duration-base) var(--gz-ease-in-out),
           border-color var(--gz-duration-fast) var(--gz-ease-out),
           box-shadow var(--gz-duration-fast) var(--gz-ease-out),
           background-color var(--gz-duration-fast) var(--gz-ease-out);
@@ -65,18 +65,35 @@ export class GzTextarea extends LitElement {
         font-size: var(--gz-text-base);
       }
 
+      @media (pointer: coarse) {
+        .textarea,
+        :host([size="sm"]) .textarea,
+        :host([size="md"]) .textarea {
+          font-size: var(--gz-text-base);
+        }
+      }
+
       .textarea::placeholder {
         color: var(--gz-fg-muted);
         opacity: 1;
       }
 
-      .textarea:hover:not(:disabled) {
-        border-color: var(--gz-border-control-hover);
+      @media (hover: hover) and (pointer: fine) {
+        .textarea:hover:not(:disabled):not(:read-only) {
+          border-color: var(--gz-border-strong);
+        }
       }
 
       .textarea:focus:not(:disabled) {
         border-color: var(--gz-accent);
-        box-shadow: 0 0 0 3px var(--gz-focus-ring);
+        box-shadow:
+          var(--gz-shadow-inset),
+          0 0 0 3px var(--gz-focus-ring);
+      }
+
+      .textarea:read-only:not(:disabled) {
+        background-color: var(--gz-bg-subtle);
+        box-shadow: none;
       }
 
       .textarea[data-invalid="true"] {
@@ -85,12 +102,15 @@ export class GzTextarea extends LitElement {
 
       .textarea[data-invalid="true"]:focus:not(:disabled) {
         border-color: var(--gz-danger-fg);
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--gz-danger-fg) 24%, transparent);
+        box-shadow:
+          var(--gz-shadow-inset),
+          0 0 0 3px var(--gz-danger-focus-ring);
       }
 
       .textarea:disabled {
         background-color: var(--gz-bg-subtle);
-        opacity: 0.6;
+        box-shadow: none;
+        opacity: 0.5;
         cursor: not-allowed;
         resize: none;
       }
@@ -102,23 +122,6 @@ export class GzTextarea extends LitElement {
       @supports (field-sizing: content) {
         :host([auto-resize]) .textarea {
           field-sizing: content;
-        }
-      }
-
-      @media (prefers-reduced-motion: no-preference) {
-        .error {
-          animation: gz-field-error-in 140ms var(--gz-ease-out);
-        }
-      }
-
-      @keyframes gz-field-error-in {
-        from {
-          opacity: 0;
-          transform: translateY(-2px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
         }
       }
     `,
@@ -367,6 +370,27 @@ export class GzTextarea extends LitElement {
     );
   };
 
+  private readonly handleKeyDown = (event: KeyboardEvent): void => {
+    if (
+      this.isDisabled ||
+      event.isComposing ||
+      event.key !== "Enter" ||
+      (!event.metaKey && !event.ctrlKey)
+    ) {
+      return;
+    }
+    const form = this.form;
+    if (!form) {
+      return;
+    }
+    event.preventDefault();
+    if (typeof form.requestSubmit === "function") {
+      form.requestSubmit();
+    } else {
+      form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    }
+  };
+
   protected override render(): TemplateResult {
     const hasError = Boolean(this.error);
     const hasHint = Boolean(this.hint);
@@ -402,6 +426,7 @@ export class GzTextarea extends LitElement {
           aria-describedby=${describedBy ?? nothing}
           @input=${this.handleInput}
           @change=${this.handleChange}
+          @keydown=${this.handleKeyDown}
         ></textarea>
         ${
           hasError

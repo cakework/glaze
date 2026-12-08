@@ -2,6 +2,7 @@ import { css, html, LitElement, nothing, type PropertyValues, type TemplateResul
 import { property, query, state } from "lit/decorators.js";
 import { type IconName, icons } from "../../icons/icons.js";
 import { defineElement } from "../../internal/define.js";
+import { SlidingIndicatorController } from "../../internal/sliding-indicator.js";
 import { reducedMotionStyles, sharedStyles } from "../../styles/shared.js";
 import {
   getResolvedTheme,
@@ -41,7 +42,20 @@ export class GzThemeToggle extends LitElement {
     css`
       :host {
         display: inline-flex;
+        --gz-theme-toggle-border: 1px;
         --gz-theme-toggle-padding: calc(var(--gz-space-1) / 2);
+        --gz-theme-toggle-radius: var(--gz-radius-md);
+        --gz-theme-toggle-inner-radius: max(
+          0px,
+          calc(
+            var(--gz-theme-toggle-radius) - var(--gz-theme-toggle-padding) -
+              var(--gz-theme-toggle-border)
+          )
+        );
+        --gz-theme-toggle-height: calc(
+          var(--gz-control-md) - (var(--gz-theme-toggle-padding) + var(--gz-theme-toggle-border)) *
+            2
+        );
       }
 
       .group {
@@ -51,12 +65,14 @@ export class GzThemeToggle extends LitElement {
         gap: var(--gz-space-1);
         padding: var(--gz-theme-toggle-padding);
         background-color: var(--gz-bg-surface);
-        border: 1px solid var(--gz-border-default);
-        border-radius: var(--gz-radius-md);
+        border: var(--gz-theme-toggle-border) solid var(--gz-border-default);
+        border-radius: var(--gz-theme-toggle-radius);
+        box-shadow: var(--gz-shadow-inset);
       }
 
       .group[data-has-indicator="true"] {
         --gz-theme-toggle-active-bg: transparent;
+        --gz-theme-toggle-active-gradient: none;
         --gz-theme-toggle-active-border: transparent;
         --gz-theme-toggle-active-shadow: none;
       }
@@ -67,8 +83,9 @@ export class GzThemeToggle extends LitElement {
         bottom: var(--gz-theme-toggle-padding);
         left: 0;
         border: 1px solid var(--gz-border-default);
-        border-radius: var(--gz-radius-sm);
+        border-radius: var(--gz-theme-toggle-inner-radius);
         background-color: var(--gz-bg-elevated);
+        background-image: var(--gz-surface-gradient);
         box-shadow: var(--gz-shadow-xs);
         pointer-events: none;
         opacity: 0;
@@ -91,33 +108,44 @@ export class GzThemeToggle extends LitElement {
         align-items: center;
         justify-content: center;
         gap: var(--gz-space-1_5);
-        height: var(--gz-control-sm);
-        min-width: var(--gz-control-sm);
+        height: var(--gz-theme-toggle-height);
+        min-width: var(--gz-theme-toggle-height);
         padding: 0 var(--gz-space-2);
         border: 1px solid transparent;
-        border-radius: var(--gz-radius-sm);
+        border-radius: var(--gz-theme-toggle-inner-radius);
         background-color: transparent;
         color: var(--gz-fg-secondary);
         font-family: var(--gz-font-sans);
         font-size: var(--gz-text-sm);
         font-weight: 500;
         line-height: 1;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        touch-action: manipulation;
         cursor: pointer;
         transition:
           background-color var(--gz-duration-fast) var(--gz-ease-out),
           color var(--gz-duration-fast) var(--gz-ease-out),
           border-color var(--gz-duration-fast) var(--gz-ease-out),
-          box-shadow var(--gz-duration-fast) var(--gz-ease-out),
-          transform var(--gz-duration-fast) var(--gz-ease-out);
+          box-shadow var(--gz-duration-fast) var(--gz-ease-out);
       }
 
-      .option:hover:not([aria-pressed="true"]) {
-        background-color: var(--gz-bg-hover);
+      @media (hover: hover) and (pointer: fine) {
+        .option:hover:not([aria-pressed="true"]) {
+          background-color: var(--gz-bg-hover);
+          color: var(--gz-fg-primary);
+        }
+      }
+
+      .option:active:not([aria-pressed="true"]) {
+        background-color: var(--gz-bg-active);
         color: var(--gz-fg-primary);
       }
 
       .option[aria-pressed="true"] {
         background-color: var(--gz-theme-toggle-active-bg, var(--gz-bg-elevated));
+        background-image: var(--gz-theme-toggle-active-gradient, var(--gz-surface-gradient));
         color: var(--gz-fg-primary);
         border-color: var(--gz-theme-toggle-active-border, var(--gz-border-default));
         box-shadow: var(--gz-theme-toggle-active-shadow, var(--gz-shadow-xs));
@@ -125,7 +153,7 @@ export class GzThemeToggle extends LitElement {
 
       .option:focus-visible {
         outline: 2px solid var(--gz-accent);
-        outline-offset: 1px;
+        outline-offset: 2px;
         box-shadow: 0 0 0 3px var(--gz-focus-ring);
       }
 
@@ -209,10 +237,12 @@ export class GzThemeToggle extends LitElement {
   private indicatorEl?: HTMLSpanElement;
 
   private unsubscribe?: () => void;
-  private resizeObserver?: ResizeObserver;
-  private indicatorReady = false;
-  private lastContainerWidth = 0;
-  private animateFrame: number | null = null;
+  private readonly indicator = new SlidingIndicatorController(this, {
+    getContainer: () => this.groupEl,
+    getIndicator: () => this.indicatorEl,
+    getActiveElement: () =>
+      this.groupEl?.querySelector<HTMLButtonElement>(`button[data-mode="${this.mode}"]`),
+  });
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -221,8 +251,8 @@ export class GzThemeToggle extends LitElement {
       this.mode = nextMode;
     });
     if (this.hasUpdated) {
-      this.observeGroupResize();
-      this.updateIndicator(false, true);
+      this.indicator.observe();
+      this.indicator.update({ forceSnap: true });
     }
   }
 
@@ -230,101 +260,22 @@ export class GzThemeToggle extends LitElement {
     super.disconnectedCallback();
     this.unsubscribe?.();
     this.unsubscribe = undefined;
-    this.resizeObserver?.disconnect();
-    this.resizeObserver = undefined;
-    if (this.animateFrame !== null && typeof cancelAnimationFrame === "function") {
-      cancelAnimationFrame(this.animateFrame);
-      this.animateFrame = null;
-    }
-    this.indicatorReady = false;
-    this.lastContainerWidth = 0;
-  }
-
-  private armIndicatorAnimation(): void {
-    if (typeof requestAnimationFrame !== "function") {
-      return;
-    }
-    if (this.animateFrame !== null && typeof cancelAnimationFrame === "function") {
-      cancelAnimationFrame(this.animateFrame);
-    }
-    this.animateFrame = requestAnimationFrame(() => {
-      this.animateFrame = null;
-      if (this.isConnected && this.indicatorReady && this.groupEl) {
-        this.groupEl.dataset.animate = "true";
-      }
-    });
+    this.indicator.disconnect();
   }
 
   protected override firstUpdated(): void {
-    this.observeGroupResize();
-    this.updateIndicator(false, true);
+    this.indicator.observe();
+    this.indicator.update({ forceSnap: true });
   }
 
   protected override updated(changedProperties: PropertyValues): void {
     if (changedProperties.has("mode") || changedProperties.has("showLabels")) {
       const modeChanged =
         changedProperties.has("mode") && changedProperties.get("mode") !== undefined;
-      this.updateIndicator(modeChanged, changedProperties.has("showLabels") && !modeChanged);
-    }
-  }
-
-  private observeGroupResize(): void {
-    if (typeof ResizeObserver === "undefined" || !this.groupEl || this.resizeObserver) {
-      return;
-    }
-    this.resizeObserver = new ResizeObserver(() => {
-      const width = this.groupEl?.getBoundingClientRect().width ?? 0;
-      if (this.indicatorReady && Math.abs(width - this.lastContainerWidth) < 0.5) {
-        return;
-      }
-      this.updateIndicator(false, true);
-    });
-    this.resizeObserver.observe(this.groupEl);
-  }
-
-  private updateIndicator(animate = false, forceSnap = false): void {
-    const group = this.groupEl;
-    const indicator = this.indicatorEl;
-    if (!group || !indicator) {
-      return;
-    }
-
-    const activeButton = group.querySelector<HTMLButtonElement>(`button[data-mode="${this.mode}"]`);
-    if (!activeButton) {
-      group.dataset.animate = "false";
-      group.dataset.hasIndicator = "false";
-      this.indicatorReady = false;
-      this.lastContainerWidth = 0;
-      indicator.style.transform = "";
-      indicator.style.width = "";
-      return;
-    }
-
-    const groupRect = group.getBoundingClientRect();
-    const buttonRect = activeButton.getBoundingClientRect();
-    if (buttonRect.width > 0 && groupRect.width > 0) {
-      const left = buttonRect.left - groupRect.left - group.clientLeft;
-      const shouldSnap = !this.indicatorReady || forceSnap;
-      if (shouldSnap) {
-        group.dataset.animate = "false";
-      } else if (animate) {
-        group.dataset.animate = "true";
-      }
-      group.dataset.hasIndicator = "true";
-      indicator.style.transform = `translateX(${left}px)`;
-      indicator.style.width = `${buttonRect.width}px`;
-      this.indicatorReady = true;
-      this.lastContainerWidth = groupRect.width;
-      if (shouldSnap) {
-        this.armIndicatorAnimation();
-      }
-    } else {
-      group.dataset.animate = "false";
-      group.dataset.hasIndicator = "false";
-      this.indicatorReady = false;
-      this.lastContainerWidth = 0;
-      indicator.style.transform = "";
-      indicator.style.width = "";
+      this.indicator.update({
+        animate: modeChanged,
+        forceSnap: changedProperties.has("showLabels") && !modeChanged,
+      });
     }
   }
 

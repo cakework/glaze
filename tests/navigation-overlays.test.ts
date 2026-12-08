@@ -301,7 +301,6 @@ describe("gz-drawer", () => {
 
     const cssText = combinedStyles("gz-drawer");
     expect(cssText).not.toMatch(/\bmargin(?:-[a-z-]+)?\s*:/i);
-    expect(cssText).not.toMatch(/:active[^{]*\{[^}]*scale\(/i);
     expect(cssText).toContain("inset: 0 0 0 auto");
     expect(cssText).toContain("inset: 0 auto 0 0");
     expect(cssText).toContain("height: 100dvh");
@@ -315,6 +314,9 @@ describe("gz-drawer", () => {
     expect(cssText).toContain("transition-behavior: allow-discrete");
     expect(cssText).toContain("overscroll-behavior: contain");
     expect(cssText).toContain("align-items: flex-start");
+    expect(cssText).toContain("--gz-ease-drawer");
+    expect(cssText).not.toContain("--gz-ease-in");
+    expect(cssText).toContain("forced-colors: active");
   });
 });
 
@@ -600,6 +602,51 @@ describe("gz-menu, gz-menu-item, and gz-menu-divider", () => {
       await menu.updateComplete;
       expect(menu.open).toBe(false);
       expect(document.activeElement).toBe(outsideBtn);
+
+      // Space inside active typeahead matches multi-word labels instead of activating item,
+      // and Escape during IME composition does not close the menu.
+      const multiMenu = document.createElement("gz-menu") as GzMenu;
+      const multiTrigger = document.createElement("button");
+      multiTrigger.slot = "trigger";
+      multiTrigger.textContent = "File";
+      const newTab = document.createElement("gz-menu-item") as GzMenuItem;
+      newTab.value = "new-tab";
+      newTab.textContent = "New tab";
+      const newWindow = document.createElement("gz-menu-item") as GzMenuItem;
+      newWindow.value = "new-window";
+      newWindow.textContent = "New window";
+      multiMenu.append(multiTrigger, newTab, newWindow);
+      document.body.append(multiMenu);
+      await multiMenu.updateComplete;
+      await Promise.all([newTab.updateComplete, newWindow.updateComplete]);
+
+      const multiSelected: MenuSelectDetail[] = [];
+      multiMenu.addEventListener("gz-select", (event) => {
+        multiSelected.push((event as CustomEvent<MenuSelectDetail>).detail);
+      });
+
+      multiTrigger.click();
+      await multiMenu.updateComplete;
+      const multiPanel = multiMenu.shadowRoot?.querySelector<HTMLElement>('[part="panel"]');
+      for (const key of ["n", "e", "w", " ", "w"]) {
+        multiPanel?.dispatchEvent(
+          new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
+        );
+      }
+      expect(multiMenu.open).toBe(true);
+      expect(multiSelected).toEqual([]);
+      expect(document.activeElement).toBe(newWindow);
+
+      newWindow.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Escape",
+          isComposing: true,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+      await multiMenu.updateComplete;
+      expect(multiMenu.open).toBe(true);
     } finally {
       vi.useRealTimers();
     }
@@ -616,7 +663,9 @@ describe("gz-menu, gz-menu-item, and gz-menu-divider", () => {
 
     expect(menuCss).toContain("@starting-style");
     expect(menuCss).toContain("transition-behavior: allow-discrete");
-    expect(itemCss).toContain("border-radius: var(--gz-radius-md)");
+    expect(itemCss).toContain(
+      "border-radius: max(0px, calc(var(--gz-radius-lg) - var(--gz-space-1)))",
+    );
     expect(itemCss).not.toContain(":hover");
     expect(itemCss).toContain("--gz-danger-fg");
     expect(itemCss).toContain("--gz-danger-bg");
@@ -1233,7 +1282,7 @@ describe("gz-breadcrumb and gz-breadcrumb-item", () => {
 });
 
 describe("navigation and overlay CSS invariants", () => {
-  it("contains zero margin CSS declarations and zero :active scale transforms across all 6 custom elements", () => {
+  it("contains zero margin CSS declarations across all 6 custom elements and no active scale on list items", () => {
     const tags = [
       "gz-drawer",
       "gz-menu",
@@ -1248,9 +1297,11 @@ describe("navigation and overlay CSS invariants", () => {
       expect(cssText, `${tag} must not contain margin CSS declarations`).not.toMatch(
         /\bmargin(?:-[a-z-]+)?\s*:/i,
       );
-      expect(cssText, `${tag} must not use :active transform scale`).not.toMatch(
-        /:active[^{]*\{[^}]*scale\(/i,
-      );
+      if (tag !== "gz-drawer") {
+        expect(cssText, `${tag} must not use :active transform scale`).not.toMatch(
+          /:active[^{]*\{[^}]*scale\(/i,
+        );
+      }
     }
   });
 });

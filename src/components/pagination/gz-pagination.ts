@@ -59,6 +59,7 @@ export class GzPagination extends LitElement {
       }
 
       .btn {
+        position: relative;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -76,42 +77,83 @@ export class GzPagination extends LitElement {
         line-height: 1;
         cursor: pointer;
         user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        touch-action: manipulation;
         transition:
           background-color var(--gz-duration-fast) var(--gz-ease-out),
           color var(--gz-duration-fast) var(--gz-ease-out),
-          border-color var(--gz-duration-fast) var(--gz-ease-out);
+          border-color var(--gz-duration-fast) var(--gz-ease-out),
+          box-shadow var(--gz-duration-fast) var(--gz-ease-out),
+          transform var(--gz-duration-fast) var(--gz-ease-out);
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .btn:active:not(:disabled) {
+          transform: scale(0.97);
+        }
+      }
+
+      .btn::before {
+        content: "";
+        position: absolute;
+        inset: -7px -2px;
       }
 
       .nav-btn {
         padding: 0;
         border-color: var(--gz-border-default);
-        background-color: var(--gz-bg-canvas);
+        background-color: var(--gz-bg-elevated);
+        background-image: var(--gz-surface-gradient);
+        box-shadow: var(--gz-shadow-xs);
         color: var(--gz-fg-primary);
       }
 
-      .btn:hover:not(:disabled):not(.active) {
-        background-color: var(--gz-bg-hover);
-        color: var(--gz-fg-primary);
-      }
+      @media (hover: hover) and (pointer: fine) {
+        .btn:hover:not(:disabled):not(.active) {
+          background-color: var(--gz-bg-hover);
+          color: var(--gz-fg-primary);
+        }
 
-      .nav-btn:hover:not(:disabled) {
-        border-color: var(--gz-border-strong);
+        .nav-btn:hover:not(:disabled) {
+          background-image: none;
+          border-color: var(--gz-border-strong);
+        }
       }
 
       .btn:active:not(:disabled):not(.active) {
         background-color: var(--gz-bg-active);
+        transition-duration: var(--gz-duration-press);
+      }
+
+      .nav-btn:active:not(:disabled) {
+        background-image: none;
+        border-color: var(--gz-border-strong);
+        box-shadow: var(--gz-shadow-inset);
+        transition-duration: var(--gz-duration-press);
       }
 
       .btn.active {
         background-color: var(--gz-accent);
+        background-image: var(--gz-glaze-sheen);
         color: var(--gz-accent-fg);
-        border-color: var(--gz-accent);
-        box-shadow: var(--gz-ink-rim);
+        border-color: color-mix(in oklab, var(--gz-accent) 92%, #000000);
+        box-shadow: var(--gz-shadow-solid);
       }
 
-      .btn.active:hover {
-        background-color: var(--gz-accent-hover);
-        border-color: var(--gz-accent-hover);
+      @media (hover: hover) and (pointer: fine) {
+        .btn.active:hover {
+          background-color: var(--gz-accent-hover);
+          border-color: color-mix(in oklab, var(--gz-accent-hover) 92%, #000000);
+        }
+      }
+
+      .btn.active:active {
+        background-color: color-mix(in oklab, var(--gz-accent) 88%, var(--gz-accent-fg));
+        background-image: none;
+        border-color: color-mix(in oklab, var(--gz-accent) 88%, var(--gz-accent-fg));
+        box-shadow: var(--gz-shadow-solid-active);
+        transition-duration: var(--gz-duration-press);
       }
 
       .btn:focus-visible {
@@ -121,7 +163,7 @@ export class GzPagination extends LitElement {
       }
 
       .btn:disabled {
-        opacity: 0.45;
+        opacity: 0.5;
         cursor: not-allowed;
       }
 

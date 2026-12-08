@@ -1,4 +1,4 @@
-import { autoUpdate, computePosition, flip, offset, type Placement, shift } from "@floating-ui/dom";
+import type { Placement } from "@floating-ui/dom";
 import { css, html, LitElement, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { property, query, state } from "lit/decorators.js";
 import { icons } from "../../icons/icons.js";
@@ -6,43 +6,24 @@ import { defineElement } from "../../internal/define.js";
 import { containsDeep, getDeepActiveElement, restoreFocus } from "../../internal/focus.js";
 import { nextControlId } from "../../internal/form-control.js";
 import {
-  computeSafePolygon,
-  isPointInPolygon,
-  isPointInRect,
-  type Point,
-  type RectLike,
-} from "../../internal/safe-polygon.js";
+  createTriggerClickSuppressor,
+  type FloatingPositionOptions,
+  floatingPanelBaseStyles,
+  hidePopoverSafe,
+  isPopoverOpen,
+  showPopoverSafe,
+  startFloatingPosition,
+  supportsPopover,
+  updateFloatingPosition,
+} from "../../internal/overlay.js";
+import type { Point, RectLike } from "../../internal/safe-polygon.js";
+import { SubmenuHoverController } from "../../internal/submenu-hover.js";
 import { reducedMotionStyles, sharedStyles } from "../../styles/shared.js";
-
-const SAFE_POLYGON_IDLE_MS = 50;
-const SAFE_POLYGON_BUFFER_PX = 6;
-const SUBMENU_SIBLING_HIDE_MS = 150;
-const SUBMENU_OUTSIDE_HIDE_MS = 300;
 
 export type MenuItemVariant = "default" | "danger";
 
 export interface MenuSelectDetail {
   value: string;
-}
-
-interface PopoverCapableElement extends HTMLElement {
-  showPopover(): void;
-  hidePopover(): void;
-}
-
-function supportsPopover(el: HTMLElement): el is PopoverCapableElement {
-  return (
-    typeof (el as Partial<PopoverCapableElement>).showPopover === "function" &&
-    typeof (el as Partial<PopoverCapableElement>).hidePopover === "function"
-  );
-}
-
-function isPopoverOpen(el: HTMLElement): boolean {
-  try {
-    return el.matches(":popover-open");
-  } catch {
-    return false;
-  }
 }
 
 export class GzMenuItem extends LitElement {
@@ -61,13 +42,15 @@ export class GzMenuItem extends LitElement {
         gap: var(--gz-space-2);
         min-height: var(--gz-control-sm);
         padding: var(--gz-space-1_5) var(--gz-space-2_5);
-        border-radius: var(--gz-radius-md);
+        border-radius: max(0px, calc(var(--gz-radius-lg) - var(--gz-space-1)));
         color: var(--gz-fg-primary);
         font-family: var(--gz-font-sans);
         font-size: var(--gz-text-sm);
-        font-weight: 450;
+        font-weight: 500;
         line-height: 1.35;
         user-select: none;
+        -webkit-user-select: none;
+        touch-action: manipulation;
         cursor: pointer;
         transition:
           background-color var(--gz-duration-fast) var(--gz-ease-out),
@@ -130,6 +113,7 @@ export class GzMenuItem extends LitElement {
       .item:focus-visible {
         outline: 2px solid var(--gz-accent);
         outline-offset: -2px;
+        box-shadow: inset 0 0 0 3px var(--gz-focus-ring);
       }
 
       :host([variant="danger"]) .item {
@@ -149,10 +133,11 @@ export class GzMenuItem extends LitElement {
 
       :host([variant="danger"]:focus-visible) .item {
         outline-color: var(--gz-danger-fg);
+        box-shadow: inset 0 0 0 3px var(--gz-danger-focus-ring);
       }
 
       :host([disabled]) .item {
-        opacity: 0.45;
+        opacity: 0.5;
         cursor: not-allowed;
       }
     `,
@@ -252,7 +237,7 @@ export class GzMenuDivider extends LitElement {
       }
 
       .line {
-        height: 1px;
+        height: var(--gz-border-hairline, 1px);
         background-color: var(--gz-border-subtle);
       }
     `,
@@ -274,6 +259,7 @@ export class GzMenu extends LitElement {
   static override styles = [
     sharedStyles,
     reducedMotionStyles,
+    floatingPanelBaseStyles,
     css`
       :host {
         display: inline-block;
@@ -295,108 +281,21 @@ export class GzMenu extends LitElement {
       }
 
       .panel {
-        position: fixed;
-        inset: auto;
-        left: 0;
-        top: 0;
-        z-index: 50;
-        display: none;
         flex-direction: column;
         min-width: 11rem;
         max-width: min(calc(100vw - var(--gz-space-8)), 20rem);
+        max-height: min(calc(100dvh - var(--gz-space-8)), 24rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
         padding: var(--gz-space-1);
-        border: 1px solid var(--gz-border-default);
-        border-radius: var(--gz-radius-lg);
-        background-color: var(--gz-bg-elevated);
-        color: var(--gz-fg-primary);
-        box-shadow: var(--gz-shadow-md);
-        font-family: var(--gz-font-sans);
-        font-size: var(--gz-text-sm);
-        line-height: 1.5;
-        opacity: 0;
-        transition-property: opacity, transform, display, overlay;
-        transition-duration: var(--gz-duration-fast);
-        transition-timing-function: var(--gz-ease-in);
-        transition-behavior: allow-discrete;
-      }
-
-      .panel:focus {
-        outline: none;
       }
 
       .panel.is-open {
         display: flex;
-        opacity: 1;
-        transition-duration: var(--gz-duration-base);
-        transition-timing-function: var(--gz-ease-out);
       }
 
       .panel:popover-open {
         display: flex;
-        opacity: 1;
-        transition-duration: var(--gz-duration-base);
-        transition-timing-function: var(--gz-ease-out);
-      }
-
-      @starting-style {
-        .panel:focus {
-        outline: none;
-      }
-
-      .panel.is-open {
-          opacity: 0;
-        }
-
-        .panel:popover-open {
-          opacity: 0;
-        }
-      }
-
-      @media (prefers-reduced-motion: no-preference) {
-        .panel {
-          transform: translateY(-4px) scale(0.97);
-        }
-
-        .panel:focus {
-        outline: none;
-      }
-
-      .panel.is-open {
-          transform: translateY(0) scale(1);
-        }
-
-        .panel:popover-open {
-          transform: translateY(0) scale(1);
-        }
-
-        @starting-style {
-          .panel:focus {
-        outline: none;
-      }
-
-      .panel.is-open {
-            transform: translateY(-4px) scale(0.97);
-          }
-
-          .panel:popover-open {
-            transform: translateY(-4px) scale(0.97);
-          }
-        }
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        .panel,
-        .panel:focus {
-        outline: none;
-      }
-
-      .panel.is-open {
-          transition-duration: 100ms !important;
-        }
-
-        .panel:popover-open {
-          transition-duration: 100ms !important;
-        }
       }
     `,
   ];
@@ -429,26 +328,35 @@ export class GzMenu extends LitElement {
   private submenuMode = false;
 
   private readonly panelId = nextControlId("gz-menu-panel");
+  private readonly triggerClickSuppressor = createTriggerClickSuppressor();
+  private readonly submenuHover = new SubmenuHoverController<GzMenuItem, GzMenu>({
+    isOpen: () => this.isPanelOpen,
+    isPanelEvent: (event) => this.isPanelEvent(event),
+    getPanelRect: () => this.getPanelRect(),
+    getActiveSubmenu: () => this.activeSubmenu,
+    isSubmenuOpen: (submenu) => submenu.isPanelOpen,
+    getSubmenuPanelRect: (submenu) => submenu.getPanelRect(),
+    getSubmenuTriggerItem: (submenu) => submenu.getSubmenuTriggerItem(),
+    isPointerInSubmenuTree: (submenu, event, point) => submenu.isPointerInSubmenuTree(event, point),
+    getMenuItems: () => this.getMenuItems(),
+    findMenuItemFromEvent: (event) => this.findMenuItemFromEvent(event),
+    findClosestMenuItem: (node) => this.findClosestMenuItem(node),
+    getChildSubmenuForItem: (item) => this.getChildSubmenuForItem(item),
+    isItemInteractive: (item) => !this.isItemDisabled(item) && !item.hidden,
+    focusItem: (item) => this.focusItem(item),
+    openSubmenuOnHover: (submenu) => this.openChildSubmenu(submenu, "hover"),
+    closeActiveSubmenu: () => this.closeActiveSubmenu(),
+    getOwnerDocument: () => this.ownerDocument,
+  });
   private isPanelOpen = false;
   private hasExplicitPlacement = false;
   private hasExplicitOffset = false;
   private cleanupAutoUpdate?: () => void;
   private hasDocumentListeners = false;
-  private suppressNextTriggerClick = false;
-  private suppressResetTimer?: ReturnType<typeof setTimeout>;
-  private hasPointerUpListeners = false;
   private closingFromOutsidePointer = false;
   private typeaheadBuffer = "";
   private typeaheadTimer?: ReturnType<typeof setTimeout>;
   private activeSubmenu: GzMenu | null = null;
-  private safeOrigin: Point | null = null;
-  private safeIdleTimer?: ReturnType<typeof setTimeout>;
-  private submenuHideTimer?: ReturnType<typeof setTimeout>;
-  private submenuHideDelayMs = 0;
-  private lastPointerPos: Point | null = null;
-  private safePendingItem: GzMenuItem | null = null;
-  private hasSafePolygonDocListener = false;
-  private lastHandledPointerEvent: Event | null = null;
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -474,7 +382,7 @@ export class GzMenu extends LitElement {
     this.removeEventListener("mouseenter", this.handleHostMouseEnter, true);
     this.removeEventListener("click", this.handleHostClick);
     this.removeEventListener("keydown", this.handleHostKeyDown);
-    this.clearSuppressTriggerClick();
+    this.triggerClickSuppressor.clear();
     this.clearTypeahead();
     this.closeSubmenus();
     this.closingFromOutsidePointer = false;
@@ -482,13 +390,7 @@ export class GzMenu extends LitElement {
     this.removeDocumentListeners();
     if (this.panelEl) {
       this.panelEl.classList.remove("is-open");
-      if (supportsPopover(this.panelEl) && isPopoverOpen(this.panelEl)) {
-        try {
-          this.panelEl.hidePopover();
-        } catch {
-          // Ignore disconnect-time top-layer errors
-        }
-      }
+      hidePopoverSafe(this.panelEl);
     }
     this.isPanelOpen = false;
     super.disconnectedCallback();
@@ -778,14 +680,7 @@ export class GzMenu extends LitElement {
     this.clearTypeahead();
     this.isPanelOpen = true;
     panel.classList.add("is-open");
-
-    if (supportsPopover(panel) && !isPopoverOpen(panel)) {
-      try {
-        panel.showPopover();
-      } catch {
-        // Fallback to .is-open fixed positioning when native popover throws
-      }
-    }
+    showPopoverSafe(panel);
 
     this.startPositioning();
     this.addDocumentListeners();
@@ -833,12 +728,8 @@ export class GzMenu extends LitElement {
 
     if (panel) {
       panel.classList.remove("is-open");
-      if (hideNative && supportsPopover(panel) && isPopoverOpen(panel)) {
-        try {
-          panel.hidePopover();
-        } catch {
-          // Ignore native popover hide errors
-        }
+      if (hideNative) {
+        hidePopoverSafe(panel);
       }
     }
 
@@ -869,7 +760,7 @@ export class GzMenu extends LitElement {
   }
 
   private closeSubmenus(): void {
-    this.clearSafePolygon();
+    this.submenuHover.clear();
     const active = this.activeSubmenu;
     this.activeSubmenu = null;
     if (active && (active.open || active.isPanelOpen)) {
@@ -883,7 +774,7 @@ export class GzMenu extends LitElement {
   }
 
   private closeActiveSubmenu(): void {
-    this.clearSafePolygon();
+    this.submenuHover.clear();
     const active = this.activeSubmenu;
     this.activeSubmenu = null;
     if (active && (active.open || active.isPanelOpen)) {
@@ -913,186 +804,12 @@ export class GzMenu extends LitElement {
   private handleChildSubmenuClosed(child: GzMenu): void {
     if (this.activeSubmenu === child) {
       this.activeSubmenu = null;
-      this.clearSafePolygon();
+      this.submenuHover.clear();
     }
   }
 
   isPointerInSubmenuTree(event: Event, point: Point): boolean {
-    if (!this.isPanelOpen) {
-      return false;
-    }
-    if (this.isPanelEvent(event)) {
-      return true;
-    }
-    const panelRect = this.getPanelRect();
-    if (panelRect && isPointInRect(point, panelRect, SAFE_POLYGON_BUFFER_PX)) {
-      return true;
-    }
-    return this.activeSubmenu?.isPointerInSubmenuTree(event, point) ?? false;
-  }
-
-  private clearSafeIdleTimer(): void {
-    if (this.safeIdleTimer !== undefined) {
-      clearTimeout(this.safeIdleTimer);
-      this.safeIdleTimer = undefined;
-    }
-  }
-
-  private clearSubmenuHideTimer(): void {
-    if (this.submenuHideTimer !== undefined) {
-      clearTimeout(this.submenuHideTimer);
-      this.submenuHideTimer = undefined;
-      this.submenuHideDelayMs = 0;
-    }
-  }
-
-  private ensureSafePolygonDocListener(): void {
-    if (this.hasSafePolygonDocListener || typeof document === "undefined") {
-      return;
-    }
-    this.hasSafePolygonDocListener = true;
-    document.addEventListener("pointermove", this.handleDocumentPointerMove);
-  }
-
-  private removeSafePolygonDocListener(): void {
-    if (!this.hasSafePolygonDocListener || typeof document === "undefined") {
-      return;
-    }
-    this.hasSafePolygonDocListener = false;
-    document.removeEventListener("pointermove", this.handleDocumentPointerMove);
-  }
-
-  private clearSafePolygon(): void {
-    this.safeOrigin = null;
-    this.lastPointerPos = null;
-    this.safePendingItem = null;
-    this.lastHandledPointerEvent = null;
-    this.clearSafeIdleTimer();
-    this.clearSubmenuHideTimer();
-    this.removeSafePolygonDocListener();
-  }
-
-  private shouldKeepActiveSubmenuForPoint(point: Point): boolean {
-    const active = this.activeSubmenu;
-    if (!active?.isPanelOpen || !this.safeOrigin) {
-      return false;
-    }
-    const panelRect = active.getPanelRect();
-    if (!panelRect) {
-      return false;
-    }
-    const polygon = computeSafePolygon(this.safeOrigin, panelRect, SAFE_POLYGON_BUFFER_PX);
-    return isPointInPolygon(point, polygon);
-  }
-
-  private advanceSafePolygon(point: Point, pendingItem: GzMenuItem | null): void {
-    // Keep safeOrigin anchored at the trigger exit point so natural curved diagonal paths
-    // do not shrink the corridor out from under the pointer.
-    this.lastPointerPos = point;
-    this.safePendingItem = pendingItem;
-    this.clearSubmenuHideTimer();
-    this.ensureSafePolygonDocListener();
-    this.clearSafeIdleTimer();
-    this.safeIdleTimer = setTimeout(() => {
-      this.safeIdleTimer = undefined;
-      this.handleSafePolygonIdle();
-    }, SAFE_POLYGON_IDLE_MS);
-  }
-
-  private scheduleSubmenuHide(delayMs: number, point: Point, pendingItem: GzMenuItem | null): void {
-    this.lastPointerPos = point;
-    this.safePendingItem = pendingItem;
-    this.clearSafeIdleTimer();
-    this.ensureSafePolygonDocListener();
-
-    // Do not keep pushing back an already-running hide timer on every pointermove,
-    // unless transitioning from a longer blank-space delay to a shorter sibling delay.
-    if (this.submenuHideTimer !== undefined && this.submenuHideDelayMs <= delayMs) {
-      return;
-    }
-
-    this.clearSubmenuHideTimer();
-    this.submenuHideDelayMs = delayMs;
-    this.submenuHideTimer = setTimeout(() => {
-      this.submenuHideTimer = undefined;
-      this.submenuHideDelayMs = 0;
-      this.completePendingSubmenuSwitch();
-    }, delayMs);
-  }
-
-  private findItemAtPoint(point: Point): GzMenuItem | null {
-    const items = this.getMenuItems();
-    if (typeof document !== "undefined" && typeof document.elementFromPoint === "function") {
-      const el = document.elementFromPoint(point[0], point[1]);
-      const item = this.findClosestMenuItem(el);
-      if (item && items.includes(item)) {
-        return item;
-      }
-    }
-    for (const item of items) {
-      const rect = item.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0 && isPointInRect(point, rect, 0)) {
-        return item;
-      }
-    }
-    return null;
-  }
-
-  private handleSafePolygonIdle(): void {
-    if (!this.isPanelOpen) {
-      this.clearSafePolygon();
-      return;
-    }
-
-    const items = this.getMenuItems();
-    const activeTrigger = this.activeSubmenu?.getSubmenuTriggerItem() ?? null;
-    const resolvedItem =
-      (this.safePendingItem?.isConnected && items.includes(this.safePendingItem)
-        ? this.safePendingItem
-        : null) ?? (this.lastPointerPos ? this.findItemAtPoint(this.lastPointerPos) : null);
-
-    // If the pointer stopped in empty gap space (not over a sibling item), fall back to the
-    // forgiving outside hide delay instead of snapping shut after 50 ms.
-    if (!resolvedItem || resolvedItem === activeTrigger) {
-      if (this.lastPointerPos) {
-        this.scheduleSubmenuHide(SUBMENU_OUTSIDE_HIDE_MS, this.lastPointerPos, null);
-      }
-      return;
-    }
-
-    this.completePendingSubmenuSwitch();
-  }
-
-  private completePendingSubmenuSwitch(): void {
-    if (!this.isPanelOpen) {
-      this.clearSafePolygon();
-      return;
-    }
-
-    const pendingItem = this.safePendingItem;
-    const lastPos = this.lastPointerPos;
-    this.closeActiveSubmenu();
-
-    const items = this.getMenuItems();
-    const resolvedItem =
-      (pendingItem?.isConnected && items.includes(pendingItem) ? pendingItem : null) ??
-      (lastPos ? this.findItemAtPoint(lastPos) : null);
-
-    if (!resolvedItem || this.isItemDisabled(resolvedItem) || resolvedItem.hidden) {
-      return;
-    }
-
-    if (getDeepActiveElement(this.ownerDocument) !== resolvedItem) {
-      this.focusItem(resolvedItem);
-    }
-
-    const nextSubmenu = this.getChildSubmenuForItem(resolvedItem);
-    if (nextSubmenu) {
-      this.safeOrigin = lastPos;
-      this.lastPointerPos = lastPos;
-      this.openChildSubmenu(nextSubmenu, "hover");
-      this.ensureSafePolygonDocListener();
-    }
+    return this.submenuHover.isPointerInTree(event, point);
   }
 
   private isPanelEvent(event: Event): boolean {
@@ -1126,6 +843,14 @@ export class GzMenu extends LitElement {
     rootMenu.closeAllFromLeafSelect(focusStillInMenu);
   }
 
+  private getFloatingOptions(): FloatingPositionOptions {
+    return {
+      placement: () => this.getEffectivePlacement(),
+      offset: () => this.getEffectiveOffset(),
+      isOpen: () => this.isPanelOpen && this.isConnected,
+    };
+  }
+
   private startPositioning(): void {
     this.stopPositioning();
     const anchor = this.getTriggerElement();
@@ -1134,9 +859,7 @@ export class GzMenu extends LitElement {
       return;
     }
 
-    this.cleanupAutoUpdate = autoUpdate(anchor, panel, () => {
-      void this.updatePosition();
-    });
+    this.cleanupAutoUpdate = startFloatingPosition(anchor, panel, this.getFloatingOptions());
   }
 
   private stopPositioning(): void {
@@ -1144,26 +867,13 @@ export class GzMenu extends LitElement {
     this.cleanupAutoUpdate = undefined;
   }
 
-  private async updatePosition(): Promise<void> {
+  private updatePosition(): Promise<void> {
     const anchor = this.getTriggerElement();
     const panel = this.panelEl;
-    if (!anchor || !panel || !this.isPanelOpen || !this.isConnected) {
-      return;
+    if (!anchor || !panel) {
+      return Promise.resolve();
     }
-
-    const { x, y, placement } = await computePosition(anchor, panel, {
-      placement: this.getEffectivePlacement(),
-      strategy: "fixed",
-      middleware: [offset(this.getEffectiveOffset()), flip(), shift({ padding: 8 })],
-    });
-
-    if (!this.isPanelOpen || !this.isConnected) {
-      return;
-    }
-
-    panel.style.left = `${x}px`;
-    panel.style.top = `${y}px`;
-    panel.dataset.placement = placement;
+    return updateFloatingPosition(anchor, panel, this.getFloatingOptions());
   }
 
   private addDocumentListeners(): void {
@@ -1185,7 +895,7 @@ export class GzMenu extends LitElement {
   }
 
   private readonly handleDocumentKeyDown = (event: KeyboardEvent): void => {
-    if (event.key === "Escape" && this.isPanelOpen) {
+    if (!event.isComposing && event.key === "Escape" && this.isPanelOpen) {
       if (this.getOpenChildSubmenu()) {
         return;
       }
@@ -1205,44 +915,6 @@ export class GzMenu extends LitElement {
         this.closeInternal(true, true, false);
       }
     }
-  };
-
-  private readonly handleDocumentPointerMove = (event: PointerEvent): void => {
-    if (event === this.lastHandledPointerEvent) {
-      this.lastHandledPointerEvent = null;
-      return;
-    }
-
-    const activeSub = this.activeSubmenu;
-    if (!this.isPanelOpen || !activeSub?.isPanelOpen) {
-      this.clearSafePolygon();
-      return;
-    }
-
-    const point: Point = [event.clientX, event.clientY];
-    if (activeSub.isPointerInSubmenuTree(event, point)) {
-      this.safePendingItem = null;
-      this.clearSafeIdleTimer();
-      this.clearSubmenuHideTimer();
-      return;
-    }
-
-    const activeTrigger = activeSub.getSubmenuTriggerItem();
-    if (activeTrigger && event.composedPath().includes(activeTrigger)) {
-      this.safePendingItem = null;
-      this.clearSafeIdleTimer();
-      this.clearSubmenuHideTimer();
-      this.safeOrigin = point;
-      this.lastPointerPos = point;
-      return;
-    }
-
-    if (this.shouldKeepActiveSubmenuForPoint(point)) {
-      this.advanceSafePolygon(point, null);
-      return;
-    }
-
-    this.scheduleSubmenuHide(SUBMENU_OUTSIDE_HIDE_MS, point, null);
   };
 
   private isTriggerEvent(event: Event): boolean {
@@ -1283,58 +955,12 @@ export class GzMenu extends LitElement {
     return null;
   }
 
-  private addPointerUpListeners(): void {
-    this.removePointerUpListeners();
-    const doc = this.ownerDocument;
-    if (!doc) {
-      return;
-    }
-    this.hasPointerUpListeners = true;
-    doc.addEventListener("pointerup", this.handleDocumentPointerEnd, {
-      capture: true,
-      once: true,
-    });
-    doc.addEventListener("pointercancel", this.handleDocumentPointerEnd, {
-      capture: true,
-      once: true,
-    });
-  }
-
-  private removePointerUpListeners(): void {
-    if (!this.hasPointerUpListeners) {
-      return;
-    }
-    this.hasPointerUpListeners = false;
-    this.ownerDocument?.removeEventListener("pointerup", this.handleDocumentPointerEnd, true);
-    this.ownerDocument?.removeEventListener("pointercancel", this.handleDocumentPointerEnd, true);
-  }
-
-  private clearSuppressTriggerClick(): void {
-    this.suppressNextTriggerClick = false;
-    if (this.suppressResetTimer !== undefined) {
-      clearTimeout(this.suppressResetTimer);
-      this.suppressResetTimer = undefined;
-    }
-    this.removePointerUpListeners();
-  }
-
-  private readonly handleDocumentPointerEnd = (): void => {
-    this.removePointerUpListeners();
-    if (this.suppressResetTimer !== undefined) {
-      clearTimeout(this.suppressResetTimer);
-    }
-    this.suppressResetTimer = setTimeout(() => {
-      this.suppressResetTimer = undefined;
-      this.suppressNextTriggerClick = false;
-    }, 0);
-  };
-
   private readonly handleHostPointerDown = (event: PointerEvent): void => {
     if (this.isSubmenu()) {
       return;
     }
     if (!this.isPanelOpen) {
-      this.clearSuppressTriggerClick();
+      this.triggerClickSuppressor.clear();
       return;
     }
     if (!this.isTriggerEvent(event)) {
@@ -1344,72 +970,18 @@ export class GzMenu extends LitElement {
     if (target?.closest('[disabled], [aria-disabled="true"]')) {
       return;
     }
-    if (this.suppressResetTimer !== undefined) {
-      clearTimeout(this.suppressResetTimer);
-      this.suppressResetTimer = undefined;
-    }
-    this.suppressNextTriggerClick = true;
-    this.addPointerUpListeners();
+    this.triggerClickSuppressor.arm(this.ownerDocument);
   };
 
-  private focusHoveredItem(event: PointerEvent | MouseEvent): void {
-    if (!this.isPanelOpen) {
-      return;
-    }
-
-    const point: Point = [event.clientX, event.clientY];
-    const activeSub = this.activeSubmenu;
-    if (activeSub?.isPanelOpen && activeSub.isPointerInSubmenuTree(event, point)) {
-      if (event.type === "pointermove") {
-        this.lastHandledPointerEvent = event;
-      }
-      this.safePendingItem = null;
-      this.clearSafeIdleTimer();
-      this.clearSubmenuHideTimer();
-      return;
-    }
-
-    const item = this.findMenuItemFromEvent(event);
-    if (!item || this.isItemDisabled(item) || item.hidden) {
-      return;
-    }
-
-    if (event.type === "pointermove") {
-      this.lastHandledPointerEvent = event;
-    }
-
-    const childSubmenu = this.getChildSubmenuForItem(item);
-
-    if (activeSub?.isPanelOpen && childSubmenu !== activeSub) {
-      if (this.shouldKeepActiveSubmenuForPoint(point)) {
-        this.advanceSafePolygon(point, item);
-        return;
-      }
-      this.scheduleSubmenuHide(SUBMENU_SIBLING_HIDE_MS, point, item);
-      return;
-    }
-
-    if (getDeepActiveElement(this.ownerDocument) !== item) {
-      this.focusItem(item);
-    }
-
-    if (childSubmenu) {
-      this.safePendingItem = null;
-      this.clearSafeIdleTimer();
-      this.clearSubmenuHideTimer();
-      this.safeOrigin = point;
-      this.lastPointerPos = point;
-      this.openChildSubmenu(childSubmenu, "hover");
-      this.ensureSafePolygonDocListener();
-    }
-  }
-
   private readonly handleHostPointerMove = (event: PointerEvent): void => {
-    this.focusHoveredItem(event);
+    if (event.pointerType === "touch" || event.pointerType === "pen") {
+      return;
+    }
+    this.submenuHover.handleHostPointer(event);
   };
 
   private readonly handleHostMouseEnter = (event: MouseEvent): void => {
-    this.focusHoveredItem(event);
+    this.submenuHover.handleHostPointer(event);
   };
 
   private findClosestMenuItem(node: Node | null): GzMenuItem | null {
@@ -1451,8 +1023,7 @@ export class GzMenu extends LitElement {
       if (target?.closest('[disabled], [aria-disabled="true"]')) {
         return;
       }
-      if (this.suppressNextTriggerClick) {
-        this.clearSuppressTriggerClick();
+      if (this.triggerClickSuppressor.consume()) {
         this.hide();
         return;
       }
@@ -1480,7 +1051,7 @@ export class GzMenu extends LitElement {
     this.selectItem(item);
   };
 
-  private focusItemAndSyncSubmenu(item: GzMenuItem | undefined): void {
+  private focusItemAndSyncSubmenu(item: GzMenuItem | undefined, scrollIntoView = false): void {
     if (
       item &&
       this.activeSubmenu?.isPanelOpen &&
@@ -1489,6 +1060,9 @@ export class GzMenu extends LitElement {
       this.closeActiveSubmenu();
     }
     this.focusItem(item);
+    if (scrollIntoView) {
+      item?.scrollIntoView?.({ block: "nearest" });
+    }
   }
 
   private readonly handleHostKeyDown = (event: KeyboardEvent): void => {
@@ -1556,6 +1130,9 @@ export class GzMenu extends LitElement {
     }
 
     if (event.key === "Escape") {
+      if (event.isComposing) {
+        return;
+      }
       event.preventDefault();
       event.stopPropagation();
       this.closeInternal(true, true, true);
@@ -1592,7 +1169,7 @@ export class GzMenu extends LitElement {
         event.preventDefault();
         event.stopPropagation();
         const nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % navigable.length;
-        this.focusItemAndSyncSubmenu(navigable[nextIndex]);
+        this.focusItemAndSyncSubmenu(navigable[nextIndex], true);
         break;
       }
       case "ArrowUp": {
@@ -1602,7 +1179,7 @@ export class GzMenu extends LitElement {
           currentIndex === -1
             ? navigable.length - 1
             : (currentIndex - 1 + navigable.length) % navigable.length;
-        this.focusItemAndSyncSubmenu(navigable[prevIndex]);
+        this.focusItemAndSyncSubmenu(navigable[prevIndex], true);
         break;
       }
       case "ArrowRight": {
@@ -1619,17 +1196,37 @@ export class GzMenu extends LitElement {
       case "Home": {
         event.preventDefault();
         event.stopPropagation();
-        this.focusItemAndSyncSubmenu(navigable[0]);
+        this.focusItemAndSyncSubmenu(navigable[0], true);
         break;
       }
       case "End": {
         event.preventDefault();
         event.stopPropagation();
-        this.focusItemAndSyncSubmenu(navigable[navigable.length - 1]);
+        this.focusItemAndSyncSubmenu(navigable[navigable.length - 1], true);
         break;
       }
-      case "Enter":
       case " ": {
+        if (this.typeaheadBuffer.length > 0 && !event.ctrlKey && !event.altKey && !event.metaKey) {
+          event.preventDefault();
+          event.stopPropagation();
+          this.handleTypeahead(event.key, navigable, currentIndex);
+          break;
+        }
+        if (currentItem) {
+          event.preventDefault();
+          event.stopPropagation();
+          const childSubmenu = this.getChildSubmenuForItem(currentItem);
+          if (childSubmenu) {
+            if (!this.isItemDisabled(currentItem)) {
+              this.openChildSubmenu(childSubmenu, "first");
+            }
+          } else {
+            this.selectItem(currentItem);
+          }
+        }
+        break;
+      }
+      case "Enter": {
         if (currentItem) {
           event.preventDefault();
           event.stopPropagation();
@@ -1688,7 +1285,7 @@ export class GzMenu extends LitElement {
       const candidate = items[(startIndex + offsetIdx) % items.length];
       const text = candidate.textContent?.trim().toLowerCase() ?? "";
       if (text.startsWith(query)) {
-        this.focusItemAndSyncSubmenu(candidate);
+        this.focusItemAndSyncSubmenu(candidate, true);
         return;
       }
     }

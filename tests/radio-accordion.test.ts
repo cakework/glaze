@@ -549,7 +549,7 @@ describe("gz-radio-group and gz-radio", () => {
     expect(group.checkValidity()).toBe(true);
   });
 
-  it("contains zero margin rules, no active scale transform, reduced-motion styles, and no Lit warnings", async () => {
+  it("contains zero margin rules, reduced-motion styles, and no Lit warnings", async () => {
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     await mountRadioGroup({ name: "plan", value: "free", label: "Plan" });
 
@@ -559,7 +559,6 @@ describe("gz-radio-group and gz-radio", () => {
     for (const tag of ["gz-radio-group", "gz-radio"]) {
       const cssText = combinedStyles(tag);
       expect(cssText).not.toMatch(/\bmargin(?:-[a-z-]+)?\s*:/i);
-      expect(cssText).not.toMatch(/:active[^{]*\{[^}]*transform\s*:\s*scale/i);
       expect(cssText).toContain("prefers-reduced-motion");
     }
     expect(warnSpy).not.toHaveBeenCalled();

@@ -39,6 +39,8 @@ export class GzSwitch extends LitElement {
         line-height: 1.4;
         cursor: pointer;
         user-select: none;
+        -webkit-user-select: none;
+        touch-action: manipulation;
         color: var(--gz-fg-primary);
       }
 
@@ -72,28 +74,34 @@ export class GzSwitch extends LitElement {
         width: var(--gz-control-md);
         height: var(--gz-space-5);
         padding: 2px;
-        background-color: var(--gz-bg-surface);
-        border: 1px solid var(--gz-border-control);
+        background-color: color-mix(in oklab, var(--gz-bg-surface) 92%, var(--gz-fg-primary));
+        border: 1px solid var(--gz-border-default);
         border-radius: var(--gz-radius-full);
+        box-shadow: var(--gz-shadow-inset);
         transition:
-          background-color var(--gz-duration-base) var(--gz-ease-in-out),
-          border-color var(--gz-duration-base) var(--gz-ease-in-out),
-          box-shadow var(--gz-duration-fast) var(--gz-ease-in-out);
+          background-color var(--gz-duration-fast) var(--gz-ease-out),
+          border-color var(--gz-duration-fast) var(--gz-ease-out),
+          box-shadow var(--gz-duration-fast) var(--gz-ease-out);
       }
 
-      .control:hover:not([data-disabled="true"]) .track {
-        border-color: var(--gz-border-control-hover);
+      @media (hover: hover) and (pointer: fine) {
+        .control:hover:not([data-disabled="true"]) .track {
+          border-color: var(--gz-border-strong);
+        }
       }
 
       .control[data-checked="true"] .track {
         background-color: var(--gz-accent);
-        border-color: var(--gz-accent);
-        box-shadow: var(--gz-ink-rim);
+        background-image: var(--gz-glaze-sheen);
+        border-color: color-mix(in oklab, var(--gz-accent) 92%, #000000);
+        box-shadow: var(--gz-shadow-solid);
       }
 
-      .control:hover:not([data-disabled="true"])[data-checked="true"] .track {
-        background-color: var(--gz-accent-hover);
-        border-color: var(--gz-accent-hover);
+      @media (hover: hover) and (pointer: fine) {
+        .control:hover:not([data-disabled="true"])[data-checked="true"] .track {
+          background-color: var(--gz-accent-hover);
+          border-color: color-mix(in oklab, var(--gz-accent-hover) 92%, #000000);
+        }
       }
 
       .control[data-invalid="true"] .track {
@@ -107,29 +115,32 @@ export class GzSwitch extends LitElement {
         box-shadow: 0 0 0 3px var(--gz-focus-ring);
       }
 
+      .control[data-invalid="true"] .input:focus-visible + .track-wrap .track {
+        border-color: var(--gz-danger-fg);
+        outline-color: var(--gz-danger-fg);
+        box-shadow: 0 0 0 3px var(--gz-danger-focus-ring);
+      }
+
       .thumb {
         width: 0.875rem;
         height: 0.875rem;
         border-radius: var(--gz-radius-full);
-        background-color: var(--gz-border-control);
+        background-color: light-dark(var(--gz-bg-elevated), var(--gz-fg-primary));
+        box-shadow:
+          0 1px 2px color-mix(in oklab, var(--gz-shadow-color) 22%, transparent),
+          0 0.5px 1px color-mix(in oklab, var(--gz-shadow-color) 12%, transparent);
         transform: translateX(0);
         transition:
           transform var(--gz-duration-base) var(--gz-ease-spring),
-          width var(--gz-duration-fast) var(--gz-ease-in-out),
-          background-color var(--gz-duration-fast) var(--gz-ease-in-out);
-      }
-
-      .control:hover:not([data-disabled="true"]) .thumb {
-        background-color: var(--gz-border-control-hover);
+          width var(--gz-duration-fast) var(--gz-ease-out),
+          background-color var(--gz-duration-fast) var(--gz-ease-out),
+          box-shadow var(--gz-duration-fast) var(--gz-ease-out);
       }
 
       .control[data-checked="true"] .thumb {
         background-color: var(--gz-accent-fg);
+        box-shadow: 0 1px 2px color-mix(in oklab, var(--gz-shadow-color) 28%, transparent);
         transform: translateX(var(--gz-space-4));
-      }
-
-      .control:hover:not([data-disabled="true"])[data-checked="true"] .thumb {
-        background-color: var(--gz-accent-fg);
       }
 
       @media (prefers-reduced-motion: no-preference) {

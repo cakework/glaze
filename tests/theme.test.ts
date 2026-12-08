@@ -986,6 +986,8 @@ describe("gz-theme-toggle", () => {
     const combined = Ctor.styles.map((s) => s.cssText).join("\n");
     expect(combined).not.toMatch(/\bmargin(?:-[a-z-]+)?\s*:/i);
     expect(combined).toContain("--gz-theme-toggle-padding: calc(var(--gz-space-1) / 2)");
+    expect(combined).toContain("--gz-theme-toggle-inner-radius");
+    expect(combined).toContain("border-radius: var(--gz-theme-toggle-inner-radius)");
     expect(combined).toContain("padding: var(--gz-theme-toggle-padding)");
     expect(combined).toContain("top: var(--gz-theme-toggle-padding)");
     expect(combined).toContain("bottom: var(--gz-theme-toggle-padding)");

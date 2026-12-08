@@ -25,29 +25,38 @@ export class GzBanner extends LitElement {
         gap: var(--gz-space-3);
         padding: var(--gz-space-3) var(--gz-space-4);
         border: 1px solid var(--gz-border-default);
-        border-radius: var(--gz-radius-md);
+        border-radius: var(--gz-radius-lg);
         background-color: var(--gz-bg-subtle);
         color: var(--gz-fg-primary);
         font-family: var(--gz-font-sans);
         font-size: var(--gz-text-sm);
         line-height: 1.5;
         --gz-banner-icon-color: var(--gz-fg-secondary);
+        opacity: 1;
+        transform: translateY(0);
+        transition-property: opacity, transform;
+        transition-duration: var(--gz-duration-base);
+        transition-timing-function: var(--gz-ease-out);
+      }
+
+      @starting-style {
+        .banner {
+          opacity: 0;
+        }
       }
 
       @media (prefers-reduced-motion: no-preference) {
-        .banner {
-          animation: gz-banner-in var(--gz-duration-base) var(--gz-ease-out);
+        @starting-style {
+          .banner {
+            opacity: 0;
+            transform: translateY(-2px);
+          }
         }
       }
 
-      @keyframes gz-banner-in {
-        from {
-          opacity: 0;
-          transform: translateY(-2px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
+      @media (prefers-reduced-motion: reduce) {
+        .banner {
+          transition-duration: 100ms !important;
         }
       }
 
@@ -96,10 +105,12 @@ export class GzBanner extends LitElement {
       .heading {
         font-weight: 600;
         color: var(--gz-fg-primary);
+        text-wrap: balance;
       }
 
       .body {
         color: var(--gz-fg-secondary);
+        text-wrap: pretty;
       }
 
       .dismiss-wrap {
@@ -125,25 +136,37 @@ export class GzBanner extends LitElement {
         background-color: transparent;
         color: var(--gz-fg-secondary);
         cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: manipulation;
         transition:
           background-color var(--gz-duration-fast) var(--gz-ease-out),
           color var(--gz-duration-fast) var(--gz-ease-out),
           transform var(--gz-duration-fast) var(--gz-ease-out);
       }
 
+      @media (prefers-reduced-motion: no-preference) {
+        .dismiss:active {
+          transform: scale(0.94);
+        }
+      }
+
       .dismiss::before {
         content: "";
         position: absolute;
-        inset: -6px;
+        inset: -10px;
       }
 
-      .dismiss:hover {
-        background-color: var(--gz-bg-hover);
-        color: var(--gz-fg-primary);
+      @media (hover: hover) and (pointer: fine) {
+        .dismiss:hover {
+          background-color: var(--gz-bg-hover);
+          color: var(--gz-fg-primary);
+        }
       }
 
       .dismiss:active {
         background-color: var(--gz-bg-active);
+        transition-duration: var(--gz-duration-press);
       }
 
       .dismiss:focus-visible {

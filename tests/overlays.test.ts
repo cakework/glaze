@@ -312,6 +312,8 @@ describe("gz-dialog", () => {
     expect(cssText).toContain("align-items: flex-start");
     expect(cssText).toContain("--gz-bg-elevated");
     expect(cssText).toContain("--gz-shadow-md");
+    expect(cssText).not.toContain("--gz-ease-in");
+    expect(cssText).toContain(".close-button::before");
   });
 });
 
@@ -544,9 +546,87 @@ describe("gz-popover", () => {
     }).not.toThrow();
   });
 
-  it("contains zero margin rules, top-layer transitions, and uses elevated surface tokens", () => {
+  it("ignores Escape while IME composition is active", async () => {
+    const el = document.createElement("gz-popover") as GzPopover;
+    const trigger = document.createElement("button");
+    trigger.slot = "trigger";
+    trigger.type = "button";
+    trigger.textContent = "Search";
+    const input = document.createElement("input");
+    el.append(trigger, input);
+    document.body.append(el);
+    await el.updateComplete;
+
+    trigger.click();
+    await el.updateComplete;
+    expect(el.open).toBe(true);
+
+    input.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Escape",
+        isComposing: true,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    await el.updateComplete;
+    expect(el.open).toBe(true);
+
+    input.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Escape",
+        isComposing: false,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    await el.updateComplete;
+    expect(el.open).toBe(false);
+  });
+
+  it("suppresses autofocusing text inputs on coarse pointers while keeping panel focused", async () => {
+    const matchMediaSpy = vi.spyOn(window, "matchMedia").mockImplementation(
+      (query: string) =>
+        ({
+          matches: query === "(pointer: coarse)",
+          media: query,
+          onchange: null,
+          addListener: () => {},
+          removeListener: () => {},
+          addEventListener: () => {},
+          removeEventListener: () => {},
+          dispatchEvent: () => false,
+        }) as MediaQueryList,
+    );
+
+    const el = document.createElement("gz-popover") as GzPopover;
+    const trigger = document.createElement("button");
+    trigger.slot = "trigger";
+    trigger.type = "button";
+    trigger.textContent = "Search";
+    const autoInput = document.createElement("input");
+    autoInput.type = "text";
+    autoInput.setAttribute("autofocus", "");
+    el.append(trigger, autoInput);
+    document.body.append(el);
+    await el.updateComplete;
+
+    trigger.click();
+    await el.updateComplete;
+
+    const panel = el.shadowRoot?.querySelector<HTMLElement>(".panel");
+    expect(el.open).toBe(true);
+    expect(document.activeElement).not.toBe(autoInput);
+    expect(el.shadowRoot?.activeElement).toBe(panel);
+    expect(matchMediaSpy).toHaveBeenCalledWith("(pointer: coarse)");
+  });
+
+  it("contains zero margin rules, origin-aware top-layer transitions without ease-in, and uses elevated surface tokens", () => {
     const cssText = combinedStyles("gz-popover");
     expect(cssText).not.toMatch(/\bmargin(?:-[a-z-]+)?\s*:/i);
+    expect(cssText).not.toContain("--gz-ease-in");
+    expect(cssText).toContain("transform-origin: top left");
+    expect(cssText).toContain("transform-origin: bottom right");
     expect(cssText).toContain("@starting-style");
     expect(cssText).toContain("transition-behavior: allow-discrete");
     expect(cssText).toContain("overlay");
@@ -666,24 +746,28 @@ describe("gz-tooltip", () => {
     const tip1 = first.shadowRoot?.querySelector<HTMLElement>(".tooltip");
     const tip2 = second.shadowRoot?.querySelector<HTMLElement>(".tooltip");
 
-    // First tooltip pays full delay
+    // First tooltip pays full delay and animates normally (not instant)
     btn1.dispatchEvent(new MouseEvent("mouseenter"));
     vi.advanceTimersByTime(250);
     expect(tip1?.classList.contains("is-open")).toBe(true);
+    expect(tip1?.hasAttribute("data-instant")).toBe(false);
 
-    // Hovering second while first is open opens second immediately and hides first
+    // Hovering second while first is open opens second immediately with data-instant="true" and hides first
     btn2.dispatchEvent(new MouseEvent("mouseenter"));
     expect(tip2?.classList.contains("is-open")).toBe(true);
+    expect(tip2?.getAttribute("data-instant")).toBe("true");
     expect(tip1?.classList.contains("is-open")).toBe(false);
 
-    // Close second tooltip and re-enter first within 400ms warm-up window -> opens immediately
+    // Close second tooltip and re-enter first within 400ms warm-up window -> opens immediately with data-instant
     btn2.dispatchEvent(new MouseEvent("mouseleave"));
     vi.advanceTimersByTime(100);
     expect(tip2?.classList.contains("is-open")).toBe(false);
+    expect(tip2?.hasAttribute("data-instant")).toBe(false);
 
     vi.advanceTimersByTime(200);
     btn1.dispatchEvent(new MouseEvent("mouseenter"));
     expect(tip1?.classList.contains("is-open")).toBe(true);
+    expect(tip1?.getAttribute("data-instant")).toBe("true");
 
     // After >400ms closed, full delay applies again
     btn1.dispatchEvent(new MouseEvent("mouseleave"));
@@ -809,6 +893,37 @@ describe("gz-tooltip", () => {
     expect(tooltipEl?.classList.contains("is-open")).toBe(true);
     expect(vi.getTimerCount()).toBe(0);
     expect(matchMediaSpy).toHaveBeenCalledWith("(prefers-reduced-motion: reduce)");
+  });
+
+  it("closes an open tooltip and cancels pending show delay on trigger pointerdown", async () => {
+    vi.useFakeTimers();
+
+    const el = document.createElement("gz-tooltip") as GzTooltip;
+    el.content = "Archive item";
+    el.delay = 250;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Archive";
+    el.append(button);
+    document.body.append(el);
+    await el.updateComplete;
+
+    const tipEl = el.shadowRoot?.querySelector<HTMLElement>(".tooltip");
+
+    // Pointerdown during pending delay cancels show
+    button.dispatchEvent(new MouseEvent("mouseenter"));
+    vi.advanceTimersByTime(100);
+    button.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, composed: true }));
+    vi.advanceTimersByTime(300);
+    expect(tipEl?.classList.contains("is-open")).toBe(false);
+
+    // Pointerdown while open closes immediately
+    button.dispatchEvent(new MouseEvent("mouseenter"));
+    vi.advanceTimersByTime(250);
+    expect(tipEl?.classList.contains("is-open")).toBe(true);
+
+    button.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, composed: true }));
+    expect(tipEl?.classList.contains("is-open")).toBe(false);
   });
 
   it("cancels pending delay timer and cleans up cleanly on disconnectedCallback()", async () => {
@@ -1008,6 +1123,99 @@ describe("gz-toast and toast controller", () => {
     vi.advanceTimersByTime(1);
     await toaster?.updateComplete;
     expect(toaster?.shadowRoot?.querySelectorAll("gz-toast")).toHaveLength(0);
+  });
+
+  it("pauses auto-dismiss while tab is hidden, window is blurred, or toast is pressed, then resumes remaining time", async () => {
+    vi.useFakeTimers();
+
+    const visibilityGetter = vi
+      .spyOn(document, "visibilityState", "get")
+      .mockReturnValue("visible");
+
+    toast.show({
+      title: "Build artifact uploaded",
+      variant: "success",
+      duration: 3000,
+    });
+
+    const toaster = document.querySelector<GzToaster>("gz-toaster");
+    await toaster?.updateComplete;
+    const toastEl = toaster?.shadowRoot?.querySelector<GzToast>("gz-toast");
+    await toastEl?.updateComplete;
+
+    // 1000ms elapses (2000ms remaining)
+    vi.advanceTimersByTime(1000);
+    expect(toaster?.shadowRoot?.querySelectorAll("gz-toast")).toHaveLength(1);
+
+    // Tab becomes hidden -> pauses indefinitely
+    visibilityGetter.mockReturnValue("hidden");
+    document.dispatchEvent(new Event("visibilitychange"));
+    vi.advanceTimersByTime(6000);
+    await toaster?.updateComplete;
+    expect(toaster?.shadowRoot?.querySelectorAll("gz-toast")).toHaveLength(1);
+
+    // Window also blurs while hidden; tab returns to visible but window is still blurred -> stays paused
+    window.dispatchEvent(new Event("blur"));
+    visibilityGetter.mockReturnValue("visible");
+    document.dispatchEvent(new Event("visibilitychange"));
+    vi.advanceTimersByTime(5000);
+    await toaster?.updateComplete;
+    expect(toaster?.shadowRoot?.querySelectorAll("gz-toast")).toHaveLength(1);
+
+    // Window regains focus -> resumes 2000ms remaining, advance 1000ms (1000ms left)
+    window.dispatchEvent(new Event("focus"));
+    vi.advanceTimersByTime(1000);
+    await toaster?.updateComplete;
+    expect(toaster?.shadowRoot?.querySelectorAll("gz-toast")).toHaveLength(1);
+
+    // Pointer press pauses until pointerup
+    toastEl?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    vi.advanceTimersByTime(5000);
+    await toaster?.updateComplete;
+    expect(toaster?.shadowRoot?.querySelectorAll("gz-toast")).toHaveLength(1);
+
+    window.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
+    vi.advanceTimersByTime(999);
+    await toaster?.updateComplete;
+    expect(toaster?.shadowRoot?.querySelectorAll("gz-toast")).toHaveLength(1);
+
+    vi.advanceTimersByTime(1);
+    await toaster?.updateComplete;
+    expect(toaster?.shadowRoot?.querySelectorAll("gz-toast")).toHaveLength(0);
+  });
+
+  it("pauses all toasts in the stack together when hovering the toaster stack", async () => {
+    vi.useFakeTimers();
+
+    toast.show({ title: "First", duration: 2000 });
+    toast.show({ title: "Second", duration: 4000 });
+
+    const toaster = document.querySelector<GzToaster>("gz-toaster");
+    await toaster?.updateComplete;
+    const stack = toaster?.shadowRoot?.querySelector<HTMLElement>(".stack");
+    const toastEls = Array.from(toaster?.shadowRoot?.querySelectorAll<GzToast>("gz-toast") ?? []);
+    await Promise.all(toastEls.map((item) => item.updateComplete));
+
+    vi.advanceTimersByTime(1000);
+    expect(toaster?.shadowRoot?.querySelectorAll("gz-toast")).toHaveLength(2);
+
+    // Hovering the stack pauses both toasts so First does not expire behind Second
+    stack?.dispatchEvent(new MouseEvent("mouseenter"));
+    await toaster?.updateComplete;
+    await Promise.all(toastEls.map((item) => item.updateComplete));
+
+    vi.advanceTimersByTime(5000);
+    await toaster?.updateComplete;
+    expect(toaster?.shadowRoot?.querySelectorAll("gz-toast")).toHaveLength(2);
+
+    // Leaving the stack resumes remaining time (1000ms left on First)
+    stack?.dispatchEvent(new MouseEvent("mouseleave"));
+    await toaster?.updateComplete;
+    await Promise.all(toastEls.map((item) => item.updateComplete));
+
+    vi.advanceTimersByTime(1000);
+    await toaster?.updateComplete;
+    expect(toaster?.shadowRoot?.querySelectorAll("gz-toast")).toHaveLength(1);
   });
 
   it("cleans up pending auto-dismiss timers on disconnectedCallback()", async () => {

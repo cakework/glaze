@@ -381,7 +381,7 @@ describe("gz-checkbox", () => {
     expect(cssText).toContain("height: 1lh");
     expect(cssText).toContain("min-height: 1.4em");
     expect(cssText).not.toMatch(/\bmargin(?:-[a-z-]+)?\s*:/i);
-    expect(cssText).not.toMatch(/:active[^{]*\{[^}]*transform\s*:\s*scale/i);
+    expect(cssText).toContain("prefers-reduced-motion: no-preference");
     expect(warnSpy).not.toHaveBeenCalled();
   });
 

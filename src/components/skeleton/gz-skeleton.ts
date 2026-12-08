@@ -23,21 +23,33 @@ export class GzSkeleton extends LitElement {
         flex-direction: column;
         gap: var(--gz-space-2);
         width: 100%;
+        pointer-events: none;
+        user-select: none;
+        -webkit-user-select: none;
       }
 
       .bone {
+        position: relative;
         display: block;
         width: 100%;
         height: 0.875rem;
         border-radius: var(--gz-radius-sm);
         background-color: var(--gz-bg-surface);
+        overflow: hidden;
+      }
+
+      .bone::after {
+        content: "";
+        position: absolute;
+        inset: 0;
         background-image: linear-gradient(
           90deg,
           transparent 0%,
           var(--gz-bg-hover) 50%,
           transparent 100%
         );
-        background-size: 200% 100%;
+        transform: translateX(-100%);
+        pointer-events: none;
       }
 
       :host([variant="block"]) .bone {
@@ -56,24 +68,24 @@ export class GzSkeleton extends LitElement {
       }
 
       @media (prefers-reduced-motion: no-preference) {
-        .bone {
+        .bone::after {
           animation: gz-skeleton-shimmer 1.6s var(--gz-ease-in-out) infinite;
         }
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .bone {
+        .bone::after {
+          display: none;
           animation: none;
-          background-image: none;
         }
       }
 
       @keyframes gz-skeleton-shimmer {
         0% {
-          background-position: 200% 0;
+          transform: translateX(-100%);
         }
         100% {
-          background-position: -200% 0;
+          transform: translateX(100%);
         }
       }
     `,

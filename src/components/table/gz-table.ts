@@ -24,14 +24,15 @@ gz-table > table th {
   font-weight: 600;
   color: var(--gz-fg-secondary);
   background-color: var(--gz-bg-subtle);
-  border-bottom: 1px solid var(--gz-border-default);
+  border-bottom: var(--gz-border-hairline, 1px) solid var(--gz-border-default);
   text-align: left;
+  text-wrap: balance;
   white-space: nowrap;
 }
 
 gz-table > table td {
   padding: var(--gz-space-3) var(--gz-space-4);
-  border-bottom: 1px solid var(--gz-border-subtle);
+  border-bottom: var(--gz-border-hairline, 1px) solid var(--gz-border-subtle);
   vertical-align: middle;
 }
 
@@ -39,8 +40,10 @@ gz-table > table tbody tr:last-child td {
   border-bottom: 0;
 }
 
-gz-table > table tbody tr:hover td {
-  background-color: var(--gz-bg-hover);
+@media (hover: hover) and (pointer: fine) {
+  gz-table > table tbody tr:hover td {
+    background-color: var(--gz-bg-hover);
+  }
 }
 
 gz-table[density="compact"] > table th {
@@ -117,10 +120,25 @@ export class GzTable extends LitElement {
         min-height: 0;
         max-height: 100%;
         overflow-x: auto;
+        overscroll-behavior-x: contain;
         -webkit-overflow-scrolling: touch;
         border: 1px solid var(--gz-border-default);
         border-radius: var(--gz-radius-lg);
         background-color: var(--gz-bg-canvas);
+        scrollbar-width: thin;
+        scrollbar-color: var(--gz-border-strong) transparent;
+      }
+
+      @supports not (scrollbar-color: auto) {
+        .wrapper::-webkit-scrollbar {
+          width: var(--gz-space-1_5);
+          height: var(--gz-space-1_5);
+        }
+
+        .wrapper::-webkit-scrollbar-thumb {
+          background-color: var(--gz-border-strong);
+          border-radius: var(--gz-radius-full);
+        }
       }
 
       :host([sticky-header]) .wrapper {

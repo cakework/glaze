@@ -369,6 +369,46 @@ describe("gz-button", () => {
     }
   });
 
+  it("renders an anchor with safe rel when href is set and forwards label and pressed", async () => {
+    const el = document.createElement("gz-button") as GzButton;
+    el.href = "#/components";
+    el.target = "_blank";
+    el.label = "Open components";
+    el.textContent = "Browse";
+    document.body.append(el);
+    await el.updateComplete;
+
+    const anchor = el.shadowRoot?.querySelector<HTMLAnchorElement>("a.button");
+    expect(anchor).not.toBeNull();
+    expect(el.shadowRoot?.querySelector("button.button")).toBeNull();
+    expect(anchor?.getAttribute("href")).toBe("#/components");
+    expect(anchor?.getAttribute("target")).toBe("_blank");
+    expect(anchor?.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(anchor?.getAttribute("aria-label")).toBe("Open components");
+
+    el.disabled = true;
+    await el.updateComplete;
+    expect(anchor?.hasAttribute("href")).toBe(false);
+    expect(anchor?.getAttribute("role")).toBe("link");
+    expect(anchor?.getAttribute("aria-disabled")).toBe("true");
+    expect(anchor?.getAttribute("tabindex")).toBe("-1");
+
+    const toggle = document.createElement("gz-button") as GzButton;
+    toggle.pressed = true;
+    toggle.label = "Bold";
+    toggle.textContent = "B";
+    document.body.append(toggle);
+    await toggle.updateComplete;
+
+    const innerButton = toggle.shadowRoot?.querySelector<HTMLButtonElement>("button.button");
+    expect(innerButton?.getAttribute("aria-pressed")).toBe("true");
+    expect(innerButton?.getAttribute("aria-label")).toBe("Bold");
+
+    toggle.pressed = false;
+    await toggle.updateComplete;
+    expect(innerButton?.getAttribute("aria-pressed")).toBe("false");
+  });
+
   it("contains zero margin rules in component styles", () => {
     expect(combinedStyles("gz-button")).not.toMatch(/\bmargin(?:-[a-z-]+)?\s*:/i);
   });
@@ -916,11 +956,18 @@ describe("gz-segmented", () => {
     expect(scrollSpies[0]).toHaveBeenCalledWith({ block: "nearest", inline: "nearest" });
   });
 
-  it("contains zero margin rules and keeps :host(:focus-visible) after :host([selected])", () => {
+  it("contains zero margin rules, computes concentric inner radius, and keeps :host(:focus-visible) after :host([selected])", () => {
     const segmentedCss = combinedStyles("gz-segmented");
     const itemCss = combinedStyles("gz-segmented-item");
     expect(segmentedCss).not.toMatch(/\bmargin(?:-[a-z-]+)?\s*:/i);
     expect(itemCss).not.toMatch(/\bmargin(?:-[a-z-]+)?\s*:/i);
+    expect(segmentedCss).toContain("--gz-segmented-inner-radius");
+    expect(segmentedCss).toContain(
+      "var(--gz-segmented-radius) - var(--gz-segmented-padding) - var(--gz-segmented-border)",
+    );
+    expect(itemCss).toContain(
+      "border-radius: var(--gz-segmented-inner-radius, var(--gz-radius-sm))",
+    );
     expect(itemCss.indexOf(":host(:focus-visible)")).toBeGreaterThan(
       itemCss.indexOf(":host([selected])"),
     );

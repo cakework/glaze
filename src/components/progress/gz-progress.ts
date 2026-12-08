@@ -49,6 +49,7 @@ export class GzProgress extends LitElement {
         height: 6px;
         border-radius: var(--gz-radius-full);
         background-color: var(--gz-bg-surface);
+        box-shadow: var(--gz-shadow-inset);
         overflow: hidden;
       }
 

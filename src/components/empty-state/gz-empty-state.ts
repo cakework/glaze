@@ -1,19 +1,8 @@
 import { css, html, LitElement, nothing, type TemplateResult } from "lit";
 import { property, query } from "lit/decorators.js";
 import { defineElement } from "../../internal/define.js";
+import { hasAssignedContent } from "../../internal/slot.js";
 import { reducedMotionStyles, sharedStyles } from "../../styles/shared.js";
-
-function hasAssignedContent(slot: HTMLSlotElement | undefined): boolean {
-  if (!slot) {
-    return false;
-  }
-  return slot.assignedNodes({ flatten: true }).some((node) => {
-    if (node.nodeType === Node.ELEMENT_NODE) {
-      return true;
-    }
-    return node.nodeType === Node.TEXT_NODE && (node.textContent?.trim().length ?? 0) > 0;
-  });
-}
 
 export class GzEmptyState extends LitElement {
   static override styles = [
@@ -49,25 +38,30 @@ export class GzEmptyState extends LitElement {
         justify-content: center;
         width: var(--gz-space-10);
         height: var(--gz-space-10);
-        border-radius: var(--gz-radius-lg);
-        border: 1px solid var(--gz-border-subtle);
-        background-color: var(--gz-bg-canvas);
+        border-radius: var(--gz-radius-md);
+        border: 1px solid var(--gz-border-default);
+        background-color: var(--gz-bg-elevated);
+        box-shadow: var(--gz-shadow-xs);
         color: var(--gz-fg-secondary);
+        pointer-events: none;
+        user-select: none;
+        -webkit-user-select: none;
         flex-shrink: 0;
       }
 
       :host([compact]) .icon {
         width: var(--gz-control-md);
         height: var(--gz-control-md);
-        border-radius: var(--gz-radius-md);
       }
 
       .heading {
-        font-family: var(--gz-font-sans);
+        font-family: var(--gz-font-display);
         font-size: var(--gz-text-base);
-        font-weight: 600;
+        font-weight: var(--gz-heading-weight);
+        font-optical-sizing: auto;
         line-height: 1.35;
         letter-spacing: -0.01em;
+        text-wrap: balance;
         color: var(--gz-fg-primary);
       }
 
@@ -80,6 +74,7 @@ export class GzEmptyState extends LitElement {
         font-family: var(--gz-font-sans);
         font-size: var(--gz-text-sm);
         line-height: 1.5;
+        text-wrap: pretty;
         color: var(--gz-fg-secondary);
       }
 

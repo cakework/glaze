@@ -48,16 +48,14 @@ export class GzInput extends LitElement {
         height: var(--gz-control-md);
         padding: 0 var(--gz-space-3);
         background-color: var(--gz-bg-elevated);
-        border: 1px solid var(--gz-border-control);
+        border: 1px solid var(--gz-border-default);
         border-radius: var(--gz-radius-md);
+        box-shadow: var(--gz-shadow-inset);
         color: var(--gz-fg-primary);
         transition:
-          height var(--gz-duration-base) var(--gz-ease-in-out),
-          padding var(--gz-duration-base) var(--gz-ease-in-out),
-          gap var(--gz-duration-base) var(--gz-ease-in-out),
-          border-color var(--gz-duration-fast) var(--gz-ease-in-out),
-          box-shadow var(--gz-duration-fast) var(--gz-ease-in-out),
-          background-color var(--gz-duration-fast) var(--gz-ease-in-out);
+          border-color var(--gz-duration-fast) var(--gz-ease-out),
+          box-shadow var(--gz-duration-fast) var(--gz-ease-out),
+          background-color var(--gz-duration-fast) var(--gz-ease-out);
       }
 
       :host([size="sm"]) .control {
@@ -68,17 +66,26 @@ export class GzInput extends LitElement {
 
       :host([size="lg"]) .control {
         height: var(--gz-control-lg);
-        padding: 0 var(--gz-space-3);
+        padding: 0 var(--gz-space-4);
         gap: var(--gz-space-2);
       }
 
-      .control:hover:not([data-disabled="true"]) {
-        border-color: var(--gz-border-control-hover);
+      @media (hover: hover) and (pointer: fine) {
+        .control:hover:not([data-disabled="true"]):not([data-readonly="true"]) {
+          border-color: var(--gz-border-strong);
+        }
       }
 
       .control:focus-within:not([data-disabled="true"]) {
         border-color: var(--gz-accent);
-        box-shadow: 0 0 0 3px var(--gz-focus-ring);
+        box-shadow:
+          var(--gz-shadow-inset),
+          0 0 0 3px var(--gz-focus-ring);
+      }
+
+      .control[data-readonly="true"]:not([data-disabled="true"]) {
+        background-color: var(--gz-bg-subtle);
+        box-shadow: none;
       }
 
       .control[data-invalid="true"] {
@@ -87,12 +94,15 @@ export class GzInput extends LitElement {
 
       .control[data-invalid="true"]:focus-within:not([data-disabled="true"]) {
         border-color: var(--gz-danger-fg);
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--gz-danger-fg) 24%, transparent);
+        box-shadow:
+          var(--gz-shadow-inset),
+          0 0 0 3px var(--gz-danger-focus-ring);
       }
 
       .control[data-disabled="true"] {
         background-color: var(--gz-bg-subtle);
-        opacity: 0.6;
+        box-shadow: none;
+        opacity: 0.5;
         cursor: not-allowed;
       }
 
@@ -109,7 +119,7 @@ export class GzInput extends LitElement {
         font-size: var(--gz-text-sm);
         line-height: 1.4;
         outline: none;
-        transition: font-size var(--gz-duration-base) var(--gz-ease-in-out);
+        touch-action: manipulation;
       }
 
       :host([size="sm"]) .input {
@@ -118,6 +128,14 @@ export class GzInput extends LitElement {
 
       :host([size="lg"]) .input {
         font-size: var(--gz-text-base);
+      }
+
+      @media (pointer: coarse) {
+        .input,
+        :host([size="sm"]) .input,
+        :host([size="md"]) .input {
+          font-size: var(--gz-text-base);
+        }
       }
 
       .input::placeholder {
@@ -143,6 +161,7 @@ export class GzInput extends LitElement {
 
       .clear,
       .password-toggle {
+        position: relative;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -153,13 +172,30 @@ export class GzInput extends LitElement {
         border: none;
         border-radius: var(--gz-radius-sm);
         background: transparent;
-        color: var(--gz-fg-muted);
+        color: var(--gz-fg-secondary);
         cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: manipulation;
         transition:
           background-color var(--gz-duration-fast) var(--gz-ease-out),
           color var(--gz-duration-fast) var(--gz-ease-out),
           box-shadow var(--gz-duration-fast) var(--gz-ease-out),
           transform var(--gz-duration-fast) var(--gz-ease-out);
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .clear:active,
+        .password-toggle:active {
+          transform: scale(0.94);
+        }
+      }
+
+      .clear::before,
+      .password-toggle::before {
+        content: "";
+        position: absolute;
+        inset: -10px -4px;
       }
 
       .clear svg,
@@ -169,21 +205,24 @@ export class GzInput extends LitElement {
         flex-shrink: 0;
       }
 
-      .clear:hover,
-      .password-toggle:hover {
-        background-color: var(--gz-bg-hover);
-        color: var(--gz-fg-primary);
+      @media (hover: hover) and (pointer: fine) {
+        .clear:hover,
+        .password-toggle:hover {
+          background-color: var(--gz-bg-hover);
+          color: var(--gz-fg-primary);
+        }
       }
 
       .clear:active,
       .password-toggle:active {
         background-color: var(--gz-bg-active);
+        transition-duration: var(--gz-duration-press);
       }
 
       .clear:focus-visible,
       .password-toggle:focus-visible {
         outline: 2px solid var(--gz-accent);
-        outline-offset: 1px;
+        outline-offset: 2px;
         box-shadow: 0 0 0 3px var(--gz-focus-ring);
       }
 
@@ -191,32 +230,16 @@ export class GzInput extends LitElement {
         .clear {
           animation: gz-clear-in var(--gz-duration-fast) var(--gz-ease-out);
         }
-
-
-        .error {
-          animation: gz-field-error-in 140ms var(--gz-ease-out);
-        }
       }
 
       @keyframes gz-clear-in {
         from {
           opacity: 0;
-          transform: scale(0.85);
+          transform: scale(0.92);
         }
         to {
           opacity: 1;
           transform: scale(1);
-        }
-      }
-
-      @keyframes gz-field-error-in {
-        from {
-          opacity: 0;
-          transform: translateY(-2px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
         }
       }
     `,
@@ -535,6 +558,7 @@ export class GzInput extends LitElement {
 
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
     if (
+      !event.isComposing &&
       event.key === "Escape" &&
       this.clearable &&
       this.value.length > 0 &&
@@ -582,6 +606,7 @@ export class GzInput extends LitElement {
           class="control"
           part="control"
           data-disabled=${this.isDisabled ? "true" : "false"}
+          data-readonly=${this.readonly ? "true" : "false"}
           data-invalid=${this.isInvalid ? "true" : "false"}
           @click=${this.handleControlClick}
         >

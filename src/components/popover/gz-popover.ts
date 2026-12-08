@@ -1,4 +1,4 @@
-import { autoUpdate, computePosition, flip, offset, type Placement, shift } from "@floating-ui/dom";
+import type { Placement } from "@floating-ui/dom";
 import { css, html, LitElement, type PropertyValues, type TemplateResult } from "lit";
 import { property, query } from "lit/decorators.js";
 import { defineElement } from "../../internal/define.js";
@@ -9,32 +9,24 @@ import {
   restoreFocus,
 } from "../../internal/focus.js";
 import { nextControlId } from "../../internal/form-control.js";
+import {
+  createTriggerClickSuppressor,
+  type FloatingPositionOptions,
+  floatingPanelBaseStyles,
+  hidePopoverSafe,
+  isPopoverOpen,
+  showPopoverSafe,
+  startFloatingPosition,
+  supportsPopover,
+  updateFloatingPosition,
+} from "../../internal/overlay.js";
 import { reducedMotionStyles, sharedStyles } from "../../styles/shared.js";
-
-interface PopoverCapableElement extends HTMLElement {
-  showPopover(): void;
-  hidePopover(): void;
-}
-
-function supportsPopover(el: HTMLElement): el is PopoverCapableElement {
-  return (
-    typeof (el as Partial<PopoverCapableElement>).showPopover === "function" &&
-    typeof (el as Partial<PopoverCapableElement>).hidePopover === "function"
-  );
-}
-
-function isPopoverOpen(el: HTMLElement): boolean {
-  try {
-    return el.matches(":popover-open");
-  } catch {
-    return false;
-  }
-}
 
 export class GzPopover extends LitElement {
   static override styles = [
     sharedStyles,
     reducedMotionStyles,
+    floatingPanelBaseStyles,
     css`
       :host {
         display: inline-block;
@@ -46,107 +38,9 @@ export class GzPopover extends LitElement {
       }
 
       .panel {
-        position: fixed;
-        inset: auto;
-        left: 0;
-        top: 0;
-        z-index: 50;
-        display: none;
         min-width: 10rem;
         max-width: min(calc(100vw - var(--gz-space-8)), 24rem);
         padding: var(--gz-space-3);
-        border: 1px solid var(--gz-border-default);
-        border-radius: var(--gz-radius-lg);
-        background-color: var(--gz-bg-elevated);
-        color: var(--gz-fg-primary);
-        box-shadow: var(--gz-shadow-md);
-        font-family: var(--gz-font-sans);
-        font-size: var(--gz-text-sm);
-        line-height: 1.5;
-        opacity: 0;
-        transition-property: opacity, transform, display, overlay;
-        transition-duration: var(--gz-duration-fast);
-        transition-timing-function: var(--gz-ease-in);
-        transition-behavior: allow-discrete;
-      }
-
-      .panel:focus {
-        outline: none;
-      }
-
-      .panel.is-open {
-        display: block;
-        opacity: 1;
-        transition-duration: var(--gz-duration-base);
-        transition-timing-function: var(--gz-ease-out);
-      }
-
-      .panel:popover-open {
-        display: block;
-        opacity: 1;
-        transition-duration: var(--gz-duration-base);
-        transition-timing-function: var(--gz-ease-out);
-      }
-
-      @starting-style {
-        .panel:focus {
-        outline: none;
-      }
-
-      .panel.is-open {
-          opacity: 0;
-        }
-
-        .panel:popover-open {
-          opacity: 0;
-        }
-      }
-
-      @media (prefers-reduced-motion: no-preference) {
-        .panel {
-          transform: translateY(-4px) scale(0.97);
-        }
-
-        .panel:focus {
-        outline: none;
-      }
-
-      .panel.is-open {
-          transform: translateY(0) scale(1);
-        }
-
-        .panel:popover-open {
-          transform: translateY(0) scale(1);
-        }
-
-        @starting-style {
-          .panel:focus {
-        outline: none;
-      }
-
-      .panel.is-open {
-            transform: translateY(-4px) scale(0.97);
-          }
-
-          .panel:popover-open {
-            transform: translateY(-4px) scale(0.97);
-          }
-        }
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        .panel,
-        .panel:focus {
-        outline: none;
-      }
-
-      .panel.is-open {
-          transition-duration: 100ms !important;
-        }
-
-        .panel:popover-open {
-          transition-duration: 100ms !important;
-        }
       }
     `,
   ];
@@ -170,12 +64,10 @@ export class GzPopover extends LitElement {
   private panelEl?: HTMLDivElement;
 
   private readonly panelId = nextControlId("gz-popover-panel");
+  private readonly triggerClickSuppressor = createTriggerClickSuppressor();
   private isPanelOpen = false;
   private cleanupAutoUpdate?: () => void;
   private hasDocumentListeners = false;
-  private suppressNextTriggerClick = false;
-  private suppressResetTimer?: ReturnType<typeof setTimeout>;
-  private hasPointerUpListeners = false;
   private previouslyFocused: HTMLElement | null = null;
   private closingFromOutsidePointer = false;
 
@@ -190,20 +82,14 @@ export class GzPopover extends LitElement {
     this.removeEventListener("pointerdown", this.handleHostPointerDown, true);
     this.removeEventListener("click", this.handleHostClick);
     this.removeEventListener("keydown", this.handleHostKeyDown);
-    this.clearSuppressTriggerClick();
+    this.triggerClickSuppressor.clear();
     this.previouslyFocused = null;
     this.closingFromOutsidePointer = false;
     this.stopPositioning();
     this.removeDocumentListeners();
     if (this.panelEl) {
       this.panelEl.classList.remove("is-open");
-      if (supportsPopover(this.panelEl) && isPopoverOpen(this.panelEl)) {
-        try {
-          this.panelEl.hidePopover();
-        } catch {
-          // Ignore disconnect-time top-layer errors
-        }
-      }
+      hidePopoverSafe(this.panelEl);
     }
     this.isPanelOpen = false;
     super.disconnectedCallback();
@@ -283,7 +169,19 @@ export class GzPopover extends LitElement {
   }
 
   private focusPopoverTarget(panel: HTMLDivElement): void {
-    const firstFocusable = findFirstFocusable(panel);
+    const isCoarsePointer =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(pointer: coarse)").matches;
+    const firstFocusable = findFirstFocusable(panel, {
+      exclude: isCoarsePointer
+        ? (el) =>
+            el.localName === "input" ||
+            el.localName === "textarea" ||
+            el.localName === "gz-input" ||
+            el.localName === "gz-textarea"
+        : undefined,
+    });
     const target = firstFocusable ?? panel;
     if (!target.isConnected || typeof target.focus !== "function") {
       return;
@@ -313,14 +211,7 @@ export class GzPopover extends LitElement {
     this.closingFromOutsidePointer = false;
     this.isPanelOpen = true;
     panel.classList.add("is-open");
-
-    if (supportsPopover(panel) && !isPopoverOpen(panel)) {
-      try {
-        panel.showPopover();
-      } catch {
-        // Fallback to .is-open fixed positioning when native popover throws
-      }
-    }
+    showPopoverSafe(panel);
 
     this.startPositioning();
     this.addDocumentListeners();
@@ -356,12 +247,8 @@ export class GzPopover extends LitElement {
 
     if (panel) {
       panel.classList.remove("is-open");
-      if (hideNative && supportsPopover(panel) && isPopoverOpen(panel)) {
-        try {
-          panel.hidePopover();
-        } catch {
-          // Ignore native popover hide errors
-        }
+      if (hideNative) {
+        hidePopoverSafe(panel);
       }
     }
 
@@ -382,6 +269,14 @@ export class GzPopover extends LitElement {
     }
   }
 
+  private getFloatingOptions(): FloatingPositionOptions {
+    return {
+      placement: () => this.placement,
+      offset: () => this.offset,
+      isOpen: () => this.isPanelOpen && this.isConnected,
+    };
+  }
+
   private startPositioning(): void {
     this.stopPositioning();
     const anchor = this.getTriggerElement();
@@ -390,9 +285,7 @@ export class GzPopover extends LitElement {
       return;
     }
 
-    this.cleanupAutoUpdate = autoUpdate(anchor, panel, () => {
-      void this.updatePosition();
-    });
+    this.cleanupAutoUpdate = startFloatingPosition(anchor, panel, this.getFloatingOptions());
   }
 
   private stopPositioning(): void {
@@ -400,26 +293,13 @@ export class GzPopover extends LitElement {
     this.cleanupAutoUpdate = undefined;
   }
 
-  private async updatePosition(): Promise<void> {
+  private updatePosition(): Promise<void> {
     const anchor = this.getTriggerElement();
     const panel = this.panelEl;
-    if (!anchor || !panel || !this.isPanelOpen || !this.isConnected) {
-      return;
+    if (!anchor || !panel) {
+      return Promise.resolve();
     }
-
-    const { x, y, placement } = await computePosition(anchor, panel, {
-      placement: this.placement,
-      strategy: "fixed",
-      middleware: [offset(this.offset), flip(), shift({ padding: 8 })],
-    });
-
-    if (!this.isPanelOpen || !this.isConnected) {
-      return;
-    }
-
-    panel.style.left = `${x}px`;
-    panel.style.top = `${y}px`;
-    panel.dataset.placement = placement;
+    return updateFloatingPosition(anchor, panel, this.getFloatingOptions());
   }
 
   private addDocumentListeners(): void {
@@ -441,7 +321,7 @@ export class GzPopover extends LitElement {
   }
 
   private readonly handleDocumentKeyDown = (event: KeyboardEvent): void => {
-    if (event.key === "Escape" && this.isPanelOpen) {
+    if (!event.isComposing && event.key === "Escape" && this.isPanelOpen) {
       event.preventDefault();
       event.stopPropagation();
       this.closeInternal(true, true, true);
@@ -481,55 +361,9 @@ export class GzPopover extends LitElement {
     return false;
   }
 
-  private addPointerUpListeners(): void {
-    this.removePointerUpListeners();
-    const doc = this.ownerDocument;
-    if (!doc) {
-      return;
-    }
-    this.hasPointerUpListeners = true;
-    doc.addEventListener("pointerup", this.handleDocumentPointerEnd, {
-      capture: true,
-      once: true,
-    });
-    doc.addEventListener("pointercancel", this.handleDocumentPointerEnd, {
-      capture: true,
-      once: true,
-    });
-  }
-
-  private removePointerUpListeners(): void {
-    if (!this.hasPointerUpListeners) {
-      return;
-    }
-    this.hasPointerUpListeners = false;
-    this.ownerDocument?.removeEventListener("pointerup", this.handleDocumentPointerEnd, true);
-    this.ownerDocument?.removeEventListener("pointercancel", this.handleDocumentPointerEnd, true);
-  }
-
-  private clearSuppressTriggerClick(): void {
-    this.suppressNextTriggerClick = false;
-    if (this.suppressResetTimer !== undefined) {
-      clearTimeout(this.suppressResetTimer);
-      this.suppressResetTimer = undefined;
-    }
-    this.removePointerUpListeners();
-  }
-
-  private readonly handleDocumentPointerEnd = (): void => {
-    this.removePointerUpListeners();
-    if (this.suppressResetTimer !== undefined) {
-      clearTimeout(this.suppressResetTimer);
-    }
-    this.suppressResetTimer = setTimeout(() => {
-      this.suppressResetTimer = undefined;
-      this.suppressNextTriggerClick = false;
-    }, 0);
-  };
-
   private readonly handleHostPointerDown = (event: PointerEvent): void => {
     if (!this.isPanelOpen) {
-      this.clearSuppressTriggerClick();
+      this.triggerClickSuppressor.clear();
       return;
     }
     if (!this.isTriggerEvent(event)) {
@@ -539,12 +373,7 @@ export class GzPopover extends LitElement {
     if (target?.closest('[disabled], [aria-disabled="true"]')) {
       return;
     }
-    if (this.suppressResetTimer !== undefined) {
-      clearTimeout(this.suppressResetTimer);
-      this.suppressResetTimer = undefined;
-    }
-    this.suppressNextTriggerClick = true;
-    this.addPointerUpListeners();
+    this.triggerClickSuppressor.arm(this.ownerDocument);
   };
 
   private readonly handleHostClick = (event: MouseEvent): void => {
@@ -555,8 +384,7 @@ export class GzPopover extends LitElement {
     if (target?.closest('[disabled], [aria-disabled="true"]')) {
       return;
     }
-    if (this.suppressNextTriggerClick) {
-      this.clearSuppressTriggerClick();
+    if (this.triggerClickSuppressor.consume()) {
       this.hide();
       return;
     }
@@ -564,7 +392,7 @@ export class GzPopover extends LitElement {
   };
 
   private readonly handleHostKeyDown = (event: KeyboardEvent): void => {
-    if (event.key === "Escape" && this.isPanelOpen) {
+    if (!event.isComposing && event.key === "Escape" && this.isPanelOpen) {
       event.preventDefault();
       event.stopPropagation();
       this.closeInternal(true, true, true);

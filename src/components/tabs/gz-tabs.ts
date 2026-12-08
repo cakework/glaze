@@ -2,17 +2,13 @@ import { css, html, LitElement, nothing, type PropertyValues, type TemplateResul
 import { property, query, state } from "lit/decorators.js";
 import { icons } from "../../icons/icons.js";
 import { defineElement } from "../../internal/define.js";
+import { nextControlId } from "../../internal/form-control.js";
+import { prefersReducedMotion } from "../../internal/motion.js";
+import { SlidingIndicatorController } from "../../internal/sliding-indicator.js";
 import { reducedMotionStyles, sharedStyles } from "../../styles/shared.js";
 
 export interface TabsChangeDetail {
   value: string;
-}
-
-let tabIdCounter = 0;
-
-function nextTabId(prefix: string): string {
-  tabIdCounter += 1;
-  return `${prefix}-${tabIdCounter}`;
 }
 
 export class GzTab extends LitElement {
@@ -36,14 +32,23 @@ export class GzTab extends LitElement {
         line-height: 1;
         white-space: nowrap;
         user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        touch-action: manipulation;
         cursor: pointer;
         transition:
           color var(--gz-duration-fast) var(--gz-ease-out),
-          background-color var(--gz-duration-fast) var(--gz-ease-out),
-          transform var(--gz-duration-fast) var(--gz-ease-out);
+          background-color var(--gz-duration-fast) var(--gz-ease-out);
       }
 
-      :host(:hover:not([disabled]):not([aria-disabled="true"])) {
+      @media (hover: hover) and (pointer: fine) {
+        :host(:hover:not([disabled]):not([aria-disabled="true"])) {
+          color: var(--gz-fg-primary);
+        }
+      }
+
+      :host(:active:not([disabled]):not([aria-disabled="true"]):not([selected])) {
+        background-color: var(--gz-bg-active);
         color: var(--gz-fg-primary);
       }
 
@@ -72,7 +77,7 @@ export class GzTab extends LitElement {
 
       :host([disabled]),
       :host([aria-disabled="true"]) {
-        opacity: 0.45;
+        opacity: 0.5;
         cursor: not-allowed;
       }
 
@@ -189,7 +194,7 @@ export class GzTabs extends LitElement {
         align-items: center;
         width: 100%;
         min-width: 0;
-        border-bottom: 1px solid var(--gz-border-default);
+        border-bottom: var(--gz-border-hairline, 1px) solid var(--gz-border-default);
       }
 
       .tablist {
@@ -252,7 +257,7 @@ export class GzTabs extends LitElement {
         right: 0;
       }
 
-      @media (hover: hover) {
+      @media (hover: hover) and (pointer: fine) {
         .tablist {
           scroll-padding-inline: 3.5rem;
         }
@@ -312,34 +317,58 @@ export class GzTabs extends LitElement {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 1.75rem;
-        height: 1.75rem;
+        width: var(--gz-control-sm);
+        height: var(--gz-control-sm);
         padding: 0;
         border: 1px solid var(--gz-border-default);
         border-radius: var(--gz-radius-md);
-        background-color: var(--gz-bg-subtle);
-        color: var(--gz-fg-secondary);
+        background-color: var(--gz-bg-elevated);
+        background-image: var(--gz-surface-gradient);
+        box-shadow: var(--gz-shadow-xs);
+        color: var(--gz-fg-primary);
         cursor: pointer;
+        touch-action: manipulation;
         transition:
           background-color var(--gz-duration-fast) var(--gz-ease-out),
           border-color var(--gz-duration-fast) var(--gz-ease-out),
           color var(--gz-duration-fast) var(--gz-ease-out),
-          opacity var(--gz-duration-fast) var(--gz-ease-out);
+          box-shadow var(--gz-duration-fast) var(--gz-ease-out),
+          opacity var(--gz-duration-fast) var(--gz-ease-out),
+          transform var(--gz-duration-fast) var(--gz-ease-out);
       }
 
-      .scroll-btn:hover:not(:disabled) {
-        background-color: var(--gz-bg-surface);
-        border-color: var(--gz-border-strong);
-        color: var(--gz-fg-primary);
+      @media (prefers-reduced-motion: no-preference) {
+        .scroll-btn:active:not(:disabled) {
+          transform: scale(0.94);
+        }
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .scroll-btn:hover:not(:disabled) {
+          background-color: var(--gz-bg-hover);
+          background-image: none;
+          border-color: var(--gz-border-strong);
+          color: var(--gz-fg-primary);
+        }
       }
 
       .scroll-btn:active:not(:disabled) {
         background-color: var(--gz-bg-active);
+        background-image: none;
+        border-color: var(--gz-border-strong);
+        box-shadow: var(--gz-shadow-inset);
+        transition-duration: var(--gz-duration-press);
+      }
+
+      .scroll-btn:focus-visible {
+        outline: 2px solid var(--gz-accent);
+        outline-offset: 2px;
+        box-shadow: 0 0 0 3px var(--gz-focus-ring);
       }
 
       .scroll-btn:disabled {
-        opacity: 0.4;
-        cursor: default;
+        opacity: 0.5;
+        cursor: not-allowed;
       }
 
       .tablist[data-has-indicator="true"] {
@@ -400,46 +429,30 @@ export class GzTabs extends LitElement {
   @query("slot:not([name])")
   private panelSlotEl?: HTMLSlotElement;
 
-  private resizeObserver?: ResizeObserver;
-  private indicatorReady = false;
-  private lastContainerWidth = 0;
-  private animateFrame: number | null = null;
+  private readonly indicator = new SlidingIndicatorController(this, {
+    getContainer: () => this.tablistEl,
+    getIndicator: () => this.indicatorEl,
+    getActiveElement: () => this.getActiveTab(),
+    onResize: () => this.updateOverflowState(),
+  });
   private previousActiveValue = "";
 
   override connectedCallback(): void {
     super.connectedCallback();
     this.addEventListener("click", this.handleClick);
     this.addEventListener("keydown", this.handleKeyDown);
+    if (this.hasUpdated) {
+      this.indicator.observe();
+      this.indicator.update({ forceSnap: true });
+    }
   }
 
   override disconnectedCallback(): void {
     this.removeEventListener("click", this.handleClick);
     this.removeEventListener("keydown", this.handleKeyDown);
-    this.resizeObserver?.disconnect();
-    this.resizeObserver = undefined;
-    if (this.animateFrame !== null && typeof cancelAnimationFrame === "function") {
-      cancelAnimationFrame(this.animateFrame);
-      this.animateFrame = null;
-    }
-    this.indicatorReady = false;
-    this.lastContainerWidth = 0;
+    this.indicator.disconnect();
     this.hoveredScrollButton = null;
     super.disconnectedCallback();
-  }
-
-  private armIndicatorAnimation(): void {
-    if (typeof requestAnimationFrame !== "function") {
-      return;
-    }
-    if (this.animateFrame !== null && typeof cancelAnimationFrame === "function") {
-      cancelAnimationFrame(this.animateFrame);
-    }
-    this.animateFrame = requestAnimationFrame(() => {
-      this.animateFrame = null;
-      if (this.isConnected && this.indicatorReady && this.tablistEl) {
-        this.tablistEl.dataset.animate = "true";
-      }
-    });
   }
 
   protected override willUpdate(): void {
@@ -452,17 +465,7 @@ export class GzTabs extends LitElement {
   }
 
   protected override firstUpdated(): void {
-    if (typeof ResizeObserver !== "undefined" && this.tablistEl) {
-      this.resizeObserver = new ResizeObserver(() => {
-        this.updateOverflowState();
-        const width = this.tablistEl?.getBoundingClientRect().width ?? 0;
-        if (this.indicatorReady && Math.abs(width - this.lastContainerWidth) < 0.5) {
-          return;
-        }
-        this.updateIndicator(undefined, false, true);
-      });
-      this.resizeObserver.observe(this.tablistEl);
-    }
+    this.indicator.observe();
     this.syncTabs();
   }
 
@@ -496,6 +499,13 @@ export class GzTabs extends LitElement {
     return Array.from(this.children).filter((el): el is GzTabPanel => el instanceof GzTabPanel);
   }
 
+  private getActiveTab(tabs = this.getTabs()): GzTab | undefined {
+    return (
+      tabs.find((tab) => tab.value === this.value && !tab.disabled) ??
+      tabs.find((tab) => !tab.disabled)
+    );
+  }
+
   syncTabs(): void {
     const tabs = this.getTabs();
     const panels = this.getPanels();
@@ -503,7 +513,7 @@ export class GzTabs extends LitElement {
     const panelsByValue = new Map<string, GzTabPanel>();
     for (const panel of panels) {
       if (!panel.id) {
-        panel.id = nextTabId("gz-tab-panel");
+        panel.id = nextControlId("gz-tab-panel");
       }
       if (panel.value) {
         panelsByValue.set(panel.value, panel);
@@ -513,16 +523,14 @@ export class GzTabs extends LitElement {
     const tabsByValue = new Map<string, GzTab>();
     for (const tab of tabs) {
       if (!tab.id) {
-        tab.id = nextTabId("gz-tab");
+        tab.id = nextControlId("gz-tab");
       }
       if (tab.value) {
         tabsByValue.set(tab.value, tab);
       }
     }
 
-    const activeTab =
-      tabs.find((tab) => tab.value === this.value && !tab.disabled) ??
-      tabs.find((tab) => !tab.disabled);
+    const activeTab = this.getActiveTab(tabs);
     const tabbableTab =
       activeTab ?? tabs.find((tab) => !tab.disabled || tab.accessibleWhenDisabled);
     const activeValue = activeTab?.value ?? "";
@@ -579,56 +587,7 @@ export class GzTabs extends LitElement {
 
     this.previousActiveValue = activeValue;
 
-    this.updateIndicator(activeTab, didSwitch);
-  }
-
-  private updateIndicator(selectedTab?: GzTab, animate = false, forceSnap = false): void {
-    const tablist = this.tablistEl;
-    const indicator = this.indicatorEl;
-    if (!tablist || !indicator) {
-      return;
-    }
-
-    const active =
-      selectedTab ??
-      this.getTabs().find((tab) => tab.value === this.value && !tab.disabled) ??
-      this.getTabs().find((tab) => !tab.disabled);
-
-    if (!active) {
-      tablist.dataset.animate = "false";
-      tablist.dataset.hasIndicator = "false";
-      this.indicatorReady = false;
-      indicator.style.transform = "";
-      indicator.style.width = "";
-      return;
-    }
-
-    const listRect = tablist.getBoundingClientRect();
-    const tabRect = active.getBoundingClientRect();
-    if (tabRect.width > 0 && listRect.width > 0) {
-      const left = tabRect.left - listRect.left + tablist.scrollLeft - tablist.clientLeft;
-      const shouldSnap = !this.indicatorReady || forceSnap;
-      if (shouldSnap) {
-        tablist.dataset.animate = "false";
-      } else if (animate) {
-        tablist.dataset.animate = "true";
-      }
-      tablist.dataset.hasIndicator = "true";
-      indicator.style.transform = `translateX(${left}px)`;
-      indicator.style.width = `${tabRect.width}px`;
-      this.indicatorReady = true;
-      this.lastContainerWidth = listRect.width;
-      if (shouldSnap) {
-        this.armIndicatorAnimation();
-      }
-    } else {
-      tablist.dataset.animate = "false";
-      tablist.dataset.hasIndicator = "false";
-      this.indicatorReady = false;
-      this.lastContainerWidth = 0;
-      indicator.style.transform = "";
-      indicator.style.width = "";
-    }
+    this.indicator.update({ activeElement: activeTab ?? null, animate: didSwitch });
   }
 
   private updateOverflowState(): void {
@@ -661,12 +620,8 @@ export class GzTabs extends LitElement {
       return;
     }
 
-    const reducedMotion =
-      typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const distance = Math.max(120, Math.round(tablist.clientWidth * 0.7));
-    const behavior: ScrollBehavior = reducedMotion ? "auto" : "smooth";
+    const behavior: ScrollBehavior = prefersReducedMotion() ? "auto" : "smooth";
 
     if (typeof tablist.scrollBy === "function") {
       tablist.scrollBy({ left: direction * distance, behavior });

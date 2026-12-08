@@ -1,10 +1,17 @@
-import { autoUpdate, computePosition, flip, offset, type Placement, shift } from "@floating-ui/dom";
+import type { Placement } from "@floating-ui/dom";
 import { css, html, LitElement, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { property, query } from "lit/decorators.js";
 import { defineElement } from "../../internal/define.js";
 import { wasFocusRecentlyReturned } from "../../internal/focus.js";
 import { nextControlId } from "../../internal/form-control.js";
 import { prefersReducedMotion } from "../../internal/motion.js";
+import {
+  type FloatingPositionOptions,
+  hidePopoverSafe,
+  showPopoverSafe,
+  startFloatingPosition,
+  updateFloatingPosition,
+} from "../../internal/overlay.js";
 import { reducedMotionStyles, sharedStyles } from "../../styles/shared.js";
 
 const TOOLTIP_WARMUP_WINDOW_MS = 400;
@@ -31,26 +38,6 @@ function isWarmupActive(exclude?: GzTooltip): boolean {
   return elapsed >= 0 && elapsed <= TOOLTIP_WARMUP_WINDOW_MS;
 }
 
-interface PopoverCapableElement extends HTMLElement {
-  showPopover(): void;
-  hidePopover(): void;
-}
-
-function supportsPopover(el: HTMLElement): el is PopoverCapableElement {
-  return (
-    typeof (el as Partial<PopoverCapableElement>).showPopover === "function" &&
-    typeof (el as Partial<PopoverCapableElement>).hidePopover === "function"
-  );
-}
-
-function isPopoverOpen(el: HTMLElement): boolean {
-  try {
-    return el.matches(":popover-open");
-  } catch {
-    return false;
-  }
-}
-
 export class GzTooltip extends LitElement {
   static override styles = [
     sharedStyles,
@@ -70,12 +57,12 @@ export class GzTooltip extends LitElement {
         inset: auto;
         left: 0;
         top: 0;
-        z-index: 60;
+        z-index: var(--gz-z-tooltip, 300);
         display: none;
         pointer-events: none;
         max-width: min(calc(100vw - var(--gz-space-8)), 18rem);
         padding: var(--gz-space-1_5) var(--gz-space-2_5);
-        border: 1px solid var(--gz-border-default);
+        border: 0;
         border-radius: var(--gz-radius-md);
         background-color: var(--gz-bg-elevated);
         color: var(--gz-fg-primary);
@@ -84,11 +71,67 @@ export class GzTooltip extends LitElement {
         font-size: var(--gz-text-xs);
         font-weight: 500;
         line-height: 1.4;
+        transform-origin: bottom center;
         opacity: 0;
         transition-property: opacity, transform, display, overlay;
         transition-duration: var(--gz-duration-fast);
-        transition-timing-function: var(--gz-ease-in);
+        transition-timing-function: var(--gz-ease-out);
         transition-behavior: allow-discrete;
+      }
+
+      .tooltip[data-placement="top"] {
+        transform-origin: bottom center;
+      }
+
+      .tooltip[data-placement="top-start"] {
+        transform-origin: bottom left;
+      }
+
+      .tooltip[data-placement="top-end"] {
+        transform-origin: bottom right;
+      }
+
+      .tooltip[data-placement="bottom"] {
+        transform-origin: top center;
+      }
+
+      .tooltip[data-placement="bottom-start"] {
+        transform-origin: top left;
+      }
+
+      .tooltip[data-placement="bottom-end"] {
+        transform-origin: top right;
+      }
+
+      .tooltip[data-placement="left"] {
+        transform-origin: right center;
+      }
+
+      .tooltip[data-placement="left-start"] {
+        transform-origin: right top;
+      }
+
+      .tooltip[data-placement="left-end"] {
+        transform-origin: right bottom;
+      }
+
+      .tooltip[data-placement="right"] {
+        transform-origin: left center;
+      }
+
+      .tooltip[data-placement="right-start"] {
+        transform-origin: left top;
+      }
+
+      .tooltip[data-placement="right-end"] {
+        transform-origin: left bottom;
+      }
+
+      @media (forced-colors: active) {
+        .tooltip {
+          outline: 1px solid CanvasText;
+          outline-offset: -1px;
+        }
       }
 
       .tooltip[data-open="true"] {
@@ -98,15 +141,19 @@ export class GzTooltip extends LitElement {
       .tooltip.is-open {
         display: block;
         opacity: 1;
-        transition-duration: var(--gz-duration-base);
+        transition-duration: var(--gz-duration-fast);
         transition-timing-function: var(--gz-ease-out);
       }
 
       .tooltip:popover-open {
         display: block;
         opacity: 1;
-        transition-duration: var(--gz-duration-base);
+        transition-duration: var(--gz-duration-fast);
         transition-timing-function: var(--gz-ease-out);
+      }
+
+      .tooltip[data-instant="true"] {
+        transition-duration: 0ms;
       }
 
       @starting-style {
@@ -211,6 +258,7 @@ export class GzTooltip extends LitElement {
     super.connectedCallback();
     this.addEventListener("mouseenter", this.handleMouseEnter);
     this.addEventListener("mouseleave", this.handleMouseLeave);
+    this.addEventListener("pointerdown", this.handleTriggerPointerDown);
     this.addEventListener("focusin", this.handleFocusIn);
     this.addEventListener("focusout", this.handleFocusOut);
     if (this.hasUpdated) {
@@ -221,6 +269,7 @@ export class GzTooltip extends LitElement {
   override disconnectedCallback(): void {
     this.removeEventListener("mouseenter", this.handleMouseEnter);
     this.removeEventListener("mouseleave", this.handleMouseLeave);
+    this.removeEventListener("pointerdown", this.handleTriggerPointerDown);
     this.removeEventListener("focusin", this.handleFocusIn);
     this.removeEventListener("focusout", this.handleFocusOut);
     this.detachTriggerListeners();
@@ -303,11 +352,11 @@ export class GzTooltip extends LitElement {
       return;
     }
 
-    const effectiveDelay =
-      prefersReducedMotion() || isWarmupActive(this) ? 0 : Math.max(0, this.delay);
+    const warmup = isWarmupActive(this);
+    const effectiveDelay = prefersReducedMotion() || warmup ? 0 : Math.max(0, this.delay);
     if (effectiveDelay === 0) {
       this.clearShowTimer();
-      this.showTooltip();
+      this.showTooltip(warmup);
       return;
     }
 
@@ -318,7 +367,7 @@ export class GzTooltip extends LitElement {
     this.addDocumentKeyListener();
     this.showTimer = setTimeout(() => {
       this.showTimer = undefined;
-      this.showTooltip();
+      this.showTooltip(false);
     }, effectiveDelay);
   }
 
@@ -341,7 +390,7 @@ export class GzTooltip extends LitElement {
     }, closeDelay);
   }
 
-  private showTooltip(): void {
+  private showTooltip(instant = false): void {
     const tooltip = this.tooltipEl;
     if (!tooltip || !this.isConnected || this.disabled || !this.content || this.isTooltipOpen) {
       return;
@@ -352,7 +401,7 @@ export class GzTooltip extends LitElement {
 
     for (const other of Array.from(openTooltips)) {
       if (other !== this) {
-        other.hideTooltip();
+        other.hideTooltip(true, instant);
       }
     }
 
@@ -360,21 +409,19 @@ export class GzTooltip extends LitElement {
     openTooltips.add(this);
     tooltip.dataset.placement = this.placement;
     tooltip.dataset.open = "true";
-    tooltip.classList.add("is-open");
-
-    if (supportsPopover(tooltip) && !isPopoverOpen(tooltip)) {
-      try {
-        tooltip.showPopover();
-      } catch {
-        // Fallback to .is-open fixed positioning when native popover throws
-      }
+    if (instant) {
+      tooltip.dataset.instant = "true";
+    } else {
+      tooltip.removeAttribute("data-instant");
     }
+    tooltip.classList.add("is-open");
+    showPopoverSafe(tooltip);
 
     this.startPositioning();
     this.addDocumentKeyListener();
   }
 
-  private hideTooltip(recordClose = true): void {
+  private hideTooltip(recordClose = true, instant = false): void {
     const wasOpen = this.isTooltipOpen;
     this.isTooltipOpen = false;
     this.clearShowTimer();
@@ -389,16 +436,30 @@ export class GzTooltip extends LitElement {
 
     const tooltip = this.tooltipEl;
     if (tooltip) {
+      if (instant) {
+        tooltip.dataset.instant = "true";
+      } else {
+        tooltip.removeAttribute("data-instant");
+      }
       tooltip.classList.remove("is-open");
       tooltip.removeAttribute("data-open");
-      if (supportsPopover(tooltip) && isPopoverOpen(tooltip)) {
-        try {
-          tooltip.hidePopover();
-        } catch {
-          // Ignore native popover hide errors
-        }
+      hidePopoverSafe(tooltip);
+      if (instant) {
+        queueMicrotask(() => {
+          if (!this.isTooltipOpen) {
+            tooltip.removeAttribute("data-instant");
+          }
+        });
       }
     }
+  }
+
+  private getFloatingOptions(): FloatingPositionOptions {
+    return {
+      placement: () => this.placement,
+      offset: 6,
+      isOpen: () => this.isTooltipOpen && this.isConnected,
+    };
   }
 
   private startPositioning(): void {
@@ -409,9 +470,7 @@ export class GzTooltip extends LitElement {
       return;
     }
 
-    this.cleanupAutoUpdate = autoUpdate(anchor, tooltip, () => {
-      void this.updatePosition();
-    });
+    this.cleanupAutoUpdate = startFloatingPosition(anchor, tooltip, this.getFloatingOptions());
   }
 
   private stopPositioning(): void {
@@ -419,26 +478,13 @@ export class GzTooltip extends LitElement {
     this.cleanupAutoUpdate = undefined;
   }
 
-  private async updatePosition(): Promise<void> {
+  private updatePosition(): Promise<void> {
     const anchor = this.getAnchorElement();
     const tooltip = this.tooltipEl;
-    if (!anchor || !tooltip || !this.isTooltipOpen || !this.isConnected) {
-      return;
+    if (!anchor || !tooltip) {
+      return Promise.resolve();
     }
-
-    const { x, y, placement } = await computePosition(anchor, tooltip, {
-      placement: this.placement,
-      strategy: "fixed",
-      middleware: [offset(6), flip(), shift({ padding: 8 })],
-    });
-
-    if (!this.isTooltipOpen || !this.isConnected) {
-      return;
-    }
-
-    tooltip.style.left = `${x}px`;
-    tooltip.style.top = `${y}px`;
-    tooltip.dataset.placement = placement;
+    return updateFloatingPosition(anchor, tooltip, this.getFloatingOptions());
   }
 
   private addDocumentKeyListener(): void {
@@ -463,6 +509,16 @@ export class GzTooltip extends LitElement {
 
   private readonly handleMouseLeave = (): void => {
     this.scheduleHide();
+  };
+
+  private readonly handleTriggerPointerDown = (event: PointerEvent): void => {
+    if (this.tooltipEl && event.composedPath().includes(this.tooltipEl)) {
+      return;
+    }
+    this.clearShowTimer();
+    if (this.isTooltipOpen) {
+      this.hideTooltip(false);
+    }
   };
 
   private readonly handleTooltipMouseEnter = (): void => {

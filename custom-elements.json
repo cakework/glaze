@@ -4,137 +4,50 @@
   "modules": [
     {
       "kind": "javascript-module",
-      "path": "src/components/avatar/gz-avatar.ts",
+      "path": "src/components/badge/gz-badge.ts",
       "declarations": [
         {
           "kind": "class",
           "description": "",
-          "name": "GzAvatar",
+          "name": "GzBadge",
           "members": [
             {
               "kind": "field",
-              "name": "src",
+              "name": "variant",
               "type": {
-                "text": "string"
+                "text": "BadgeVariant"
               },
-              "default": "\"\"",
-              "attribute": "src"
-            },
-            {
-              "kind": "field",
-              "name": "alt",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "attribute": "alt"
-            },
-            {
-              "kind": "field",
-              "name": "name",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "attribute": "name"
-            },
-            {
-              "kind": "field",
-              "name": "initials",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "attribute": "initials"
-            },
-            {
-              "kind": "field",
-              "name": "size",
-              "type": {
-                "text": "AvatarSize"
-              },
-              "default": "\"md\"",
-              "attribute": "size",
+              "default": "\"neutral\"",
+              "attribute": "variant",
               "reflects": true
             },
             {
               "kind": "field",
-              "name": "shape",
-              "type": {
-                "text": "AvatarShape"
-              },
-              "default": "\"circle\"",
-              "attribute": "shape",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "imageFailed",
+              "name": "dot",
               "type": {
                 "text": "boolean"
               },
-              "privacy": "private",
-              "default": "false"
-            },
-            {
-              "kind": "method",
-              "name": "handleImageError",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
+              "default": "false",
+              "attribute": "dot",
+              "reflects": true
             }
           ],
           "attributes": [
             {
-              "name": "src",
+              "name": "variant",
               "type": {
-                "text": "string"
+                "text": "BadgeVariant"
               },
-              "default": "\"\"",
-              "fieldName": "src"
+              "default": "\"neutral\"",
+              "fieldName": "variant"
             },
             {
-              "name": "alt",
+              "name": "dot",
               "type": {
-                "text": "string"
+                "text": "boolean"
               },
-              "default": "\"\"",
-              "fieldName": "alt"
-            },
-            {
-              "name": "name",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "fieldName": "name"
-            },
-            {
-              "name": "initials",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "fieldName": "initials"
-            },
-            {
-              "name": "size",
-              "type": {
-                "text": "AvatarSize"
-              },
-              "default": "\"md\"",
-              "fieldName": "size"
-            },
-            {
-              "name": "shape",
-              "type": {
-                "text": "AvatarShape"
-              },
-              "default": "\"circle\"",
-              "fieldName": "shape"
+              "default": "false",
+              "fieldName": "dot"
             }
           ],
           "superclass": {
@@ -147,10 +60,10 @@
       "exports": [
         {
           "kind": "js",
-          "name": "GzAvatar",
+          "name": "GzBadge",
           "declaration": {
-            "name": "GzAvatar",
-            "module": "src/components/avatar/gz-avatar.ts"
+            "name": "GzBadge",
+            "module": "src/components/badge/gz-badge.ts"
           }
         }
       ]
@@ -472,139 +385,81 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/components/badge/gz-badge.ts",
+      "path": "src/components/avatar/gz-avatar.ts",
       "declarations": [
         {
           "kind": "class",
           "description": "",
-          "name": "GzBadge",
+          "name": "GzAvatar",
           "members": [
             {
               "kind": "field",
-              "name": "variant",
-              "type": {
-                "text": "BadgeVariant"
-              },
-              "default": "\"neutral\"",
-              "attribute": "variant",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "dot",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "attribute": "dot",
-              "reflects": true
-            }
-          ],
-          "attributes": [
-            {
-              "name": "variant",
-              "type": {
-                "text": "BadgeVariant"
-              },
-              "default": "\"neutral\"",
-              "fieldName": "variant"
-            },
-            {
-              "name": "dot",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "fieldName": "dot"
-            }
-          ],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "customElement": true
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "GzBadge",
-          "declaration": {
-            "name": "GzBadge",
-            "module": "src/components/badge/gz-badge.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/components/banner/gz-banner.ts",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "",
-          "name": "GzBanner",
-          "members": [
-            {
-              "kind": "field",
-              "name": "variant",
-              "type": {
-                "text": "BannerVariant"
-              },
-              "default": "\"neutral\"",
-              "attribute": "variant",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "heading",
+              "name": "src",
               "type": {
                 "text": "string"
               },
               "default": "\"\"",
-              "attribute": "heading"
+              "attribute": "src"
             },
             {
               "kind": "field",
-              "name": "dismissible",
+              "name": "alt",
               "type": {
-                "text": "boolean"
+                "text": "string"
               },
-              "default": "false",
-              "attribute": "dismissible",
+              "default": "\"\"",
+              "attribute": "alt"
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "attribute": "name"
+            },
+            {
+              "kind": "field",
+              "name": "initials",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "attribute": "initials"
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "AvatarSize"
+              },
+              "default": "\"md\"",
+              "attribute": "size",
               "reflects": true
             },
             {
               "kind": "field",
-              "name": "dismissed",
+              "name": "shape",
               "type": {
-                "text": "boolean"
+                "text": "AvatarShape"
               },
-              "default": "false",
-              "attribute": "dismissed",
+              "default": "\"circle\"",
+              "attribute": "shape",
               "reflects": true
             },
             {
               "kind": "field",
-              "name": "ariaRole",
+              "name": "imageFailed",
               "type": {
-                "text": "\"alert\" | \"status\""
+                "text": "boolean"
               },
               "privacy": "private",
-              "readonly": true
-            },
-            {
-              "kind": "field",
-              "name": "leadingIcon",
-              "type": {
-                "text": "TemplateResult"
-              },
-              "privacy": "private",
-              "readonly": true
+              "default": "false"
             },
             {
               "kind": "method",
-              "name": "handleDismiss",
+              "name": "handleImageError",
               "privacy": "private",
               "return": {
                 "type": {
@@ -613,46 +468,54 @@
               }
             }
           ],
-          "events": [
-            {
-              "name": "gz-dismiss",
-              "type": {
-                "text": "CustomEvent"
-              }
-            }
-          ],
           "attributes": [
             {
-              "name": "variant",
-              "type": {
-                "text": "BannerVariant"
-              },
-              "default": "\"neutral\"",
-              "fieldName": "variant"
-            },
-            {
-              "name": "heading",
+              "name": "src",
               "type": {
                 "text": "string"
               },
               "default": "\"\"",
-              "fieldName": "heading"
+              "fieldName": "src"
             },
             {
-              "name": "dismissible",
+              "name": "alt",
               "type": {
-                "text": "boolean"
+                "text": "string"
               },
-              "default": "false",
-              "fieldName": "dismissible"
+              "default": "\"\"",
+              "fieldName": "alt"
             },
             {
-              "name": "dismissed",
+              "name": "name",
               "type": {
-                "text": "boolean"
+                "text": "string"
               },
-              "default": "false",
-              "fieldName": "dismissed"
+              "default": "\"\"",
+              "fieldName": "name"
+            },
+            {
+              "name": "initials",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "fieldName": "initials"
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "AvatarSize"
+              },
+              "default": "\"md\"",
+              "fieldName": "size"
+            },
+            {
+              "name": "shape",
+              "type": {
+                "text": "AvatarShape"
+              },
+              "default": "\"circle\"",
+              "fieldName": "shape"
             }
           ],
           "superclass": {
@@ -665,10 +528,327 @@
       "exports": [
         {
           "kind": "js",
-          "name": "GzBanner",
+          "name": "GzAvatar",
           "declaration": {
-            "name": "GzBanner",
-            "module": "src/components/banner/gz-banner.ts"
+            "name": "GzAvatar",
+            "module": "src/components/avatar/gz-avatar.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/breadcrumb/gz-breadcrumb.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "GzBreadcrumbItem",
+          "members": [
+            {
+              "kind": "field",
+              "name": "href",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "attribute": "href"
+            },
+            {
+              "kind": "field",
+              "name": "target",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "attribute": "target"
+            },
+            {
+              "kind": "field",
+              "name": "current",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "current",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "autoCurrent",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "isLast",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "method",
+              "name": "syncPosition",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "isLast",
+                  "type": {
+                    "text": "boolean"
+                  }
+                },
+                {
+                  "name": "isAutoCurrent",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ]
+            }
+          ],
+          "attributes": [
+            {
+              "name": "href",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "fieldName": "href"
+            },
+            {
+              "name": "target",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "fieldName": "target"
+            },
+            {
+              "name": "current",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "current"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "customElement": true
+        },
+        {
+          "kind": "class",
+          "description": "",
+          "name": "GzBreadcrumb",
+          "members": [
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Breadcrumb\"",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "defaultSlot",
+              "type": {
+                "text": "HTMLSlotElement | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "syncItems",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "getItems",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "GzBreadcrumbItem[]"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "handleSlotChange",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            }
+          ],
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"Breadcrumb\"",
+              "fieldName": "label"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "GzBreadcrumbItem",
+          "declaration": {
+            "name": "GzBreadcrumbItem",
+            "module": "src/components/breadcrumb/gz-breadcrumb.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GzBreadcrumb",
+          "declaration": {
+            "name": "GzBreadcrumb",
+            "module": "src/components/breadcrumb/gz-breadcrumb.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/card/gz-card.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "GzCard",
+          "members": [
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "CardVariant"
+              },
+              "default": "\"default\"",
+              "attribute": "variant",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "padding",
+              "type": {
+                "text": "CardPadding"
+              },
+              "default": "\"md\"",
+              "attribute": "padding",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "headerEl",
+              "type": {
+                "text": "HTMLDivElement | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "footerEl",
+              "type": {
+                "text": "HTMLDivElement | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "headerSlot",
+              "type": {
+                "text": "HTMLSlotElement | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "footerSlot",
+              "type": {
+                "text": "HTMLSlotElement | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "syncSlotChrome",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "handleSlotChange",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            }
+          ],
+          "attributes": [
+            {
+              "name": "variant",
+              "type": {
+                "text": "CardVariant"
+              },
+              "default": "\"default\"",
+              "fieldName": "variant"
+            },
+            {
+              "name": "padding",
+              "type": {
+                "text": "CardPadding"
+              },
+              "default": "\"md\"",
+              "fieldName": "padding"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "GzCard",
+          "declaration": {
+            "name": "GzCard",
+            "module": "src/components/card/gz-card.ts"
           }
         }
       ]
@@ -794,6 +974,49 @@
               },
               "default": "\"\"",
               "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "href",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "attribute": "href"
+            },
+            {
+              "kind": "field",
+              "name": "target",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "attribute": "target"
+            },
+            {
+              "kind": "field",
+              "name": "rel",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "attribute": "rel"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "pressed",
+              "type": {
+                "text": "boolean | undefined"
+              }
             },
             {
               "kind": "field",
@@ -939,6 +1162,38 @@
               },
               "default": "\"\"",
               "fieldName": "value"
+            },
+            {
+              "name": "href",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "fieldName": "href"
+            },
+            {
+              "name": "target",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "fieldName": "target"
+            },
+            {
+              "name": "rel",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "fieldName": "rel"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "fieldName": "label"
             }
           ],
           "superclass": {
@@ -961,78 +1216,73 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/components/card/gz-card.ts",
+      "path": "src/components/banner/gz-banner.ts",
       "declarations": [
         {
           "kind": "class",
           "description": "",
-          "name": "GzCard",
+          "name": "GzBanner",
           "members": [
             {
               "kind": "field",
               "name": "variant",
               "type": {
-                "text": "CardVariant"
+                "text": "BannerVariant"
               },
-              "default": "\"default\"",
+              "default": "\"neutral\"",
               "attribute": "variant",
               "reflects": true
             },
             {
               "kind": "field",
-              "name": "padding",
+              "name": "heading",
               "type": {
-                "text": "CardPadding"
+                "text": "string"
               },
-              "default": "\"md\"",
-              "attribute": "padding",
+              "default": "\"\"",
+              "attribute": "heading"
+            },
+            {
+              "kind": "field",
+              "name": "dismissible",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "dismissible",
               "reflects": true
             },
             {
               "kind": "field",
-              "name": "headerEl",
+              "name": "dismissed",
               "type": {
-                "text": "HTMLDivElement | undefined"
+                "text": "boolean"
               },
-              "privacy": "private"
+              "default": "false",
+              "attribute": "dismissed",
+              "reflects": true
             },
             {
               "kind": "field",
-              "name": "footerEl",
+              "name": "ariaRole",
               "type": {
-                "text": "HTMLDivElement | undefined"
+                "text": "\"alert\" | \"status\""
               },
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "headerSlot",
-              "type": {
-                "text": "HTMLSlotElement | undefined"
-              },
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "footerSlot",
-              "type": {
-                "text": "HTMLSlotElement | undefined"
-              },
-              "privacy": "private"
-            },
-            {
-              "kind": "method",
-              "name": "syncSlotChrome",
               "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "leadingIcon",
+              "type": {
+                "text": "TemplateResult"
+              },
+              "privacy": "private",
+              "readonly": true
             },
             {
               "kind": "method",
-              "name": "handleSlotChange",
+              "name": "handleDismiss",
               "privacy": "private",
               "return": {
                 "type": {
@@ -1041,22 +1291,46 @@
               }
             }
           ],
+          "events": [
+            {
+              "name": "gz-dismiss",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
           "attributes": [
             {
               "name": "variant",
               "type": {
-                "text": "CardVariant"
+                "text": "BannerVariant"
               },
-              "default": "\"default\"",
+              "default": "\"neutral\"",
               "fieldName": "variant"
             },
             {
-              "name": "padding",
+              "name": "heading",
               "type": {
-                "text": "CardPadding"
+                "text": "string"
               },
-              "default": "\"md\"",
-              "fieldName": "padding"
+              "default": "\"\"",
+              "fieldName": "heading"
+            },
+            {
+              "name": "dismissible",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "dismissible"
+            },
+            {
+              "name": "dismissed",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "dismissed"
             }
           ],
           "superclass": {
@@ -1069,10 +1343,10 @@
       "exports": [
         {
           "kind": "js",
-          "name": "GzCard",
+          "name": "GzBanner",
           "declaration": {
-            "name": "GzCard",
-            "module": "src/components/card/gz-card.ts"
+            "name": "GzBanner",
+            "module": "src/components/banner/gz-banner.ts"
           }
         }
       ]
@@ -1549,205 +1823,6 @@
           "declaration": {
             "name": "GzCheckbox",
             "module": "src/components/checkbox/gz-checkbox.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/components/breadcrumb/gz-breadcrumb.ts",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "",
-          "name": "GzBreadcrumbItem",
-          "members": [
-            {
-              "kind": "field",
-              "name": "href",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "attribute": "href"
-            },
-            {
-              "kind": "field",
-              "name": "target",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "attribute": "target"
-            },
-            {
-              "kind": "field",
-              "name": "current",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "attribute": "current",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "autoCurrent",
-              "type": {
-                "text": "boolean"
-              },
-              "privacy": "private",
-              "default": "false"
-            },
-            {
-              "kind": "field",
-              "name": "isLast",
-              "type": {
-                "text": "boolean"
-              },
-              "privacy": "private",
-              "default": "false"
-            },
-            {
-              "kind": "method",
-              "name": "syncPosition",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "isLast",
-                  "type": {
-                    "text": "boolean"
-                  }
-                },
-                {
-                  "name": "isAutoCurrent",
-                  "type": {
-                    "text": "boolean"
-                  }
-                }
-              ]
-            }
-          ],
-          "attributes": [
-            {
-              "name": "href",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "fieldName": "href"
-            },
-            {
-              "name": "target",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "fieldName": "target"
-            },
-            {
-              "name": "current",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "fieldName": "current"
-            }
-          ],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "customElement": true
-        },
-        {
-          "kind": "class",
-          "description": "",
-          "name": "GzBreadcrumb",
-          "members": [
-            {
-              "kind": "field",
-              "name": "label",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"Breadcrumb\"",
-              "attribute": "label"
-            },
-            {
-              "kind": "field",
-              "name": "defaultSlot",
-              "type": {
-                "text": "HTMLSlotElement | undefined"
-              },
-              "privacy": "private"
-            },
-            {
-              "kind": "method",
-              "name": "syncItems",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "getItems",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "GzBreadcrumbItem[]"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "handleSlotChange",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            }
-          ],
-          "attributes": [
-            {
-              "name": "label",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"Breadcrumb\"",
-              "fieldName": "label"
-            }
-          ],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "customElement": true
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "GzBreadcrumbItem",
-          "declaration": {
-            "name": "GzBreadcrumbItem",
-            "module": "src/components/breadcrumb/gz-breadcrumb.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "GzBreadcrumb",
-          "declaration": {
-            "name": "GzBreadcrumb",
-            "module": "src/components/breadcrumb/gz-breadcrumb.ts"
           }
         }
       ]
@@ -2295,30 +2370,10 @@
             },
             {
               "kind": "field",
-              "name": "isDialogOpen",
-              "type": {
-                "text": "boolean"
-              },
+              "name": "dialogController",
               "privacy": "private",
-              "default": "false"
-            },
-            {
-              "kind": "field",
-              "name": "pressedOutside",
-              "type": {
-                "text": "boolean"
-              },
-              "privacy": "private",
-              "default": "false"
-            },
-            {
-              "kind": "field",
-              "name": "previouslyFocused",
-              "type": {
-                "text": "HTMLElement | null"
-              },
-              "privacy": "private",
-              "default": "null"
+              "readonly": true,
+              "default": "new NativeDialogController(this, { getDialog: () => this.dialogEl, })"
             },
             {
               "kind": "method",
@@ -2349,34 +2404,6 @@
             },
             {
               "kind": "method",
-              "name": "openNativeDialog",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "emitClose",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "returnValue",
-                  "type": {
-                    "text": "string"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
               "name": "syncSlotChrome",
               "privacy": "private",
               "return": {
@@ -2393,98 +2420,6 @@
                 "type": {
                   "text": "void"
                 }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "handleCloseButtonClick",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "handleNativeCancel",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "event",
-                  "type": {
-                    "text": "Event"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "handleNativeClose",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "handlePointerDown",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "event",
-                  "type": {
-                    "text": "PointerEvent"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "handlePointerUp",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "event",
-                  "type": {
-                    "text": "PointerEvent"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "handlePointerCancel",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            }
-          ],
-          "events": [
-            {
-              "name": "gz-close",
-              "type": {
-                "text": "CustomEvent"
               }
             }
           ],
@@ -2748,39 +2683,10 @@
             },
             {
               "kind": "field",
-              "name": "isDialogOpen",
-              "type": {
-                "text": "boolean"
-              },
+              "name": "dialogController",
               "privacy": "private",
-              "default": "false"
-            },
-            {
-              "kind": "field",
-              "name": "pendingOpenEvent",
-              "type": {
-                "text": "boolean"
-              },
-              "privacy": "private",
-              "default": "false"
-            },
-            {
-              "kind": "field",
-              "name": "pressedOutside",
-              "type": {
-                "text": "boolean"
-              },
-              "privacy": "private",
-              "default": "false"
-            },
-            {
-              "kind": "field",
-              "name": "previouslyFocused",
-              "type": {
-                "text": "HTMLElement | null"
-              },
-              "privacy": "private",
-              "default": "null"
+              "readonly": true,
+              "default": "new NativeDialogController(this, { getDialog: () => this.dialogEl, emitOpenEvent: true, fallbackOnEmptyReturnValue: true, })"
             },
             {
               "kind": "method",
@@ -2808,52 +2714,6 @@
             },
             {
               "kind": "method",
-              "name": "openNativeDialog",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "emitEvent",
-                  "type": {
-                    "text": "boolean"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "restorePreviousFocus",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "emitClose",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "returnValue",
-                  "type": {
-                    "text": "string"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
               "name": "syncSlotChrome",
               "privacy": "private",
               "return": {
@@ -2870,104 +2730,6 @@
                 "type": {
                   "text": "void"
                 }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "handleCloseButtonClick",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "handleNativeCancel",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "event",
-                  "type": {
-                    "text": "Event"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "handleNativeClose",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "handlePointerDown",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "event",
-                  "type": {
-                    "text": "PointerEvent"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "handlePointerUp",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "event",
-                  "type": {
-                    "text": "PointerEvent"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "handlePointerCancel",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            }
-          ],
-          "events": [
-            {
-              "name": "gz-open",
-              "type": {
-                "text": "CustomEvent"
-              }
-            },
-            {
-              "name": "gz-close",
-              "type": {
-                "text": "CustomEvent"
               }
             }
           ],
@@ -4039,6 +3801,19 @@
             },
             {
               "kind": "field",
+              "name": "triggerClickSuppressor",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "submenuHover",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new SubmenuHoverController<GzMenuItem, GzMenu>({ isOpen: () => this.isPanelOpen, isPanelEvent: (event) => this.isPanelEvent(event), getPanelRect: () => this.getPanelRect(), getActiveSubmenu: () => this.activeSubmenu, isSubmenuOpen: (submenu) => submenu.isPanelOpen, getSubmenuPanelRect: (submenu) => submenu.getPanelRect(), getSubmenuTriggerItem: (submenu) => submenu.getSubmenuTriggerItem(), isPointerInSubmenuTree: (submenu, event, point) => submenu.isPointerInSubmenuTree(event, point), getMenuItems: () => this.getMenuItems(), findMenuItemFromEvent: (event) => this.findMenuItemFromEvent(event), findClosestMenuItem: (node) => this.findClosestMenuItem(node), getChildSubmenuForItem: (item) => this.getChildSubmenuForItem(item), isItemInteractive: (item) => !this.isItemDisabled(item) && !item.hidden, focusItem: (item) => this.focusItem(item), openSubmenuOnHover: (submenu) => this.openChildSubmenu(submenu, \"hover\"), closeActiveSubmenu: () => this.closeActiveSubmenu(), getOwnerDocument: () => this.ownerDocument, })"
+            },
+            {
+              "kind": "field",
               "name": "isPanelOpen",
               "type": {
                 "text": "boolean"
@@ -4083,32 +3858,6 @@
             },
             {
               "kind": "field",
-              "name": "suppressNextTriggerClick",
-              "type": {
-                "text": "boolean"
-              },
-              "privacy": "private",
-              "default": "false"
-            },
-            {
-              "kind": "field",
-              "name": "suppressResetTimer",
-              "type": {
-                "text": "ReturnType<typeof setTimeout> | undefined"
-              },
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "hasPointerUpListeners",
-              "type": {
-                "text": "boolean"
-              },
-              "privacy": "private",
-              "default": "false"
-            },
-            {
-              "kind": "field",
               "name": "closingFromOutsidePointer",
               "type": {
                 "text": "boolean"
@@ -4138,76 +3887,6 @@
               "name": "activeSubmenu",
               "type": {
                 "text": "GzMenu | null"
-              },
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "safeOrigin",
-              "type": {
-                "text": "Point | null"
-              },
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "safeIdleTimer",
-              "type": {
-                "text": "ReturnType<typeof setTimeout> | undefined"
-              },
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "submenuHideTimer",
-              "type": {
-                "text": "ReturnType<typeof setTimeout> | undefined"
-              },
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "submenuHideDelayMs",
-              "type": {
-                "text": "number"
-              },
-              "privacy": "private",
-              "default": "0"
-            },
-            {
-              "kind": "field",
-              "name": "lastPointerPos",
-              "type": {
-                "text": "Point | null"
-              },
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "safePendingItem",
-              "type": {
-                "text": "GzMenuItem | null"
-              },
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "hasSafePolygonDocListener",
-              "type": {
-                "text": "boolean"
-              },
-              "privacy": "private",
-              "default": "false"
-            },
-            {
-              "kind": "field",
-              "name": "lastHandledPointerEvent",
-              "type": {
-                "text": "Event | null"
               },
               "privacy": "private",
               "default": "null"
@@ -4690,166 +4369,6 @@
             },
             {
               "kind": "method",
-              "name": "clearSafeIdleTimer",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "clearSubmenuHideTimer",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "ensureSafePolygonDocListener",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "removeSafePolygonDocListener",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "clearSafePolygon",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "shouldKeepActiveSubmenuForPoint",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "boolean"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "point",
-                  "type": {
-                    "text": "Point"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "advanceSafePolygon",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "point",
-                  "type": {
-                    "text": "Point"
-                  }
-                },
-                {
-                  "name": "pendingItem",
-                  "type": {
-                    "text": "GzMenuItem | null"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "scheduleSubmenuHide",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "delayMs",
-                  "type": {
-                    "text": "number"
-                  }
-                },
-                {
-                  "name": "point",
-                  "type": {
-                    "text": "Point"
-                  }
-                },
-                {
-                  "name": "pendingItem",
-                  "type": {
-                    "text": "GzMenuItem | null"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "findItemAtPoint",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "GzMenuItem | null"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "point",
-                  "type": {
-                    "text": "Point"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "handleSafePolygonIdle",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "completePendingSubmenuSwitch",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
               "name": "isPanelEvent",
               "privacy": "private",
               "return": {
@@ -4883,6 +4402,16 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "method",
+              "name": "getFloatingOptions",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "FloatingPositionOptions"
+                }
+              }
             },
             {
               "kind": "method",
@@ -4947,12 +4476,6 @@
               "readonly": true
             },
             {
-              "kind": "field",
-              "name": "handleDocumentPointerMove",
-              "privacy": "private",
-              "readonly": true
-            },
-            {
               "kind": "method",
               "name": "isTriggerEvent",
               "privacy": "private",
@@ -4989,64 +4512,10 @@
               ]
             },
             {
-              "kind": "method",
-              "name": "addPointerUpListeners",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "removePointerUpListeners",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "clearSuppressTriggerClick",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "field",
-              "name": "handleDocumentPointerEnd",
-              "privacy": "private",
-              "readonly": true
-            },
-            {
               "kind": "field",
               "name": "handleHostPointerDown",
               "privacy": "private",
               "readonly": true
-            },
-            {
-              "kind": "method",
-              "name": "focusHoveredItem",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "event",
-                  "type": {
-                    "text": "PointerEvent | MouseEvent"
-                  }
-                }
-              ]
             },
             {
               "kind": "field",
@@ -5105,6 +4574,10 @@
                   "type": {
                     "text": "GzMenuItem | undefined"
                   }
+                },
+                {
+                  "name": "scrollIntoView",
+                  "default": "false"
                 }
               ]
             },
@@ -5527,6 +5000,12 @@
             },
             {
               "kind": "field",
+              "name": "triggerClickSuppressor",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
               "name": "isPanelOpen",
               "type": {
                 "text": "boolean"
@@ -5545,32 +5024,6 @@
             {
               "kind": "field",
               "name": "hasDocumentListeners",
-              "type": {
-                "text": "boolean"
-              },
-              "privacy": "private",
-              "default": "false"
-            },
-            {
-              "kind": "field",
-              "name": "suppressNextTriggerClick",
-              "type": {
-                "text": "boolean"
-              },
-              "privacy": "private",
-              "default": "false"
-            },
-            {
-              "kind": "field",
-              "name": "suppressResetTimer",
-              "type": {
-                "text": "ReturnType<typeof setTimeout> | undefined"
-              },
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "hasPointerUpListeners",
               "type": {
                 "text": "boolean"
               },
@@ -5720,6 +5173,16 @@
             },
             {
               "kind": "method",
+              "name": "getFloatingOptions",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "FloatingPositionOptions"
+                }
+              }
+            },
+            {
+              "kind": "method",
               "name": "startPositioning",
               "privacy": "private",
               "return": {
@@ -5797,42 +5260,6 @@
                   }
                 }
               ]
-            },
-            {
-              "kind": "method",
-              "name": "addPointerUpListeners",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "removePointerUpListeners",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "clearSuppressTriggerClick",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "field",
-              "name": "handleDocumentPointerEnd",
-              "privacy": "private",
-              "readonly": true
             },
             {
               "kind": "field",
@@ -6886,48 +6313,10 @@
             },
             {
               "kind": "field",
-              "name": "resizeObserver",
-              "type": {
-                "text": "ResizeObserver | undefined"
-              },
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "indicatorReady",
-              "type": {
-                "text": "boolean"
-              },
+              "name": "indicator",
               "privacy": "private",
-              "default": "false"
-            },
-            {
-              "kind": "field",
-              "name": "lastContainerWidth",
-              "type": {
-                "text": "number"
-              },
-              "privacy": "private",
-              "default": "0"
-            },
-            {
-              "kind": "field",
-              "name": "animateFrame",
-              "type": {
-                "text": "number | null"
-              },
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "method",
-              "name": "armIndicatorAnimation",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
+              "readonly": true,
+              "default": "new SlidingIndicatorController(this, { getContainer: () => this.groupEl, getIndicator: () => this.indicatorEl, getActiveElement: () => this.getItems().find((item) => item.value === this.value), })"
             },
             {
               "kind": "method",
@@ -6950,33 +6339,6 @@
               "parameters": [
                 {
                   "name": "animate",
-                  "default": "false"
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "updateIndicator",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "selectedItem",
-                  "optional": true,
-                  "type": {
-                    "text": "GzSegmentedItem"
-                  }
-                },
-                {
-                  "name": "animate",
-                  "default": "false"
-                },
-                {
-                  "name": "forceSnap",
                   "default": "false"
                 }
               ]
@@ -7146,6 +6508,132 @@
           "declaration": {
             "name": "GzSegmented",
             "module": "src/components/segmented/gz-segmented.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/skeleton/gz-skeleton.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "GzSkeleton",
+          "members": [
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "SkeletonVariant"
+              },
+              "default": "\"text\"",
+              "attribute": "variant",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "width",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "attribute": "width"
+            },
+            {
+              "kind": "field",
+              "name": "height",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "attribute": "height"
+            },
+            {
+              "kind": "field",
+              "name": "lines",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "attribute": "lines"
+            },
+            {
+              "kind": "field",
+              "name": "safeLineCount",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "buildBoneStyle",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string | typeof nothing"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "isMultiLine",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ]
+            }
+          ],
+          "attributes": [
+            {
+              "name": "variant",
+              "type": {
+                "text": "SkeletonVariant"
+              },
+              "default": "\"text\"",
+              "fieldName": "variant"
+            },
+            {
+              "name": "width",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "fieldName": "width"
+            },
+            {
+              "name": "height",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "fieldName": "height"
+            },
+            {
+              "name": "lines",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "fieldName": "lines"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "GzSkeleton",
+          "declaration": {
+            "name": "GzSkeleton",
+            "module": "src/components/skeleton/gz-skeleton.ts"
           }
         }
       ]
@@ -7737,132 +7225,6 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/components/skeleton/gz-skeleton.ts",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "",
-          "name": "GzSkeleton",
-          "members": [
-            {
-              "kind": "field",
-              "name": "variant",
-              "type": {
-                "text": "SkeletonVariant"
-              },
-              "default": "\"text\"",
-              "attribute": "variant",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "width",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "attribute": "width"
-            },
-            {
-              "kind": "field",
-              "name": "height",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "attribute": "height"
-            },
-            {
-              "kind": "field",
-              "name": "lines",
-              "type": {
-                "text": "number"
-              },
-              "default": "1",
-              "attribute": "lines"
-            },
-            {
-              "kind": "field",
-              "name": "safeLineCount",
-              "type": {
-                "text": "number"
-              },
-              "privacy": "private",
-              "readonly": true
-            },
-            {
-              "kind": "method",
-              "name": "buildBoneStyle",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "string | typeof nothing"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "isMultiLine",
-                  "type": {
-                    "text": "boolean"
-                  }
-                }
-              ]
-            }
-          ],
-          "attributes": [
-            {
-              "name": "variant",
-              "type": {
-                "text": "SkeletonVariant"
-              },
-              "default": "\"text\"",
-              "fieldName": "variant"
-            },
-            {
-              "name": "width",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "fieldName": "width"
-            },
-            {
-              "name": "height",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "fieldName": "height"
-            },
-            {
-              "name": "lines",
-              "type": {
-                "text": "number"
-              },
-              "default": "1",
-              "fieldName": "lines"
-            }
-          ],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "customElement": true
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "GzSkeleton",
-          "declaration": {
-            "name": "GzSkeleton",
-            "module": "src/components/skeleton/gz-skeleton.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
       "path": "src/components/switch/gz-switch.ts",
       "declarations": [
         {
@@ -8326,7 +7688,7 @@
         {
           "kind": "variable",
           "name": "tableLightStyles",
-          "default": "` gz-table > table { width: 100%; border-collapse: collapse; border-spacing: 0; font-family: var(--gz-font-sans); font-size: var(--gz-text-sm); line-height: 1.45; font-variant-numeric: tabular-nums; color: var(--gz-fg-primary); text-align: left; } gz-table > table th { padding: var(--gz-space-2_5) var(--gz-space-4); font-size: var(--gz-text-xs); font-weight: 600; color: var(--gz-fg-secondary); background-color: var(--gz-bg-subtle); border-bottom: 1px solid var(--gz-border-default); text-align: left; white-space: nowrap; } gz-table > table td { padding: var(--gz-space-3) var(--gz-space-4); border-bottom: 1px solid var(--gz-border-subtle); vertical-align: middle; } gz-table > table tbody tr:last-child td { border-bottom: 0; } gz-table > table tbody tr:hover td { background-color: var(--gz-bg-hover); } gz-table[density=\"compact\"] > table th { padding: var(--gz-space-1_5) var(--gz-space-3); } gz-table[density=\"compact\"] > table td { padding: var(--gz-space-2) var(--gz-space-3); } gz-table[sticky-header] > table thead th { position: sticky; top: 0; z-index: 1; } `"
+          "default": "` gz-table > table { width: 100%; border-collapse: collapse; border-spacing: 0; font-family: var(--gz-font-sans); font-size: var(--gz-text-sm); line-height: 1.45; font-variant-numeric: tabular-nums; color: var(--gz-fg-primary); text-align: left; } gz-table > table th { padding: var(--gz-space-2_5) var(--gz-space-4); font-size: var(--gz-text-xs); font-weight: 600; color: var(--gz-fg-secondary); background-color: var(--gz-bg-subtle); border-bottom: var(--gz-border-hairline, 1px) solid var(--gz-border-default); text-align: left; text-wrap: balance; white-space: nowrap; } gz-table > table td { padding: var(--gz-space-3) var(--gz-space-4); border-bottom: var(--gz-border-hairline, 1px) solid var(--gz-border-subtle); vertical-align: middle; } gz-table > table tbody tr:last-child td { border-bottom: 0; } @media (hover: hover) and (pointer: fine) { gz-table > table tbody tr:hover td { background-color: var(--gz-bg-hover); } } gz-table[density=\"compact\"] > table th { padding: var(--gz-space-1_5) var(--gz-space-3); } gz-table[density=\"compact\"] > table td { padding: var(--gz-space-2) var(--gz-space-3); } gz-table[sticky-header] > table thead th { position: sticky; top: 0; z-index: 1; } `"
         },
         {
           "kind": "class",
@@ -8623,38 +7985,10 @@
             },
             {
               "kind": "field",
-              "name": "resizeObserver",
-              "type": {
-                "text": "ResizeObserver | undefined"
-              },
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "indicatorReady",
-              "type": {
-                "text": "boolean"
-              },
+              "name": "indicator",
               "privacy": "private",
-              "default": "false"
-            },
-            {
-              "kind": "field",
-              "name": "lastContainerWidth",
-              "type": {
-                "text": "number"
-              },
-              "privacy": "private",
-              "default": "0"
-            },
-            {
-              "kind": "field",
-              "name": "animateFrame",
-              "type": {
-                "text": "number | null"
-              },
-              "privacy": "private",
-              "default": "null"
+              "readonly": true,
+              "default": "new SlidingIndicatorController(this, { getContainer: () => this.tablistEl, getIndicator: () => this.indicatorEl, getActiveElement: () => this.getActiveTab(), onResize: () => this.updateOverflowState(), })"
             },
             {
               "kind": "field",
@@ -8664,16 +7998,6 @@
               },
               "privacy": "private",
               "default": "\"\""
-            },
-            {
-              "kind": "method",
-              "name": "armIndicatorAnimation",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
             },
             {
               "kind": "method",
@@ -8697,39 +8021,28 @@
             },
             {
               "kind": "method",
+              "name": "getActiveTab",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "GzTab | undefined"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "tabs",
+                  "default": "this.getTabs()"
+                }
+              ]
+            },
+            {
+              "kind": "method",
               "name": "syncTabs",
               "return": {
                 "type": {
                   "text": "void"
                 }
               }
-            },
-            {
-              "kind": "method",
-              "name": "updateIndicator",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "selectedTab",
-                  "optional": true,
-                  "type": {
-                    "text": "GzTab"
-                  }
-                },
-                {
-                  "name": "animate",
-                  "default": "false"
-                },
-                {
-                  "name": "forceSnap",
-                  "default": "false"
-                }
-              ]
             },
             {
               "kind": "method",
@@ -9337,6 +8650,12 @@
               "name": "handleChange",
               "privacy": "private",
               "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleKeyDown",
+              "privacy": "private",
+              "readonly": true
             }
           ],
           "attributes": [
@@ -9539,78 +8858,10 @@
             },
             {
               "kind": "field",
-              "name": "resizeObserver",
-              "type": {
-                "text": "ResizeObserver | undefined"
-              },
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "indicatorReady",
-              "type": {
-                "text": "boolean"
-              },
+              "name": "indicator",
               "privacy": "private",
-              "default": "false"
-            },
-            {
-              "kind": "field",
-              "name": "lastContainerWidth",
-              "type": {
-                "text": "number"
-              },
-              "privacy": "private",
-              "default": "0"
-            },
-            {
-              "kind": "field",
-              "name": "animateFrame",
-              "type": {
-                "text": "number | null"
-              },
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "method",
-              "name": "armIndicatorAnimation",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "observeGroupResize",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "updateIndicator",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "animate",
-                  "default": "false"
-                },
-                {
-                  "name": "forceSnap",
-                  "default": "false"
-                }
-              ]
+              "readonly": true,
+              "default": "new SlidingIndicatorController(this, { getContainer: () => this.groupEl, getIndicator: () => this.indicatorEl, getActiveElement: () => this.groupEl?.querySelector<HTMLButtonElement>(`button[data-mode=\"${this.mode}\"]`), })"
             },
             {
               "kind": "method",
@@ -9742,6 +8993,13 @@
             },
             {
               "kind": "field",
+              "name": "stackPaused",
+              "type": {
+                "text": "boolean"
+              }
+            },
+            {
+              "kind": "field",
               "name": "timerId",
               "type": {
                 "text": "ReturnType<typeof setTimeout> | undefined"
@@ -9786,6 +9044,42 @@
             },
             {
               "kind": "field",
+              "name": "isPressed",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "isDocumentHidden",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "isWindowBlurred",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "isStackPaused",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
               "name": "dismissed",
               "type": {
                 "text": "boolean"
@@ -9801,6 +9095,15 @@
                   "text": "void"
                 }
               }
+            },
+            {
+              "kind": "field",
+              "name": "isPaused",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "readonly": true
             },
             {
               "kind": "method",
@@ -9853,6 +9156,16 @@
               }
             },
             {
+              "kind": "method",
+              "name": "detachPointerEndListeners",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
               "kind": "field",
               "name": "handleMouseEnter",
               "privacy": "private",
@@ -9873,6 +9186,36 @@
             {
               "kind": "field",
               "name": "handleFocusOut",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handlePointerDown",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handlePointerEnd",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleVisibilityChange",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleWindowBlur",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleWindowFocus",
               "privacy": "private",
               "readonly": true
             },
@@ -9966,6 +9309,24 @@
             },
             {
               "kind": "field",
+              "name": "stackHovered",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "stackFocused",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
               "name": "stackEl",
               "type": {
                 "text": "HTMLDivElement | undefined"
@@ -10017,6 +9378,16 @@
             },
             {
               "kind": "method",
+              "name": "syncChildrenStackPaused",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
               "name": "syncPopoverState",
               "privacy": "private",
               "return": {
@@ -10042,6 +9413,30 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "field",
+              "name": "handleStackMouseEnter",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleStackMouseLeave",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleStackFocusIn",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleStackFocusOut",
+              "privacy": "private",
+              "readonly": true
             }
           ],
           "superclass": {
@@ -10327,7 +9722,13 @@
                 "type": {
                   "text": "void"
                 }
-              }
+              },
+              "parameters": [
+                {
+                  "name": "instant",
+                  "default": "false"
+                }
+              ]
             },
             {
               "kind": "method",
@@ -10342,8 +9743,22 @@
                 {
                   "name": "recordClose",
                   "default": "true"
+                },
+                {
+                  "name": "instant",
+                  "default": "false"
                 }
               ]
+            },
+            {
+              "kind": "method",
+              "name": "getFloatingOptions",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "FloatingPositionOptions"
+                }
+              }
             },
             {
               "kind": "method",
@@ -10404,6 +9819,12 @@
             {
               "kind": "field",
               "name": "handleMouseLeave",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleTriggerPointerDown",
               "privacy": "private",
               "readonly": true
             },

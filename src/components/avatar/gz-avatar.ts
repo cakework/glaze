@@ -45,7 +45,7 @@ export class GzAvatar extends LitElement {
         width: var(--gz-control-md);
         height: var(--gz-control-md);
         border-radius: var(--gz-radius-full);
-        border: 1px solid var(--gz-border-subtle);
+        border: 1px solid var(--gz-border-default);
         background-color: var(--gz-bg-surface);
         color: var(--gz-fg-secondary);
         font-family: var(--gz-font-sans);
@@ -55,23 +55,30 @@ export class GzAvatar extends LitElement {
         line-height: 1;
         overflow: hidden;
         user-select: none;
+        -webkit-user-select: none;
         flex-shrink: 0;
       }
 
       :host([size="sm"]) .avatar {
-        width: 1.75rem;
-        height: 1.75rem;
-        font-size: 0.6875rem;
+        width: var(--gz-control-sm);
+        height: var(--gz-control-sm);
+        font-size: var(--gz-text-xs);
       }
 
       :host([size="lg"]) .avatar {
-        width: 3rem;
-        height: 3rem;
+        width: var(--gz-space-12);
+        height: var(--gz-space-12);
         font-size: var(--gz-text-base);
       }
 
       :host([shape="rounded"]) .avatar {
         border-radius: var(--gz-radius-md);
+      }
+
+      .avatar[data-has-image="true"] {
+        border: 0;
+        outline: 1px solid var(--gz-border-default);
+        outline-offset: -1px;
       }
 
       .image {
@@ -126,12 +133,13 @@ export class GzAvatar extends LitElement {
 
     if (hasSrc) {
       return html`
-        <span class="avatar" part="avatar">
+        <span class="avatar" part="avatar" data-has-image="true">
           <img
             class="image"
             part="image"
             src=${this.src}
             alt=${accessibleLabel}
+            decoding="async"
             @error=${this.handleImageError}
           />
         </span>

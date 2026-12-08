@@ -24,16 +24,32 @@ export class GzBreadcrumbItem extends LitElement {
       }
 
       .link {
+        position: relative;
         color: var(--gz-fg-secondary);
         text-decoration: none;
         border-radius: var(--gz-radius-sm);
+        touch-action: manipulation;
         transition: color var(--gz-duration-fast) var(--gz-ease-out);
       }
 
-      .link:hover {
+      .link::before {
+        content: "";
+        position: absolute;
+        inset: -10px -4px;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .link:hover {
+          color: var(--gz-fg-primary);
+          text-decoration: underline;
+          text-decoration-thickness: 0.09em;
+          text-decoration-skip-ink: auto;
+          text-underline-offset: 0.2em;
+        }
+      }
+
+      .link:active {
         color: var(--gz-fg-primary);
-        text-decoration: underline;
-        text-underline-offset: 0.16em;
       }
 
       .link:focus-visible {

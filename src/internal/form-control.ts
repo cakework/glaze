@@ -187,4 +187,21 @@ export const formFieldStyles: CSSResult = css`
     line-height: 1.4;
     color: var(--gz-danger-fg);
   }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .error {
+      animation: gz-field-error-in var(--gz-duration-fast) var(--gz-ease-out);
+    }
+  }
+
+  @keyframes gz-field-error-in {
+    from {
+      opacity: 0;
+      transform: translateY(-2px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 `;

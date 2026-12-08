@@ -288,6 +288,10 @@ describe("gz-skeleton", () => {
     const blockBone = el.shadowRoot?.querySelector<HTMLElement>('[part="bone"]');
     expect(blockBone?.style.width).toBe("240px");
     expect(blockBone?.style.height).toBe("120px");
+
+    const skeletonCss = combinedStyles("gz-skeleton");
+    expect(skeletonCss).toContain("translateX(-100%)");
+    expect(skeletonCss).not.toContain("background-position");
   });
 });
 
@@ -483,9 +487,10 @@ describe("gz-pagination", () => {
     expect(changes.at(-1)).toEqual({ page: 4 });
   });
 
-  it("does not use active transform scale press shrink", () => {
+  it("gates tactile active press scale behind prefers-reduced-motion: no-preference", () => {
     const cssText = combinedStyles("gz-pagination");
-    expect(cssText).not.toMatch(/transform\s*:\s*scale\(/i);
+    expect(cssText).toContain("prefers-reduced-motion: no-preference");
+    expect(cssText).toContain("transform: scale(0.97)");
   });
 });
 

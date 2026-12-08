@@ -564,6 +564,32 @@ describe("gz-input", () => {
     expect(clearableInput.value).toBe("");
     expect(clearableInput.checkValidity()).toBe(true);
     expect(inner.hasAttribute("aria-invalid")).toBe(false);
+
+    // Escape while IME composition is active does not clear clearable input
+    clearableInput.value = "nihongo";
+    await clearableInput.updateComplete;
+    inner.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Escape",
+        isComposing: true,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    await clearableInput.updateComplete;
+    expect(clearableInput.value).toBe("nihongo");
+
+    // Non-composing Escape clears clearable input
+    inner.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Escape",
+        isComposing: false,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    await clearableInput.updateComplete;
+    expect(clearableInput.value).toBe("");
   });
 
   it("works cleanly without ElementInternals, delegates focus(), has zero margin rules, and produces no Lit warnings", async () => {
@@ -735,6 +761,64 @@ describe("gz-textarea", () => {
     const styles = combinedStyles("gz-textarea");
     expect(styles).toContain(':host([size="sm"]) .textarea');
     expect(styles).toContain(':host([size="lg"]) .textarea');
+    expect(styles).toContain("@media (pointer: coarse)");
+    expect(combinedStyles("gz-input")).toContain("@media (pointer: coarse)");
+    expect(combinedStyles("gz-select")).toContain("@media (pointer: coarse)");
+  });
+
+  it("submits enclosing form on Cmd+Enter or Ctrl+Enter and ignores IME composition", async () => {
+    const form = document.createElement("form");
+    const el = document.createElement("gz-textarea") as GzTextarea;
+    el.name = "comment";
+    el.value = "Looks good";
+    form.append(el);
+    document.body.append(form);
+    await el.updateComplete;
+
+    let submits = 0;
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      submits += 1;
+    });
+
+    const inner = el.shadowRoot?.querySelector("textarea") as HTMLTextAreaElement;
+
+    // Plain Enter does not submit
+    inner.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(submits).toBe(0);
+
+    // IME composing Cmd+Enter does not submit
+    inner.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Enter",
+        metaKey: true,
+        isComposing: true,
+        bubbles: true,
+      }),
+    );
+    expect(submits).toBe(0);
+
+    // Cmd+Enter submits
+    inner.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Enter",
+        metaKey: true,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    expect(submits).toBe(1);
+
+    // Ctrl+Enter submits
+    inner.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Enter",
+        ctrlKey: true,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    expect(submits).toBe(2);
   });
 });
 

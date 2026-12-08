@@ -64,65 +64,66 @@ export class GzToast extends LitElement {
         align-items: flex-start;
         gap: var(--gz-space-3);
         padding: var(--gz-space-3) var(--gz-space-4);
-        border: 1px solid var(--gz-border-default);
+        border: 0;
         border-radius: var(--gz-radius-lg);
         background-color: var(--gz-bg-elevated);
         color: var(--gz-fg-primary);
         box-shadow: var(--gz-shadow-md);
         font-family: var(--gz-font-sans);
         font-size: var(--gz-text-sm);
-        line-height: 1.45;
+        line-height: 1.5;
         --gz-toast-icon-color: var(--gz-fg-secondary);
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        transition-property: opacity, transform;
+        transition-duration: var(--gz-duration-base);
+        transition-timing-function: var(--gz-ease-out);
+      }
+
+      @media (forced-colors: active) {
+        .toast {
+          outline: 1px solid CanvasText;
+          outline-offset: -1px;
+        }
+      }
+
+      @starting-style {
+        .toast {
+          opacity: 0;
+        }
       }
 
       @media (prefers-reduced-motion: no-preference) {
-        .toast {
-          animation: gz-toast-in var(--gz-duration-slow) var(--gz-ease-spring);
+        @starting-style {
+          .toast {
+            opacity: 0;
+            transform: translateY(10px) scale(0.97);
+          }
         }
       }
 
       @media (prefers-reduced-motion: reduce) {
         .toast {
-          animation: gz-toast-fade 100ms var(--gz-ease-out) !important;
+          transition-duration: 100ms !important;
         }
       }
 
       :host([variant="success"]) .toast {
         background-image: linear-gradient(var(--gz-success-bg), var(--gz-success-bg));
-        border-color: var(--gz-success-border);
+        box-shadow: 0 0 0 1px var(--gz-success-border), var(--gz-shadow-md);
         --gz-toast-icon-color: var(--gz-success-fg);
       }
 
       :host([variant="warning"]) .toast {
         background-image: linear-gradient(var(--gz-warning-bg), var(--gz-warning-bg));
-        border-color: var(--gz-warning-border);
+        box-shadow: 0 0 0 1px var(--gz-warning-border), var(--gz-shadow-md);
         --gz-toast-icon-color: var(--gz-warning-fg);
       }
 
       :host([variant="danger"]) .toast {
         background-image: linear-gradient(var(--gz-danger-bg), var(--gz-danger-bg));
-        border-color: var(--gz-danger-border);
+        box-shadow: 0 0 0 1px var(--gz-danger-border), var(--gz-shadow-md);
         --gz-toast-icon-color: var(--gz-danger-fg);
-      }
-
-      @keyframes gz-toast-in {
-        from {
-          opacity: 0;
-          transform: translateY(8px) scale(0.97);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0) scale(1);
-        }
-      }
-
-      @keyframes gz-toast-fade {
-        from {
-          opacity: 0;
-        }
-        to {
-          opacity: 1;
-        }
       }
 
       .icon {
@@ -130,7 +131,7 @@ export class GzToast extends LitElement {
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
-        min-height: 1.45em;
+        min-height: 1.5em;
         height: 1lh;
         color: var(--gz-toast-icon-color);
       }
@@ -146,11 +147,13 @@ export class GzToast extends LitElement {
       .title {
         font-weight: 600;
         color: var(--gz-fg-primary);
+        text-wrap: balance;
       }
 
       .description {
         font-size: var(--gz-text-xs);
         color: var(--gz-fg-secondary);
+        text-wrap: pretty;
       }
 
       .dismiss-wrap {
@@ -158,7 +161,7 @@ export class GzToast extends LitElement {
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
-        min-height: 1.45em;
+        min-height: 1.5em;
         height: 1lh;
       }
 
@@ -176,25 +179,37 @@ export class GzToast extends LitElement {
         background-color: transparent;
         color: var(--gz-fg-secondary);
         cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: manipulation;
         transition:
           background-color var(--gz-duration-fast) var(--gz-ease-out),
           color var(--gz-duration-fast) var(--gz-ease-out),
           transform var(--gz-duration-fast) var(--gz-ease-out);
       }
 
+      @media (prefers-reduced-motion: no-preference) {
+        .dismiss:active {
+          transform: scale(0.94);
+        }
+      }
+
       .dismiss::before {
         content: "";
         position: absolute;
-        inset: -6px;
+        inset: -10px;
       }
 
-      .dismiss:hover {
-        background-color: var(--gz-bg-hover);
-        color: var(--gz-fg-primary);
+      @media (hover: hover) and (pointer: fine) {
+        .dismiss:hover {
+          background-color: var(--gz-bg-hover);
+          color: var(--gz-fg-primary);
+        }
       }
 
       .dismiss:active {
         background-color: var(--gz-bg-active);
+        transition-duration: var(--gz-duration-press);
       }
 
       .dismiss:focus-visible {
@@ -223,19 +238,51 @@ export class GzToast extends LitElement {
   @property({ type: Boolean, reflect: true })
   dismissible = true;
 
+  @property({ type: Boolean, attribute: false })
+  get stackPaused(): boolean {
+    return this.isStackPaused;
+  }
+
+  set stackPaused(value: boolean) {
+    const next = Boolean(value);
+    if (next === this.isStackPaused) {
+      return;
+    }
+    this.isStackPaused = next;
+    if (next) {
+      this.pauseTimer();
+    } else {
+      this.resumeTimer();
+    }
+  }
+
   private timerId?: ReturnType<typeof setTimeout>;
   private remainingMs = 0;
   private timerStartedAt = 0;
   private isHovered = false;
   private isFocused = false;
+  private isPressed = false;
+  private isDocumentHidden = false;
+  private isWindowBlurred = false;
+  private isStackPaused = false;
   private dismissed = false;
 
   override connectedCallback(): void {
     super.connectedCallback();
+    this.isDocumentHidden =
+      typeof document !== "undefined" && document.visibilityState === "hidden";
     this.addEventListener("mouseenter", this.handleMouseEnter);
     this.addEventListener("mouseleave", this.handleMouseLeave);
     this.addEventListener("focusin", this.handleFocusIn);
     this.addEventListener("focusout", this.handleFocusOut);
+    this.addEventListener("pointerdown", this.handlePointerDown);
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", this.handleVisibilityChange);
+    }
+    if (typeof window !== "undefined") {
+      window.addEventListener("blur", this.handleWindowBlur);
+      window.addEventListener("focus", this.handleWindowFocus);
+    }
     this.resetTimer();
   }
 
@@ -245,6 +292,15 @@ export class GzToast extends LitElement {
     this.removeEventListener("mouseleave", this.handleMouseLeave);
     this.removeEventListener("focusin", this.handleFocusIn);
     this.removeEventListener("focusout", this.handleFocusOut);
+    this.removeEventListener("pointerdown", this.handlePointerDown);
+    this.detachPointerEndListeners();
+    if (typeof document !== "undefined") {
+      document.removeEventListener("visibilitychange", this.handleVisibilityChange);
+    }
+    if (typeof window !== "undefined") {
+      window.removeEventListener("blur", this.handleWindowBlur);
+      window.removeEventListener("focus", this.handleWindowFocus);
+    }
     super.disconnectedCallback();
   }
 
@@ -269,6 +325,17 @@ export class GzToast extends LitElement {
     );
   }
 
+  private get isPaused(): boolean {
+    return (
+      this.isHovered ||
+      this.isFocused ||
+      this.isPressed ||
+      this.isDocumentHidden ||
+      this.isWindowBlurred ||
+      this.isStackPaused
+    );
+  }
+
   private resetTimer(): void {
     this.clearTimer();
     this.dismissed = false;
@@ -283,8 +350,7 @@ export class GzToast extends LitElement {
   private startTimer(): void {
     if (
       this.dismissed ||
-      this.isHovered ||
-      this.isFocused ||
+      this.isPaused ||
       this.remainingMs <= 0 ||
       !Number.isFinite(this.duration)
     ) {
@@ -310,7 +376,7 @@ export class GzToast extends LitElement {
   }
 
   private resumeTimer(): void {
-    if (this.dismissed || this.isHovered || this.isFocused) {
+    if (this.dismissed || this.isPaused) {
       return;
     }
     if (this.remainingMs > 0 && Number.isFinite(this.duration)) {
@@ -323,6 +389,14 @@ export class GzToast extends LitElement {
       clearTimeout(this.timerId);
       this.timerId = undefined;
     }
+  }
+
+  private detachPointerEndListeners(): void {
+    if (typeof window === "undefined") {
+      return;
+    }
+    window.removeEventListener("pointerup", this.handlePointerEnd, true);
+    window.removeEventListener("pointercancel", this.handlePointerEnd, true);
   }
 
   private readonly handleMouseEnter = (): void => {
@@ -346,6 +420,44 @@ export class GzToast extends LitElement {
       return;
     }
     this.isFocused = false;
+    this.resumeTimer();
+  };
+
+  private readonly handlePointerDown = (): void => {
+    this.isPressed = true;
+    this.pauseTimer();
+    if (typeof window !== "undefined") {
+      window.addEventListener("pointerup", this.handlePointerEnd, { capture: true, once: true });
+      window.addEventListener("pointercancel", this.handlePointerEnd, {
+        capture: true,
+        once: true,
+      });
+    }
+  };
+
+  private readonly handlePointerEnd = (): void => {
+    this.detachPointerEndListeners();
+    this.isPressed = false;
+    this.resumeTimer();
+  };
+
+  private readonly handleVisibilityChange = (): void => {
+    this.isDocumentHidden =
+      typeof document !== "undefined" && document.visibilityState === "hidden";
+    if (this.isDocumentHidden) {
+      this.pauseTimer();
+    } else {
+      this.resumeTimer();
+    }
+  };
+
+  private readonly handleWindowBlur = (): void => {
+    this.isWindowBlurred = true;
+    this.pauseTimer();
+  };
+
+  private readonly handleWindowFocus = (): void => {
+    this.isWindowBlurred = false;
     this.resumeTimer();
   };
 
@@ -413,9 +525,9 @@ export class GzToaster extends LitElement {
       .stack {
         position: fixed;
         inset: auto;
-        right: var(--gz-space-4);
-        bottom: var(--gz-space-4);
-        z-index: 70;
+        right: calc(var(--gz-space-4) + env(safe-area-inset-right, 0px));
+        bottom: calc(var(--gz-space-4) + env(safe-area-inset-bottom, 0px));
+        z-index: var(--gz-z-toast, 400);
         display: none;
         flex-direction: column;
         align-items: flex-end;
@@ -437,8 +549,18 @@ export class GzToaster extends LitElement {
       }
 
       gz-toast {
+        position: relative;
         width: 100%;
         pointer-events: auto;
+      }
+
+      gz-toast:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 100%;
+        height: var(--gz-space-2);
       }
     `,
   ];
@@ -446,10 +568,15 @@ export class GzToaster extends LitElement {
   @state()
   private items: ToastRecord[] = [];
 
+  private stackHovered = false;
+  private stackFocused = false;
+
   @query(".stack")
   private stackEl?: HTMLDivElement;
 
   override disconnectedCallback(): void {
+    this.stackHovered = false;
+    this.stackFocused = false;
     if (this.stackEl) {
       this.stackEl.classList.remove("is-open");
       if (supportsPopover(this.stackEl) && isPopoverOpen(this.stackEl)) {
@@ -492,10 +619,35 @@ export class GzToaster extends LitElement {
 
   dismiss(id: string): void {
     this.items = this.items.filter((item) => item.id !== id);
+    if (this.items.length === 0) {
+      this.stackHovered = false;
+      this.stackFocused = false;
+    } else if (this.stackFocused) {
+      queueMicrotask(() => {
+        const active = this.shadowRoot?.activeElement;
+        if (!active || !this.stackEl?.contains(active)) {
+          this.stackFocused = false;
+          this.syncChildrenStackPaused();
+        }
+      });
+    }
   }
 
   clear(): void {
     this.items = [];
+    this.stackHovered = false;
+    this.stackFocused = false;
+  }
+
+  private syncChildrenStackPaused(): void {
+    const paused = this.stackHovered || this.stackFocused;
+    const toasts = this.stackEl?.querySelectorAll<GzToast>("gz-toast");
+    if (!toasts) {
+      return;
+    }
+    for (const item of toasts) {
+      item.stackPaused = paused;
+    }
   }
 
   private syncPopoverState(): void {
@@ -533,7 +685,32 @@ export class GzToaster extends LitElement {
     this.dismiss(event.detail.id);
   }
 
+  private readonly handleStackMouseEnter = (): void => {
+    this.stackHovered = true;
+    this.syncChildrenStackPaused();
+  };
+
+  private readonly handleStackMouseLeave = (): void => {
+    this.stackHovered = false;
+    this.syncChildrenStackPaused();
+  };
+
+  private readonly handleStackFocusIn = (): void => {
+    this.stackFocused = true;
+    this.syncChildrenStackPaused();
+  };
+
+  private readonly handleStackFocusOut = (event: FocusEvent): void => {
+    const nextTarget = event.relatedTarget as Node | null;
+    if (nextTarget && this.stackEl?.contains(nextTarget)) {
+      return;
+    }
+    this.stackFocused = false;
+    this.syncChildrenStackPaused();
+  };
+
   protected override render(): TemplateResult {
+    const stackPaused = this.stackHovered || this.stackFocused;
     return html`
       <div
         class="stack"
@@ -541,6 +718,10 @@ export class GzToaster extends LitElement {
         popover="manual"
         aria-live="polite"
         aria-label="Notifications"
+        @mouseenter=${this.handleStackMouseEnter}
+        @mouseleave=${this.handleStackMouseLeave}
+        @focusin=${this.handleStackFocusIn}
+        @focusout=${this.handleStackFocusOut}
       >
         ${repeat(
           this.items,
@@ -553,6 +734,7 @@ export class GzToaster extends LitElement {
               .variant=${item.variant}
               .duration=${item.duration}
               .dismissible=${item.dismissible}
+              .stackPaused=${stackPaused}
               @gz-dismiss=${this.handleToastDismiss}
             ></gz-toast>
           `,

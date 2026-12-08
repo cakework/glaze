@@ -2,44 +2,15 @@ import { css, html, LitElement, nothing, type PropertyValues, type TemplateResul
 import { property, query } from "lit/decorators.js";
 import { icons } from "../../icons/icons.js";
 import { defineElement } from "../../internal/define.js";
-import {
-  containsDeep,
-  getDeepActiveElement,
-  isEventInsideOpenOverlay,
-  restoreFocus,
-} from "../../internal/focus.js";
+import { NativeDialogController } from "../../internal/dialog.js";
 import { nextControlId } from "../../internal/form-control.js";
+import { hasAssignedContent } from "../../internal/slot.js";
 import { reducedMotionStyles, sharedStyles } from "../../styles/shared.js";
 
 export type DialogSize = "sm" | "md" | "lg";
 
 export interface DialogCloseDetail {
   returnValue: string;
-}
-
-function hasAssignedContent(slot: HTMLSlotElement | undefined): boolean {
-  if (!slot) {
-    return false;
-  }
-  return slot.assignedNodes({ flatten: true }).some((node) => {
-    if (node.nodeType === Node.ELEMENT_NODE) {
-      return true;
-    }
-    return node.nodeType === Node.TEXT_NODE && (node.textContent?.trim().length ?? 0) > 0;
-  });
-}
-
-function isPointerOutsideRect(event: PointerEvent, rect: DOMRect): boolean {
-  return (
-    event.clientX < rect.left ||
-    event.clientX > rect.right ||
-    event.clientY < rect.top ||
-    event.clientY > rect.bottom
-  );
-}
-
-function supportsClosedBy(): boolean {
-  return typeof HTMLDialogElement !== "undefined" && "closedBy" in HTMLDialogElement.prototype;
 }
 
 export class GzDialog extends LitElement {
@@ -71,7 +42,7 @@ export class GzDialog extends LitElement {
         max-width: calc(100vw - var(--gz-space-8));
         max-height: calc(100dvh - var(--gz-space-8));
         padding: 0;
-        border: 1px solid var(--gz-border-default);
+        border: 0;
         border-radius: var(--gz-radius-lg);
         background-color: var(--gz-bg-elevated);
         color: var(--gz-fg-primary);
@@ -82,16 +53,23 @@ export class GzDialog extends LitElement {
         transform: translate(-50%, -50%);
         opacity: 0;
         transition-property: opacity, transform, display, overlay;
-        transition-duration: 200ms;
-        transition-timing-function: var(--gz-ease-in);
+        transition-duration: var(--gz-duration-fast);
+        transition-timing-function: var(--gz-ease-out);
         transition-behavior: allow-discrete;
       }
 
       dialog[open] {
         display: flex;
         opacity: 1;
-        transition-duration: var(--gz-duration-slow);
+        transition-duration: var(--gz-duration-base);
         transition-timing-function: var(--gz-ease-out);
+      }
+
+      @media (forced-colors: active) {
+        dialog {
+          outline: 1px solid CanvasText;
+          outline-offset: -1px;
+        }
       }
 
       @starting-style {
@@ -107,24 +85,24 @@ export class GzDialog extends LitElement {
       dialog::backdrop {
         overflow: hidden;
         overscroll-behavior: contain;
-        background-color: rgba(17, 17, 19, 0);
+        background-color: transparent;
         backdrop-filter: blur(0px);
         transition-property: background-color, backdrop-filter, display, overlay;
-        transition-duration: 200ms;
-        transition-timing-function: var(--gz-ease-in);
+        transition-duration: var(--gz-duration-fast);
+        transition-timing-function: var(--gz-ease-out);
         transition-behavior: allow-discrete;
       }
 
       dialog[open]::backdrop {
-        background-color: rgba(17, 17, 19, 0.48);
+        background-color: var(--gz-scrim);
         backdrop-filter: blur(2px);
-        transition-duration: var(--gz-duration-slow);
+        transition-duration: var(--gz-duration-base);
         transition-timing-function: var(--gz-ease-out);
       }
 
       @starting-style {
         dialog[open]::backdrop {
-          background-color: rgba(17, 17, 19, 0);
+          background-color: transparent;
           backdrop-filter: blur(0px);
         }
       }
@@ -160,7 +138,7 @@ export class GzDialog extends LitElement {
         justify-content: space-between;
         gap: var(--gz-space-3);
         padding: var(--gz-space-3) var(--gz-space-5);
-        border-bottom: 1px solid var(--gz-border-subtle);
+        border-bottom: var(--gz-border-hairline, 1px) solid var(--gz-border-subtle);
       }
 
       .header-content {
@@ -168,45 +146,67 @@ export class GzDialog extends LitElement {
         align-items: center;
         gap: var(--gz-space-2);
         min-width: 0;
-        min-height: var(--gz-space-8);
+        min-height: var(--gz-control-sm);
         flex: 1;
       }
 
       .heading {
-        font-size: var(--gz-text-base);
-        font-weight: 600;
-        line-height: 1.35;
+        font-family: var(--gz-font-display);
+        font-size: var(--gz-text-lg);
+        font-weight: var(--gz-heading-weight);
+        font-optical-sizing: auto;
+        line-height: 1.25;
+        letter-spacing: -0.015em;
+        text-wrap: balance;
         color: var(--gz-fg-primary);
       }
 
       .close-button {
+        position: relative;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
-        width: var(--gz-space-8);
-        height: var(--gz-space-8);
+        width: var(--gz-control-sm);
+        height: var(--gz-control-sm);
         padding: 0;
         border: 0;
         border-radius: var(--gz-radius-md);
         background-color: transparent;
         color: var(--gz-fg-secondary);
         cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: manipulation;
         transition:
           background-color var(--gz-duration-fast) var(--gz-ease-out),
           color var(--gz-duration-fast) var(--gz-ease-out),
           transform var(--gz-duration-fast) var(--gz-ease-out);
       }
 
-      .close-button:hover {
-        background-color: var(--gz-bg-hover);
-        color: var(--gz-fg-primary);
+      @media (prefers-reduced-motion: no-preference) {
+        .close-button:active {
+          transform: scale(0.94);
+        }
+      }
+
+      .close-button::before {
+        content: "";
+        position: absolute;
+        inset: -6px;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .close-button:hover {
+          background-color: var(--gz-bg-hover);
+          color: var(--gz-fg-primary);
+        }
       }
 
       .close-button:active {
         background-color: var(--gz-bg-active);
+        transition-duration: var(--gz-duration-press);
       }
-
 
       .close-button:focus-visible {
         outline: 2px solid var(--gz-accent);
@@ -230,7 +230,7 @@ export class GzDialog extends LitElement {
         justify-content: flex-end;
         gap: var(--gz-space-2);
         padding: var(--gz-space-4) var(--gz-space-5);
-        border-top: 1px solid var(--gz-border-subtle);
+        border-top: var(--gz-border-hairline, 1px) solid var(--gz-border-subtle);
       }
 
       .header[hidden],
@@ -271,29 +271,23 @@ export class GzDialog extends LitElement {
   private footerSlot?: HTMLSlotElement;
 
   private readonly headingId = nextControlId("gz-dialog-title");
-  private isDialogOpen = false;
-  private pressedOutside = false;
-  private previouslyFocused: HTMLElement | null = null;
+  private readonly dialogController = new NativeDialogController(this, {
+    getDialog: () => this.dialogEl,
+  });
 
   override connectedCallback(): void {
     super.connectedCallback();
-    if (this.open && this.dialogEl) {
-      this.openNativeDialog();
-    }
+    this.dialogController.handleConnected();
   }
 
   override disconnectedCallback(): void {
-    this.pressedOutside = false;
-    this.isDialogOpen = false;
-    this.previouslyFocused = null;
+    this.dialogController.handleDisconnected();
     super.disconnectedCallback();
   }
 
   protected override firstUpdated(): void {
     this.syncSlotChrome();
-    if (this.open) {
-      this.openNativeDialog();
-    }
+    this.dialogController.handleFirstUpdated();
   }
 
   protected override updated(changedProperties: PropertyValues<this>): void {
@@ -302,78 +296,16 @@ export class GzDialog extends LitElement {
     }
 
     if (changedProperties.has("open")) {
-      if (this.open) {
-        this.openNativeDialog();
-      } else if (this.isDialogOpen) {
-        this.close();
-      }
+      this.dialogController.handleOpenChanged();
     }
   }
 
   show(): void {
-    this.open = true;
-    this.openNativeDialog();
+    this.dialogController.show();
   }
 
   close(returnValue?: string): void {
-    const dialog = this.dialogEl;
-    const wasOpen = this.isDialogOpen || Boolean(dialog?.open) || this.open;
-    if (!wasOpen) {
-      return;
-    }
-
-    const resolvedValue = returnValue ?? dialog?.returnValue ?? "";
-    const previousFocus = this.previouslyFocused;
-    this.previouslyFocused = null;
-    this.isDialogOpen = false;
-    this.pressedOutside = false;
-
-    if (dialog) {
-      if (dialog.open) {
-        if (typeof dialog.close === "function") {
-          dialog.close(returnValue);
-        } else {
-          dialog.removeAttribute("open");
-        }
-      }
-      dialog.returnValue = "";
-    }
-
-    this.open = false;
-    restoreFocus(previousFocus);
-    this.emitClose(resolvedValue);
-  }
-
-  private openNativeDialog(): void {
-    const dialog = this.dialogEl;
-    if (!dialog || !this.isConnected) {
-      return;
-    }
-    if (!this.isDialogOpen) {
-      const active = getDeepActiveElement(this.ownerDocument);
-      this.previouslyFocused =
-        active && active !== this.ownerDocument?.body && !containsDeep(this, active)
-          ? active
-          : null;
-    }
-    if (!dialog.open) {
-      if (typeof dialog.showModal === "function") {
-        dialog.showModal();
-      } else {
-        dialog.setAttribute("open", "");
-      }
-    }
-    this.isDialogOpen = true;
-  }
-
-  private emitClose(returnValue: string): void {
-    this.dispatchEvent(
-      new CustomEvent<DialogCloseDetail>("gz-close", {
-        bubbles: true,
-        composed: true,
-        detail: { returnValue },
-      }),
-    );
+    this.dialogController.close(returnValue);
   }
 
   private syncSlotChrome(): void {
@@ -391,102 +323,6 @@ export class GzDialog extends LitElement {
     this.syncSlotChrome();
   }
 
-  private handleCloseButtonClick(): void {
-    if (!this.dismissible) {
-      return;
-    }
-    this.close("");
-  }
-
-  private handleNativeCancel(event: Event): void {
-    const cancelEvent = new CustomEvent("gz-cancel", {
-      bubbles: true,
-      composed: true,
-      cancelable: true,
-    });
-
-    if (!this.dismissible) {
-      event.preventDefault();
-      this.dispatchEvent(cancelEvent);
-      return;
-    }
-
-    const allowed = this.dispatchEvent(cancelEvent);
-    if (!allowed) {
-      event.preventDefault();
-    }
-  }
-
-  private handleNativeClose(): void {
-    const dialog = this.dialogEl;
-    if (!this.isDialogOpen || dialog?.open) {
-      if (dialog && !dialog.open) {
-        dialog.returnValue = "";
-      }
-      return;
-    }
-
-    const returnValue = dialog?.returnValue ?? "";
-    const previousFocus = this.previouslyFocused;
-    this.previouslyFocused = null;
-    if (dialog) {
-      dialog.returnValue = "";
-    }
-    this.isDialogOpen = false;
-    this.pressedOutside = false;
-    this.open = false;
-    restoreFocus(previousFocus);
-    this.emitClose(returnValue);
-  }
-
-  private handlePointerDown(event: PointerEvent): void {
-    const dialog = this.dialogEl;
-    if (
-      !dialog ||
-      !this.dismissible ||
-      !this.open ||
-      supportsClosedBy() ||
-      isEventInsideOpenOverlay(event, dialog)
-    ) {
-      this.pressedOutside = false;
-      return;
-    }
-    this.pressedOutside = isPointerOutsideRect(event, dialog.getBoundingClientRect());
-  }
-
-  private handlePointerUp(event: PointerEvent): void {
-    const dialog = this.dialogEl;
-    if (
-      !dialog ||
-      !this.dismissible ||
-      !this.open ||
-      supportsClosedBy() ||
-      isEventInsideOpenOverlay(event, dialog)
-    ) {
-      this.pressedOutside = false;
-      return;
-    }
-    const shouldDismiss =
-      this.pressedOutside && isPointerOutsideRect(event, dialog.getBoundingClientRect());
-    this.pressedOutside = false;
-    if (!shouldDismiss) {
-      return;
-    }
-
-    const cancelEvent = new CustomEvent("gz-cancel", {
-      bubbles: true,
-      composed: true,
-      cancelable: true,
-    });
-    if (this.dispatchEvent(cancelEvent)) {
-      this.close("");
-    }
-  }
-
-  private handlePointerCancel(): void {
-    this.pressedOutside = false;
-  }
-
   protected override render(): TemplateResult {
     return html`
       <dialog
@@ -494,11 +330,11 @@ export class GzDialog extends LitElement {
         closedby=${this.dismissible ? "any" : "none"}
         aria-labelledby=${this.heading ? this.headingId : nothing}
         aria-label=${!this.heading && this.label ? this.label : nothing}
-        @cancel=${this.handleNativeCancel}
-        @close=${this.handleNativeClose}
-        @pointerdown=${this.handlePointerDown}
-        @pointerup=${this.handlePointerUp}
-        @pointercancel=${this.handlePointerCancel}
+        @cancel=${this.dialogController.handleNativeCancel}
+        @close=${this.dialogController.handleNativeClose}
+        @pointerdown=${this.dialogController.handlePointerDown}
+        @pointerup=${this.dialogController.handlePointerUp}
+        @pointercancel=${this.dialogController.handlePointerCancel}
       >
         <div class="header" part="header">
           <div class="header-content">
@@ -527,7 +363,7 @@ export class GzDialog extends LitElement {
                     part="close-button"
                     type="button"
                     aria-label="Close"
-                    @click=${this.handleCloseButtonClick}
+                    @click=${this.dialogController.handleCloseButtonClick}
                   >
                     ${icons.close}
                   </button>

@@ -20,7 +20,7 @@ export class GzAccordionItem extends LitElement {
       }
 
       :host(:not(:first-of-type)) {
-        border-top: 1px solid var(--gz-border-subtle);
+        border-top: var(--gz-border-hairline, 1px) solid var(--gz-border-subtle);
       }
 
       .header {
@@ -46,7 +46,9 @@ export class GzAccordionItem extends LitElement {
         text-align: left;
         cursor: pointer;
         user-select: none;
-        transition: color var(--gz-duration-fast) var(--gz-ease-in-out);
+        -webkit-user-select: none;
+        touch-action: manipulation;
+        transition: color var(--gz-duration-fast) var(--gz-ease-out);
       }
 
       .trigger::before {
@@ -57,34 +59,18 @@ export class GzAccordionItem extends LitElement {
         background: var(--gz-bg-hover);
         opacity: 0;
         pointer-events: none;
-        transition: opacity var(--gz-duration-fast) var(--gz-ease-in-out);
+        transition: opacity var(--gz-duration-fast) var(--gz-ease-out);
       }
 
-      :host([open]) .trigger::before {
-        background: linear-gradient(
-          to bottom,
-          var(--gz-bg-hover) 0%,
-          var(--gz-bg-hover) 55%,
-          transparent 100%
-        );
-      }
-
-      .trigger:hover:not(:disabled)::before {
-        opacity: 1;
+      @media (hover: hover) and (pointer: fine) {
+        .trigger:hover:not(:disabled)::before {
+          opacity: 1;
+        }
       }
 
       .trigger:active:not(:disabled)::before {
         background: var(--gz-bg-active);
         opacity: 1;
-      }
-
-      :host([open]) .trigger:active:not(:disabled)::before {
-        background: linear-gradient(
-          to bottom,
-          var(--gz-bg-active) 0%,
-          var(--gz-bg-active) 55%,
-          transparent 100%
-        );
       }
 
       .trigger:focus-visible {
@@ -94,13 +80,14 @@ export class GzAccordionItem extends LitElement {
       }
 
       .trigger:disabled {
-        opacity: 0.45;
+        opacity: 0.5;
         cursor: not-allowed;
       }
 
       .heading-text {
         flex: 1 1 auto;
         min-width: 0;
+        text-wrap: pretty;
       }
 
       .icon {
@@ -114,11 +101,13 @@ export class GzAccordionItem extends LitElement {
         transform: rotate(0deg);
         transition:
           transform var(--gz-duration-base) var(--gz-ease-in-out),
-          color var(--gz-duration-fast) var(--gz-ease-in-out);
+          color var(--gz-duration-fast) var(--gz-ease-out);
       }
 
-      .trigger:hover:not(:disabled) .icon {
-        color: var(--gz-fg-primary);
+      @media (hover: hover) and (pointer: fine) {
+        .trigger:hover:not(:disabled) .icon {
+          color: var(--gz-fg-primary);
+        }
       }
 
       :host([open]) .icon {

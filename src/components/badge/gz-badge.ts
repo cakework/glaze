@@ -20,15 +20,16 @@ export class GzBadge extends LitElement {
         align-items: center;
         gap: var(--gz-space-1_5);
         padding: calc(var(--gz-space-1) / 2) var(--gz-space-2_5);
-        border: 1px solid var(--gz-border-subtle);
+        border: 1px solid var(--gz-border-default);
         border-radius: var(--gz-radius-full);
-        background-color: var(--gz-bg-surface);
+        background-color: var(--gz-bg-subtle);
         color: var(--gz-fg-secondary);
         font-family: var(--gz-font-sans);
         font-size: var(--gz-text-xs);
         font-weight: 500;
+        font-variant-numeric: tabular-nums;
         letter-spacing: normal;
-        line-height: 1.3;
+        line-height: 1.25;
         white-space: nowrap;
       }
 
@@ -66,6 +67,7 @@ export class GzBadge extends LitElement {
         height: var(--gz-space-1_5);
         border-radius: var(--gz-radius-full);
         background-color: currentColor;
+        pointer-events: none;
         flex-shrink: 0;
       }
 

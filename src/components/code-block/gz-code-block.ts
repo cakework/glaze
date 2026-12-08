@@ -48,9 +48,9 @@ export class GzCodeBlock extends LitElement {
         flex-direction: column;
         min-width: 0;
         overflow: hidden;
-        border: 1px solid var(--gz-border-subtle);
-        border-radius: var(--gz-radius-md);
-        background-color: var(--gz-bg-subtle);
+        border: 1px solid var(--gz-border-default);
+        border-radius: var(--gz-radius-lg);
+        background-color: var(--gz-bg-canvas);
         color: var(--gz-fg-primary);
       }
 
@@ -61,8 +61,8 @@ export class GzCodeBlock extends LitElement {
         gap: var(--gz-space-3);
         min-height: calc(var(--gz-control-sm) + var(--gz-space-2) + 1px);
         padding: var(--gz-space-1) var(--gz-space-2) var(--gz-space-1) var(--gz-space-4);
-        border-bottom: 1px solid var(--gz-border-subtle);
-        background-color: var(--gz-bg-surface);
+        border-bottom: var(--gz-border-hairline, 1px) solid var(--gz-border-subtle);
+        background-color: var(--gz-bg-subtle);
       }
 
       .meta {
@@ -104,6 +104,20 @@ export class GzCodeBlock extends LitElement {
         flex: 1;
         min-width: 0;
         overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: thin;
+        scrollbar-color: var(--gz-border-strong) transparent;
+      }
+
+      @supports not (scrollbar-color: auto) {
+        .code-scroll::-webkit-scrollbar {
+          height: var(--gz-space-1_5);
+        }
+
+        .code-scroll::-webkit-scrollbar-thumb {
+          background-color: var(--gz-border-strong);
+          border-radius: var(--gz-radius-full);
+        }
       }
 
       .line-numbers {
@@ -111,9 +125,10 @@ export class GzCodeBlock extends LitElement {
         flex-direction: column;
         flex-shrink: 0;
         padding-right: var(--gz-space-3);
-        border-right: 1px solid var(--gz-border-subtle);
+        border-right: var(--gz-border-hairline, 1px) solid var(--gz-border-subtle);
         text-align: right;
         user-select: none;
+        -webkit-user-select: none;
         font-family: var(--gz-font-mono);
         font-size: var(--gz-text-xs);
         font-variant-numeric: tabular-nums;
@@ -124,6 +139,7 @@ export class GzCodeBlock extends LitElement {
       .prompt {
         flex-shrink: 0;
         user-select: none;
+        -webkit-user-select: none;
         font-family: var(--gz-font-mono);
         font-size: var(--gz-text-xs);
         line-height: 1.55;

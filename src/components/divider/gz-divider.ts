@@ -1,21 +1,10 @@
 import { css, html, LitElement, nothing, type TemplateResult } from "lit";
 import { property, query, state } from "lit/decorators.js";
 import { defineElement } from "../../internal/define.js";
+import { hasAssignedContent, hasMeaningfulNodes } from "../../internal/slot.js";
 import { reducedMotionStyles, sharedStyles } from "../../styles/shared.js";
 
 export type DividerOrientation = "horizontal" | "vertical";
-
-function hasMeaningfulNodes(nodes: Iterable<Node>): boolean {
-  for (const node of nodes) {
-    if (node.nodeType === Node.ELEMENT_NODE) {
-      return true;
-    }
-    if (node.nodeType === Node.TEXT_NODE && (node.textContent?.trim().length ?? 0) > 0) {
-      return true;
-    }
-  }
-  return false;
-}
 
 export class GzDivider extends LitElement {
   static override styles = [
@@ -43,8 +32,9 @@ export class GzDivider extends LitElement {
 
       .line {
         flex: 1 1 0%;
-        height: 1px;
+        height: var(--gz-border-hairline, 1px);
         background-color: var(--gz-border-subtle);
+        pointer-events: none;
       }
 
       .label {
@@ -61,10 +51,11 @@ export class GzDivider extends LitElement {
       }
 
       .vertical {
-        width: 1px;
+        width: var(--gz-border-hairline, 1px);
         align-self: stretch;
         min-height: 1em;
         background-color: var(--gz-border-subtle);
+        pointer-events: none;
       }
     `,
   ];
@@ -87,7 +78,7 @@ export class GzDivider extends LitElement {
     if (!this.defaultSlot) {
       return;
     }
-    this.hasLabel = hasMeaningfulNodes(this.defaultSlot.assignedNodes({ flatten: true }));
+    this.hasLabel = hasAssignedContent(this.defaultSlot);
   }
 
   private handleSlotChange(): void {

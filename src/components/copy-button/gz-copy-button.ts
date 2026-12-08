@@ -36,9 +36,10 @@ export class GzCopyButton extends LitElement {
         height: var(--gz-control-sm);
         padding: 0 var(--gz-space-2_5);
         gap: var(--gz-space-1_5);
-        border: 1px solid var(--gz-border-control);
+        border: 1px solid var(--gz-border-default);
         border-radius: var(--gz-radius-md);
         background-color: var(--gz-bg-elevated);
+        background-image: var(--gz-surface-gradient);
         color: var(--gz-fg-primary);
         box-shadow: var(--gz-shadow-xs);
         font-family: var(--gz-font-sans);
@@ -47,16 +48,15 @@ export class GzCopyButton extends LitElement {
         line-height: 1;
         white-space: nowrap;
         user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        touch-action: manipulation;
         cursor: pointer;
         transition:
-          height var(--gz-duration-base) var(--gz-ease-in-out),
-          padding var(--gz-duration-base) var(--gz-ease-in-out),
-          gap var(--gz-duration-base) var(--gz-ease-in-out),
-          font-size var(--gz-duration-base) var(--gz-ease-in-out),
-          background-color var(--gz-duration-fast) var(--gz-ease-in-out),
-          color var(--gz-duration-fast) var(--gz-ease-in-out),
-          border-color var(--gz-duration-fast) var(--gz-ease-in-out),
-          box-shadow var(--gz-duration-fast) var(--gz-ease-in-out),
+          background-color var(--gz-duration-fast) var(--gz-ease-out),
+          color var(--gz-duration-fast) var(--gz-ease-out),
+          border-color var(--gz-duration-fast) var(--gz-ease-out),
+          box-shadow var(--gz-duration-fast) var(--gz-ease-out),
           transform var(--gz-duration-fast) var(--gz-ease-out);
       }
 
@@ -67,19 +67,33 @@ export class GzCopyButton extends LitElement {
         font-size: var(--gz-text-sm);
       }
 
-      .button:hover:not(:disabled) {
-        background-color: var(--gz-bg-hover);
-        border-color: var(--gz-border-control-hover);
+      @media (hover: hover) and (pointer: fine) {
+        .button:hover:not(:disabled) {
+          background-color: var(--gz-bg-hover);
+          background-image: none;
+          border-color: var(--gz-border-strong);
+        }
       }
 
       .button[data-copied="true"] {
         background-color: var(--gz-success-bg);
+        background-image: none;
         border-color: var(--gz-success-border);
         color: var(--gz-success-fg);
       }
 
       .button:active:not(:disabled) {
         background-color: var(--gz-bg-active);
+        background-image: none;
+        border-color: var(--gz-border-strong);
+        box-shadow: var(--gz-shadow-inset);
+        transition-duration: var(--gz-duration-press);
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .button:active:not(:disabled) {
+          transform: scale(0.97);
+        }
       }
 
       .button:focus-visible {
@@ -126,47 +140,39 @@ export class GzCopyButton extends LitElement {
       @media (prefers-reduced-motion: no-preference) {
         .icon {
           transition:
-            opacity var(--gz-duration-base) var(--gz-ease-out),
-            transform var(--gz-duration-base) var(--gz-ease-spring);
+            opacity var(--gz-duration-fast) var(--gz-ease-out),
+            transform var(--gz-duration-base) var(--gz-ease-out),
+            filter var(--gz-duration-fast) var(--gz-ease-out);
         }
 
         .icon-copy {
           transform: scale(1);
+          filter: blur(0px);
         }
 
         .icon-check {
-          transform: scale(0.75);
+          transform: scale(0.86);
+          filter: blur(2px);
         }
 
         .button[data-copied="true"] .icon-copy {
-          transform: scale(0.75);
+          transform: scale(0.86);
+          filter: blur(2px);
         }
 
         .button[data-copied="true"] .icon-check {
           transform: scale(1);
-          animation: gz-copy-check-pop var(--gz-duration-slow) var(--gz-ease-spring);
+          filter: blur(0px);
         }
 
         .check-path {
           stroke-dasharray: 16;
           stroke-dashoffset: 16;
-          transition: stroke-dashoffset var(--gz-duration-slow) var(--gz-ease-out);
+          transition: stroke-dashoffset var(--gz-duration-base) var(--gz-ease-out);
         }
 
         .button[data-copied="true"] .check-path {
           stroke-dashoffset: 0;
-        }
-      }
-
-      @keyframes gz-copy-check-pop {
-        0% {
-          transform: scale(0.78);
-        }
-        65% {
-          transform: scale(1.08);
-        }
-        100% {
-          transform: scale(1);
         }
       }
 

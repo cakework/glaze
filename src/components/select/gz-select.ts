@@ -45,21 +45,20 @@ export class GzSelect extends LitElement {
         height: var(--gz-control-md);
         padding: 0 var(--gz-space-8) 0 var(--gz-space-3);
         background-color: var(--gz-bg-elevated);
-        border: 1px solid var(--gz-border-control);
+        border: 1px solid var(--gz-border-default);
         border-radius: var(--gz-radius-md);
+        box-shadow: var(--gz-shadow-inset);
         color: var(--gz-fg-primary);
         font-family: var(--gz-font-sans);
         font-size: var(--gz-text-sm);
         line-height: 1.4;
         cursor: pointer;
         outline: none;
+        touch-action: manipulation;
         transition:
-          height var(--gz-duration-base) var(--gz-ease-in-out),
-          padding var(--gz-duration-base) var(--gz-ease-in-out),
-          font-size var(--gz-duration-base) var(--gz-ease-in-out),
-          border-color var(--gz-duration-fast) var(--gz-ease-in-out),
-          box-shadow var(--gz-duration-fast) var(--gz-ease-in-out),
-          background-color var(--gz-duration-fast) var(--gz-ease-in-out);
+          border-color var(--gz-duration-fast) var(--gz-ease-out),
+          box-shadow var(--gz-duration-fast) var(--gz-ease-out),
+          background-color var(--gz-duration-fast) var(--gz-ease-out);
       }
 
       :host([size="sm"]) .select {
@@ -70,21 +69,33 @@ export class GzSelect extends LitElement {
 
       :host([size="lg"]) .select {
         height: var(--gz-control-lg);
-        padding: 0 var(--gz-space-8) 0 var(--gz-space-3);
+        padding: 0 var(--gz-space-8) 0 var(--gz-space-4);
         font-size: var(--gz-text-base);
+      }
+
+      @media (pointer: coarse) {
+        .select,
+        :host([size="sm"]) .select,
+        :host([size="md"]) .select {
+          font-size: var(--gz-text-base);
+        }
       }
 
       .select[data-placeholder="true"] {
         color: var(--gz-fg-muted);
       }
 
-      .select:hover:not(:disabled) {
-        border-color: var(--gz-border-control-hover);
+      @media (hover: hover) and (pointer: fine) {
+        .select:hover:not(:disabled) {
+          border-color: var(--gz-border-strong);
+        }
       }
 
       .select:focus:not(:disabled) {
         border-color: var(--gz-accent);
-        box-shadow: 0 0 0 3px var(--gz-focus-ring);
+        box-shadow:
+          var(--gz-shadow-inset),
+          0 0 0 3px var(--gz-focus-ring);
       }
 
       .select[data-invalid="true"] {
@@ -93,12 +104,15 @@ export class GzSelect extends LitElement {
 
       .select[data-invalid="true"]:focus:not(:disabled) {
         border-color: var(--gz-danger-fg);
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--gz-danger-fg) 24%, transparent);
+        box-shadow:
+          var(--gz-shadow-inset),
+          0 0 0 3px var(--gz-danger-focus-ring);
       }
 
       .select:disabled {
         background-color: var(--gz-bg-subtle);
-        opacity: 0.6;
+        box-shadow: none;
+        opacity: 0.5;
         cursor: not-allowed;
       }
 
@@ -114,23 +128,6 @@ export class GzSelect extends LitElement {
 
       .light-slot {
         display: none;
-      }
-
-      @media (prefers-reduced-motion: no-preference) {
-        .error {
-          animation: gz-field-error-in 140ms var(--gz-ease-out);
-        }
-      }
-
-      @keyframes gz-field-error-in {
-        from {
-          opacity: 0;
-          transform: translateY(-2px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
       }
     `,
   ];

@@ -48,6 +48,8 @@ export class GzRadio extends LitElement {
         outline: none;
         cursor: pointer;
         user-select: none;
+        -webkit-user-select: none;
+        touch-action: manipulation;
       }
 
       :host([disabled]),
@@ -86,27 +88,60 @@ export class GzRadio extends LitElement {
         width: var(--gz-space-4);
         height: var(--gz-space-4);
         background-color: var(--gz-bg-elevated);
-        border: 1.5px solid var(--gz-radio-indicator-border, var(--gz-border-control));
+        border: 1px solid var(--gz-radio-indicator-border, var(--gz-border-default));
         border-radius: var(--gz-radius-full);
+        box-shadow: var(--gz-shadow-inset);
         transition:
-          background-color var(--gz-duration-base) var(--gz-ease-in-out),
-          border-color var(--gz-duration-base) var(--gz-ease-in-out),
-          box-shadow var(--gz-duration-fast) var(--gz-ease-in-out);
+          background-color var(--gz-duration-fast) var(--gz-ease-out),
+          border-color var(--gz-duration-fast) var(--gz-ease-out),
+          box-shadow var(--gz-duration-fast) var(--gz-ease-out),
+          transform var(--gz-duration-fast) var(--gz-ease-out);
       }
 
-      :host(:hover:not([disabled]):not([aria-disabled="true"])) .indicator {
-        border-color: var(--gz-border-control-hover);
+      @media (prefers-reduced-motion: no-preference) {
+        :host(:active:not([disabled]):not([aria-disabled="true"])) .indicator {
+          transform: scale(0.94);
+        }
+      }
+
+      .indicator::before {
+        content: "";
+        position: absolute;
+        inset: -6px;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        :host(:hover:not([disabled]):not([aria-disabled="true"])) .indicator {
+          border-color: var(--gz-border-strong);
+        }
+      }
+
+      :host(:active:not([disabled]):not([aria-disabled="true"])) .indicator {
+        background-color: var(--gz-bg-active);
+        border-color: var(--gz-border-strong);
+        transition-duration: var(--gz-duration-press);
       }
 
       :host([checked]) .indicator {
         background-color: var(--gz-accent);
-        border-color: var(--gz-accent);
-        box-shadow: var(--gz-ink-rim);
+        background-image: var(--gz-glaze-sheen);
+        border-color: color-mix(in oklab, var(--gz-accent) 92%, #000000);
+        box-shadow: var(--gz-shadow-solid);
       }
 
-      :host(:hover:not([disabled]):not([aria-disabled="true"])[checked]) .indicator {
-        background-color: var(--gz-accent-hover);
-        border-color: var(--gz-accent-hover);
+      @media (hover: hover) and (pointer: fine) {
+        :host(:hover:not([disabled]):not([aria-disabled="true"])[checked]) .indicator {
+          background-color: var(--gz-accent-hover);
+          border-color: color-mix(in oklab, var(--gz-accent-hover) 92%, #000000);
+        }
+      }
+
+      :host(:active:not([disabled]):not([aria-disabled="true"])[checked]) .indicator {
+        background-color: color-mix(in oklab, var(--gz-accent) 88%, var(--gz-accent-fg));
+        background-image: none;
+        border-color: color-mix(in oklab, var(--gz-accent) 88%, var(--gz-accent-fg));
+        box-shadow: var(--gz-shadow-solid-active);
+        transition-duration: var(--gz-duration-press);
       }
 
       :host(:focus-visible) {
@@ -114,10 +149,10 @@ export class GzRadio extends LitElement {
       }
 
       :host(:focus-visible) .indicator {
-        border-color: var(--gz-accent);
-        outline: 2px solid var(--gz-accent);
+        border-color: var(--gz-radio-focus-color, var(--gz-accent));
+        outline: 2px solid var(--gz-radio-focus-color, var(--gz-accent));
         outline-offset: 2px;
-        box-shadow: 0 0 0 3px var(--gz-focus-ring);
+        box-shadow: 0 0 0 3px var(--gz-radio-focus-ring, var(--gz-focus-ring));
       }
 
       .dot {
@@ -137,7 +172,7 @@ export class GzRadio extends LitElement {
 
       @media (prefers-reduced-motion: no-preference) {
         .dot {
-          transform: scale(0.35);
+          transform: scale(0.7);
         }
 
         :host([checked]) .dot {
@@ -286,23 +321,8 @@ export class GzRadioGroup extends LitElement {
 
       .group[data-invalid="true"] {
         --gz-radio-indicator-border: var(--gz-danger-fg);
-      }
-
-      @media (prefers-reduced-motion: no-preference) {
-        .error {
-          animation: gz-field-error-in 140ms var(--gz-ease-out);
-        }
-      }
-
-      @keyframes gz-field-error-in {
-        from {
-          opacity: 0;
-          transform: translateY(-2px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
+        --gz-radio-focus-color: var(--gz-danger-fg);
+        --gz-radio-focus-ring: var(--gz-danger-focus-ring);
       }
     `,
   ];

@@ -43,18 +43,22 @@ export class GzButton extends LitElement {
         white-space: nowrap;
         text-decoration: none;
         user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        touch-action: manipulation;
         cursor: pointer;
         transition:
-          height var(--gz-duration-base) var(--gz-ease-in-out),
-          padding var(--gz-duration-base) var(--gz-ease-in-out),
-          gap var(--gz-duration-base) var(--gz-ease-in-out),
-          font-size var(--gz-duration-base) var(--gz-ease-in-out),
-          border-radius var(--gz-duration-base) var(--gz-ease-in-out),
-          background-color var(--gz-duration-fast) var(--gz-ease-in-out),
-          color var(--gz-duration-fast) var(--gz-ease-in-out),
-          border-color var(--gz-duration-fast) var(--gz-ease-in-out),
-          box-shadow var(--gz-duration-fast) var(--gz-ease-in-out),
+          background-color var(--gz-duration-fast) var(--gz-ease-out),
+          color var(--gz-duration-fast) var(--gz-ease-out),
+          border-color var(--gz-duration-fast) var(--gz-ease-out),
+          box-shadow var(--gz-duration-fast) var(--gz-ease-out),
           transform var(--gz-duration-fast) var(--gz-ease-out);
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .button:active:not(:disabled):not([aria-disabled="true"]):not([data-loading="true"]) {
+          transform: scale(0.97);
+        }
       }
 
       :host([size="sm"]) .button {
@@ -74,36 +78,51 @@ export class GzButton extends LitElement {
       :host([variant="primary"]) .button,
       :host(:not([variant])) .button {
         background-color: var(--gz-accent);
+        background-image: var(--gz-glaze-sheen);
         color: var(--gz-accent-fg);
-        border-color: transparent;
-        box-shadow: var(--gz-ink-rim);
+        border-color: color-mix(in oklab, var(--gz-accent) 92%, #000000);
+        box-shadow: var(--gz-shadow-solid);
       }
 
-      :host([variant="primary"]) .button:hover:not(:disabled):not([aria-disabled="true"]),
-      :host(:not([variant])) .button:hover:not(:disabled):not([aria-disabled="true"]) {
-        background-color: var(--gz-accent-hover);
+      @media (hover: hover) and (pointer: fine) {
+        :host([variant="primary"]) .button:hover:not(:disabled):not([aria-disabled="true"]),
+        :host(:not([variant])) .button:hover:not(:disabled):not([aria-disabled="true"]) {
+          background-color: var(--gz-accent-hover);
+          border-color: color-mix(in oklab, var(--gz-accent-hover) 92%, #000000);
+        }
       }
 
       :host([variant="primary"]) .button:active:not(:disabled):not([aria-disabled="true"]),
       :host(:not([variant])) .button:active:not(:disabled):not([aria-disabled="true"]) {
-        background-color: color-mix(in srgb, var(--gz-accent) 88%, var(--gz-accent-fg));
+        background-color: color-mix(in oklab, var(--gz-accent) 88%, var(--gz-accent-fg));
+        background-image: none;
+        border-color: color-mix(in oklab, var(--gz-accent) 88%, var(--gz-accent-fg));
+        box-shadow: var(--gz-shadow-solid-active);
+        transition-duration: var(--gz-duration-press);
       }
 
       :host([variant="secondary"]) .button {
         background-color: var(--gz-bg-elevated);
+        background-image: var(--gz-surface-gradient);
         color: var(--gz-fg-primary);
-        border-color: var(--gz-border-control);
+        border-color: var(--gz-border-default);
         box-shadow: var(--gz-shadow-xs);
       }
 
-      :host([variant="secondary"]) .button:hover:not(:disabled):not([aria-disabled="true"]) {
-        background-color: var(--gz-bg-hover);
-        border-color: var(--gz-border-control-hover);
+      @media (hover: hover) and (pointer: fine) {
+        :host([variant="secondary"]) .button:hover:not(:disabled):not([aria-disabled="true"]) {
+          background-color: var(--gz-bg-hover);
+          background-image: none;
+          border-color: var(--gz-border-strong);
+        }
       }
 
       :host([variant="secondary"]) .button:active:not(:disabled):not([aria-disabled="true"]) {
         background-color: var(--gz-bg-active);
-        border-color: var(--gz-border-control-hover);
+        background-image: none;
+        border-color: var(--gz-border-strong);
+        box-shadow: var(--gz-shadow-inset);
+        transition-duration: var(--gz-duration-press);
       }
 
       :host([variant="ghost"]) .button {
@@ -112,27 +131,38 @@ export class GzButton extends LitElement {
         border-color: transparent;
       }
 
-      :host([variant="ghost"]) .button:hover:not(:disabled):not([aria-disabled="true"]) {
-        background-color: var(--gz-bg-hover);
+      @media (hover: hover) and (pointer: fine) {
+        :host([variant="ghost"]) .button:hover:not(:disabled):not([aria-disabled="true"]) {
+          background-color: var(--gz-bg-hover);
+        }
       }
 
       :host([variant="ghost"]) .button:active:not(:disabled):not([aria-disabled="true"]) {
         background-color: var(--gz-bg-active);
+        transition-duration: var(--gz-duration-press);
       }
 
       :host([variant="danger"]) .button {
         background-color: var(--gz-danger-solid);
+        background-image: var(--gz-glaze-sheen);
         color: var(--gz-danger-solid-fg);
-        border-color: transparent;
-        box-shadow: var(--gz-ink-rim);
+        border-color: color-mix(in oklab, var(--gz-danger-solid) 92%, #000000);
+        box-shadow: var(--gz-shadow-solid);
       }
 
-      :host([variant="danger"]) .button:hover:not(:disabled):not([aria-disabled="true"]) {
-        background-color: var(--gz-danger-solid-hover);
+      @media (hover: hover) and (pointer: fine) {
+        :host([variant="danger"]) .button:hover:not(:disabled):not([aria-disabled="true"]) {
+          background-color: var(--gz-danger-solid-hover);
+          border-color: color-mix(in oklab, var(--gz-danger-solid-hover) 92%, #000000);
+        }
       }
 
       :host([variant="danger"]) .button:active:not(:disabled):not([aria-disabled="true"]) {
-        background-color: color-mix(in srgb, var(--gz-danger-solid) 86%, #000000);
+        background-color: color-mix(in oklab, var(--gz-danger-solid) 86%, #000000);
+        background-image: none;
+        border-color: color-mix(in oklab, var(--gz-danger-solid) 86%, #000000);
+        box-shadow: var(--gz-shadow-solid-active);
+        transition-duration: var(--gz-duration-press);
       }
 
       .button:focus-visible {
@@ -187,10 +217,17 @@ export class GzButton extends LitElement {
         align-items: center;
       }
 
+      ::slotted([slot="prefix"]),
+      ::slotted([slot="suffix"]) {
+        display: inline-flex;
+        align-items: center;
+        flex-shrink: 0;
+      }
+
       @keyframes gz-button-spinner-in {
         from {
           opacity: 0;
-          transform: scale(0.7);
+          transform: scale(0.88);
         }
         to {
           opacity: 1;
@@ -233,6 +270,21 @@ export class GzButton extends LitElement {
   @property({ type: String })
   value = "";
 
+  @property({ type: String })
+  href = "";
+
+  @property({ type: String })
+  target = "";
+
+  @property({ type: String })
+  rel = "";
+
+  @property({ type: String })
+  label = "";
+
+  @property({ attribute: false })
+  pressed?: boolean;
+
   @state()
   private formDisabled = false;
 
@@ -268,7 +320,7 @@ export class GzButton extends LitElement {
   protected override update(changedProperties: PropertyValues<this>): void {
     const shouldAnimateWidth = this.hasUpdated && changedProperties.has("size");
     const button = shouldAnimateWidth
-      ? this.shadowRoot?.querySelector<HTMLButtonElement>(".button")
+      ? this.shadowRoot?.querySelector<HTMLElement>(".button")
       : null;
     const prevWidth = button ? button.getBoundingClientRect().width : 0;
 
@@ -289,7 +341,7 @@ export class GzButton extends LitElement {
       return;
     }
 
-    if (this.type !== "submit" && this.type !== "reset") {
+    if (this.href || (this.type !== "submit" && this.type !== "reset")) {
       return;
     }
 
@@ -344,6 +396,44 @@ export class GzButton extends LitElement {
   protected override render(): TemplateResult {
     const nativeDisabled = this.isDisabled && !this.accessibleWhenDisabled;
     const ariaDisabled = !nativeDisabled && (this.isDisabled || this.loading);
+    const ariaPressed = this.pressed === undefined ? nothing : this.pressed ? "true" : "false";
+    const inner = html`
+      <span class="content" part="content">
+        <slot name="prefix"></slot>
+        <span class="label" part="label"><slot></slot></span>
+        <slot name="suffix"></slot>
+      </span>
+      ${
+        this.loading
+          ? html`<span class="spinner" part="spinner" aria-hidden="true">${icons.spinner}</span>`
+          : nothing
+      }
+    `;
+
+    if (this.href) {
+      const linkInactive = this.isDisabled || this.loading;
+      const resolvedRel = this.rel || (this.target === "_blank" ? "noopener noreferrer" : "");
+      return html`
+        <a
+          class="button"
+          part="button"
+          href=${linkInactive ? nothing : this.href}
+          target=${this.target || nothing}
+          rel=${resolvedRel || nothing}
+          role=${linkInactive ? "link" : nothing}
+          tabindex=${nativeDisabled ? "-1" : nothing}
+          aria-label=${this.label || nothing}
+          aria-disabled=${linkInactive ? "true" : nothing}
+          aria-busy=${this.loading ? "true" : nothing}
+          data-disabled=${this.isDisabled ? "true" : nothing}
+          data-loading=${this.loading ? "true" : nothing}
+          @click=${this.handleButtonClick}
+          @keydown=${this.handleButtonKeyDown}
+        >
+          ${inner}
+        </a>
+      `;
+    }
 
     return html`
       <button
@@ -351,6 +441,8 @@ export class GzButton extends LitElement {
         part="button"
         type="button"
         ?disabled=${nativeDisabled}
+        aria-label=${this.label || nothing}
+        aria-pressed=${ariaPressed}
         aria-disabled=${ariaDisabled ? "true" : nothing}
         aria-busy=${this.loading ? "true" : nothing}
         data-disabled=${this.isDisabled ? "true" : nothing}
@@ -358,16 +450,7 @@ export class GzButton extends LitElement {
         @click=${this.handleButtonClick}
         @keydown=${this.handleButtonKeyDown}
       >
-        <span class="content" part="content">
-          <slot name="prefix"></slot>
-          <span class="label" part="label"><slot></slot></span>
-          <slot name="suffix"></slot>
-        </span>
-        ${
-          this.loading
-            ? html`<span class="spinner" part="spinner" aria-hidden="true">${icons.spinner}</span>`
-            : nothing
-        }
+        ${inner}
       </button>
     `;
   }

@@ -1,22 +1,11 @@
 import { css, html, LitElement, type TemplateResult } from "lit";
 import { property, query } from "lit/decorators.js";
 import { defineElement } from "../../internal/define.js";
+import { hasAssignedContent } from "../../internal/slot.js";
 import { reducedMotionStyles, sharedStyles } from "../../styles/shared.js";
 
 export type CardVariant = "default" | "subtle" | "elevated" | "tinted";
 export type CardPadding = "none" | "sm" | "md" | "lg";
-
-function hasAssignedContent(slot: HTMLSlotElement | undefined): boolean {
-  if (!slot) {
-    return false;
-  }
-  return slot.assignedNodes({ flatten: true }).some((node) => {
-    if (node.nodeType === Node.ELEMENT_NODE) {
-      return true;
-    }
-    return node.nodeType === Node.TEXT_NODE && (node.textContent?.trim().length ?? 0) > 0;
-  });
-}
 
 export class GzCard extends LitElement {
   static override styles = [
@@ -62,25 +51,36 @@ export class GzCard extends LitElement {
         height: 100%;
         overflow: hidden;
         border-radius: var(--gz-radius-lg);
-        background-color: var(--gz-bg-canvas);
-        border: 1px solid var(--gz-border-default);
+        background-color: var(--gz-bg-elevated);
+        border: 0;
+        box-shadow: var(--gz-shadow-sm);
         color: var(--gz-fg-primary);
       }
 
       :host([variant="subtle"]) .card {
         background-color: var(--gz-bg-subtle);
         border: 1px solid var(--gz-border-subtle);
+        box-shadow: none;
       }
 
       :host([variant="elevated"]) .card {
         background-color: var(--gz-bg-elevated);
         border: 0;
-        box-shadow: var(--gz-shadow-sm);
+        box-shadow: var(--gz-shadow-md);
       }
 
       :host([variant="tinted"]) .card {
         background-color: var(--gz-accent-bg);
         border: 1px solid var(--gz-accent-border);
+        box-shadow: none;
+      }
+
+      @media (forced-colors: active) {
+        .card,
+        :host([variant="elevated"]) .card {
+          outline: 1px solid CanvasText;
+          outline-offset: -1px;
+        }
       }
 
       .header {
@@ -90,7 +90,7 @@ export class GzCard extends LitElement {
         gap: var(--gz-space-3);
         min-height: var(--gz-card-header-min-height);
         padding: var(--gz-card-header-padding-y) var(--gz-card-padding-x);
-        border-bottom: 1px solid var(--gz-border-subtle);
+        border-bottom: var(--gz-border-hairline, 1px) solid var(--gz-border-subtle);
       }
 
       .body {
@@ -104,7 +104,7 @@ export class GzCard extends LitElement {
         justify-content: flex-end;
         gap: var(--gz-space-2);
         padding: var(--gz-card-padding-y) var(--gz-card-padding-x);
-        border-top: 1px solid var(--gz-border-subtle);
+        border-top: var(--gz-border-hairline, 1px) solid var(--gz-border-subtle);
       }
 
       .header[hidden],
