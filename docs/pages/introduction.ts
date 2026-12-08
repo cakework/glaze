@@ -1,4 +1,13 @@
 import { html, nothing, type TemplateResult } from "lit";
+import {
+  getSurfaceTint,
+  type InputEventDetail,
+  resetSurfaceTint,
+  type SegmentedChangeDetail,
+  type SwitchChangeDetail,
+  setSurfaceTint,
+  toast,
+} from "../../src/index.js";
 import { COMPONENTS } from "../data/components.js";
 
 export interface TocHeading {
@@ -120,65 +129,246 @@ const ANTI_FOUC_SNIPPET = `<script>
   })();
 </script>`;
 
+type CornersPreset = "default" | "sharp" | "soft";
+
+let specimenChannel = "production-eu-1";
+let specimenRollback = true;
+let specimenPublished = false;
+
+function getActiveCornersPreset(): CornersPreset {
+  const value = document.documentElement.dataset.corners;
+  if (value === "sharp" || value === "soft") {
+    return value;
+  }
+  return "default";
+}
+
+function getActiveTintQuickPreset(): string {
+  const active = getSurfaceTint();
+  if (!active) {
+    return "neutral";
+  }
+  const normalized = active.color.toLowerCase();
+  if (normalized === "#2563eb") {
+    return "cobalt";
+  }
+  if (normalized === "#15803d") {
+    return "forest";
+  }
+  return "";
+}
+
+function formatRootCharacterAttributes(corners: CornersPreset): string {
+  return corners !== "default" ? `<html data-corners="${corners}">` : "<html> (default)";
+}
+
+function renderIndexArrow(): TemplateResult {
+  return html`
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3.5 8h9"></path>
+      <path d="M9 4.5L12.5 8 9 11.5"></path>
+    </svg>
+  `;
+}
+
 export function renderOverviewPage(
   routeHref: string,
   onJump: (id: string) => void,
+  refresh: () => void,
 ): TemplateResult {
+  const activeCorners = getActiveCornersPreset();
+  const activeTint = getActiveTintQuickPreset();
+  const channelLabel = specimenChannel.trim() || "production-eu-1";
+
   return html`
     <article class="doc-article">
       <header class="page-header">
         <h1>Glaze</h1>
         <p class="lead">
           <code>@cakeworkco/glaze</code> is Cakework's Lit web component library and CSS token
-          package. Ships Light and Dark themes, self-hosted fonts, and ${COMPONENTS.length}
-          component families for offline Nix builds.
+          system. Tactile controls, native browser overlays, and self-hosted fonts packaged for
+          offline Nix builds.
         </p>
         <div class="row">
-          <a class="action-link action-link-primary" href="#/introduction/getting-started">
+          <gz-button variant="primary" href="#/introduction/getting-started">
             Get started
-          </a>
-          <a class="action-link" href="#/examples">
-            Explore sample pages
-          </a>
-          <a class="action-link" href="#/components">
+          </gz-button>
+          <gz-button variant="secondary" href="#/components">
             Browse ${COMPONENTS.length} components
-          </a>
+          </gz-button>
+          <gz-button variant="ghost" href="#/examples">
+            Sample layouts
+            <span slot="suffix" aria-hidden="true">${renderIndexArrow()}</span>
+          </gz-button>
         </div>
       </header>
+
+      <section class="overview-specimen" aria-label="Material and character specimen">
+        <div class="overview-specimen-controls">
+          <div class="overview-specimen-control">
+            <span class="control-label">Corners</span>
+            <gz-segmented
+              size="sm"
+              label="Corner radius preset"
+              .value=${activeCorners}
+              @gz-change=${(event: CustomEvent<SegmentedChangeDetail>) => {
+                const next = event.detail.value;
+                if (next === "sharp" || next === "soft") {
+                  document.documentElement.dataset.corners = next;
+                } else {
+                  delete document.documentElement.dataset.corners;
+                }
+                refresh();
+              }}
+            >
+              <gz-segmented-item value="default">Default</gz-segmented-item>
+              <gz-segmented-item value="sharp">Sharp</gz-segmented-item>
+              <gz-segmented-item value="soft">Soft</gz-segmented-item>
+            </gz-segmented>
+          </div>
+
+          <div class="overview-specimen-control">
+            <span class="control-label">Surface tint</span>
+            <gz-segmented
+              size="sm"
+              label="Surface tint preset"
+              .value=${activeTint}
+              @gz-change=${(event: CustomEvent<SegmentedChangeDetail>) => {
+                const next = event.detail.value;
+                if (next === "cobalt") {
+                  setSurfaceTint({ color: "#2563eb", strength: "subtle" });
+                } else if (next === "forest") {
+                  setSurfaceTint({ color: "#15803d", strength: "subtle" });
+                } else {
+                  resetSurfaceTint();
+                }
+                refresh();
+              }}
+            >
+              <gz-segmented-item value="neutral">Neutral</gz-segmented-item>
+              <gz-segmented-item value="cobalt">Cobalt</gz-segmented-item>
+              <gz-segmented-item value="forest">Forest</gz-segmented-item>
+            </gz-segmented>
+          </div>
+        </div>
+
+        <div class="overview-specimen-canvas">
+          <div class="overview-specimen-header">
+            <span class="overview-specimen-title">Release channel ${channelLabel}</span>
+            <gz-badge
+              variant=${specimenPublished ? "accent" : specimenRollback ? "success" : "warning"}
+            >
+              ${specimenPublished ? "Queued" : specimenRollback ? "Rollback armed" : "Manual"}
+            </gz-badge>
+          </div>
+
+          <div class="overview-specimen-form">
+            <gz-input
+              label="Target channel"
+              size="sm"
+              clearable
+              placeholder="production-eu-1"
+              .value=${specimenChannel}
+              @gz-input=${(event: CustomEvent<InputEventDetail>) => {
+                specimenChannel = event.detail.value;
+                specimenPublished = false;
+                refresh();
+              }}
+            ></gz-input>
+            <div class="row">
+              <gz-button
+                size="sm"
+                @click=${() => {
+                  specimenPublished = true;
+                  toast.show({
+                    title: `Release queued for ${channelLabel}`,
+                    description: specimenRollback
+                      ? "Automatic rollback armed on health check failure."
+                      : "Manual rollback mode active.",
+                    variant: "success",
+                  });
+                  refresh();
+                }}
+              >
+                Publish release
+              </gz-button>
+              <gz-button
+                size="sm"
+                variant="secondary"
+                @click=${() => {
+                  specimenChannel = "production-eu-1";
+                  specimenRollback = true;
+                  specimenPublished = false;
+                  refresh();
+                }}
+              >
+                Reset
+              </gz-button>
+            </div>
+          </div>
+
+          <div class="overview-specimen-footer">
+            <gz-switch
+              ?checked=${specimenRollback}
+              @gz-change=${(event: CustomEvent<SwitchChangeDetail>) => {
+                specimenRollback = event.detail.checked;
+                specimenPublished = false;
+                refresh();
+              }}
+            >
+              Auto-rollback on error
+            </gz-switch>
+            <span class="mono small-muted">
+              ${formatRootCharacterAttributes(activeCorners)}
+            </span>
+          </div>
+        </div>
+      </section>
 
       ${renderInlineToc(OVERVIEW_HEADINGS, routeHref, onJump)}
 
       <section class="doc-section" aria-labelledby="design-principles">
         <h2 id="design-principles">Design principles</h2>
-        <div class="grid-2">
-          <gz-card variant="default">
-            <h3 slot="header" class="card-title">Monochrome by default</h3>
-            <p class="card-copy">
-              Neutral surfaces and ink in Light and Dark themes. Reserve semantic colors for status,
-              or set <code>--gz-primary</code> for a custom accent.
+        <div class="spec-ledger">
+          <div class="spec-ledger-row">
+            <span class="spec-ledger-title">Monochrome by default</span>
+            <p class="spec-ledger-copy">
+              Pure neutral Light and Dark surfaces with crisp ink contrast. Reserve semantic colors
+              for status, or set <code>--gz-primary</code> and <code>--gz-surface-tint</code> for
+              custom accents.
             </p>
-          </gz-card>
-          <gz-card variant="default">
-            <h3 slot="header" class="card-title">Built on browser APIs</h3>
-            <p class="card-copy">
+          </div>
+          <div class="spec-ledger-row">
+            <span class="spec-ledger-title">Built on browser APIs</span>
+            <p class="spec-ledger-copy">
               Uses <code>ElementInternals</code>, native <code>&lt;dialog&gt;</code>, the Popover
               API, and light-DOM <code>&lt;table&gt;</code> markup.
             </p>
-          </gz-card>
-          <gz-card variant="default">
-            <h3 slot="header" class="card-title">Zero-margin composition</h3>
-            <p class="card-copy">
+          </div>
+          <div class="spec-ledger-row">
+            <span class="spec-ledger-title">Zero-margin composition</span>
+            <p class="spec-ledger-copy">
               Components own padding only. Space siblings from the parent with CSS <code>gap</code>
               and <code>--gz-space-*</code>.
             </p>
-          </gz-card>
-          <gz-card variant="default">
-            <h3 slot="header" class="card-title">Offline Nix packaging</h3>
-            <p class="card-copy">
+          </div>
+          <div class="spec-ledger-row">
+            <span class="spec-ledger-title">Offline Nix packaging</span>
+            <p class="spec-ledger-copy">
               Fonts ship inside the package. Nix builds produce the npm package, tarball, and
               catalog with zero network fetches.
             </p>
-          </gz-card>
+          </div>
         </div>
       </section>
 
@@ -191,9 +381,9 @@ export function renderOverviewPage(
           </p>
           <ul>
             <li>
-              Stylesheets: <code>tokens.css</code> (theme variables), <code>fonts.css</code> (Inter
-              and JetBrains Mono), and optional <code>base.css</code> (page defaults and
-              <code>.gz-prose</code>).
+              Stylesheets: <code>tokens.css</code> (theme variables and corner presets),
+              <code>fonts.css</code> (Geist Variable and Geist Mono Variable), and optional
+              <code>base.css</code> (page defaults and <code>.gz-prose</code>).
             </li>
             <li>
               Components: ${COMPONENTS.length} families registering 39 <code>gz-*</code> custom
@@ -209,30 +399,36 @@ export function renderOverviewPage(
 
       <section class="doc-section" aria-labelledby="explore-documentation">
         <h2 id="explore-documentation">Explore documentation</h2>
-        <div class="grid-2">
-          <a class="directory-card" href="#/introduction/getting-started">
-            <span class="directory-card-title">Getting Started</span>
-            <p class="directory-card-copy">
+        <div class="directory-index">
+          <a class="directory-index-row" href="#/introduction/getting-started">
+            <span class="directory-index-title">Getting Started</span>
+            <span class="directory-index-copy">
               Install from the Nix flake, bundle with ES modules, or load the static bundle.
-            </p>
+            </span>
+            <span class="directory-index-cue">Setup ${renderIndexArrow()}</span>
           </a>
-          <a class="directory-card" href="#/foundations/color">
-            <span class="directory-card-title">Foundations</span>
-            <p class="directory-card-copy">
-              Color tokens, contrast ratios, typography, spacing, and motion.
-            </p>
+          <a class="directory-index-row" href="#/foundations/color">
+            <span class="directory-index-title">Foundations</span>
+            <span class="directory-index-copy">
+              Color tokens, WCAG AA contrast ratios, typography, spacing, and motion.
+            </span>
+            <span class="directory-index-cue">Tokens ${renderIndexArrow()}</span>
           </a>
-          <a class="directory-card" href="#/examples">
-            <span class="directory-card-title">Examples</span>
-            <p class="directory-card-copy">
+          <a class="directory-index-row" href="#/examples">
+            <span class="directory-index-title">Examples</span>
+            <span class="directory-index-copy">
               Dashboard, landing, authentication, and settings sample layouts.
-            </p>
+            </span>
+            <span class="directory-index-cue">4 layouts ${renderIndexArrow()}</span>
           </a>
-          <a class="directory-card" href="#/components">
-            <span class="directory-card-title">Components</span>
-            <p class="directory-card-copy">
+          <a class="directory-index-row" href="#/components">
+            <span class="directory-index-title">Components</span>
+            <span class="directory-index-copy">
               ${COMPONENTS.length} components with live demos, API tables, and keyboard notes.
-            </p>
+            </span>
+            <span class="directory-index-cue">
+              ${COMPONENTS.length} families ${renderIndexArrow()}
+            </span>
           </a>
         </div>
       </section>
@@ -247,11 +443,10 @@ export function renderGettingStartedPage(
   return html`
     <article class="doc-article">
       <header class="page-header">
-        <nav class="breadcrumb" aria-label="Breadcrumb">
-          <a href="#/">Introduction</a>
-          <span aria-hidden="true">/</span>
-          <span>Getting Started</span>
-        </nav>
+        <gz-breadcrumb>
+          <gz-breadcrumb-item href="#/">Introduction</gz-breadcrumb-item>
+          <gz-breadcrumb-item current>Getting Started</gz-breadcrumb-item>
+        </gz-breadcrumb>
         <h1>Getting Started</h1>
         <p class="lead">
           Install <code>@cakeworkco/glaze</code> from the Nix flake for bundled apps, or copy

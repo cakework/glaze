@@ -151,6 +151,39 @@ export const CORE_COMPONENTS: readonly ComponentDoc[] = [
         defaultValue: '""',
         description: "Optional value paired with name on the host.",
       },
+      {
+        name: "href",
+        type: "string",
+        defaultValue: '""',
+        description:
+          "Renders an anchor <a> with button styling instead of <button> when non-empty.",
+      },
+      {
+        name: "target",
+        type: "string",
+        defaultValue: '""',
+        description: 'Link browsing context when href is set (for example, "_blank").',
+      },
+      {
+        name: "rel",
+        type: "string",
+        defaultValue: '""',
+        description:
+          'Link relationship when href is set. Defaults to "noopener noreferrer" when target="_blank".',
+      },
+      {
+        name: "label",
+        type: "string",
+        defaultValue: '""',
+        description: "Accessible aria-label applied to the inner button or link element.",
+      },
+      {
+        name: "pressed",
+        type: "boolean | undefined",
+        defaultValue: "undefined",
+        description:
+          'Property-only toggle state that sets aria-pressed="true" or "false" on the inner button.',
+      },
     ],
     slots: [
       { name: "(default)", description: "Visible button label text." },
@@ -172,7 +205,8 @@ export const CORE_COMPONENTS: readonly ComponentDoc[] = [
       "--gz-ink-solid-hover",
       "--gz-ink-solid-fg",
       "--gz-bg-elevated",
-      "--gz-border-control",
+      "--gz-border-default",
+      "--gz-border-strong",
       "--gz-danger-solid",
       "--gz-control-sm",
       "--gz-control-md",
@@ -296,7 +330,8 @@ export const CORE_COMPONENTS: readonly ComponentDoc[] = [
     ],
     tokens: [
       "--gz-bg-elevated",
-      "--gz-border-control",
+      "--gz-border-default",
+      "--gz-border-strong",
       "--gz-fg-primary",
       "--gz-success-bg",
       "--gz-success-border",
@@ -659,8 +694,8 @@ export const CORE_COMPONENTS: readonly ComponentDoc[] = [
     tokens: [
       "--gz-bg-elevated",
       "--gz-bg-subtle",
-      "--gz-border-control",
-      "--gz-border-control-hover",
+      "--gz-border-default",
+      "--gz-border-strong",
       "--gz-fg-primary",
       "--gz-fg-muted",
       "--gz-danger-fg",
@@ -851,8 +886,8 @@ export const CORE_COMPONENTS: readonly ComponentDoc[] = [
     tokens: [
       "--gz-bg-elevated",
       "--gz-bg-subtle",
-      "--gz-border-control",
-      "--gz-border-control-hover",
+      "--gz-border-default",
+      "--gz-border-strong",
       "--gz-fg-primary",
       "--gz-fg-muted",
       "--gz-danger-fg",
@@ -1006,8 +1041,8 @@ export const CORE_COMPONENTS: readonly ComponentDoc[] = [
     tokens: [
       "--gz-bg-elevated",
       "--gz-bg-subtle",
-      "--gz-border-control",
-      "--gz-border-control-hover",
+      "--gz-border-default",
+      "--gz-border-strong",
       "--gz-fg-primary",
       "--gz-fg-muted",
       "--gz-danger-fg",
@@ -1147,8 +1182,8 @@ export const CORE_COMPONENTS: readonly ComponentDoc[] = [
     ],
     tokens: [
       "--gz-bg-elevated",
-      "--gz-border-control",
-      "--gz-border-control-hover",
+      "--gz-border-default",
+      "--gz-border-strong",
       "--gz-ink-solid",
       "--gz-ink-solid-fg",
       "--gz-fg-primary",
@@ -1270,7 +1305,8 @@ export const CORE_COMPONENTS: readonly ComponentDoc[] = [
     ],
     tokens: [
       "--gz-bg-surface",
-      "--gz-border-control",
+      "--gz-border-default",
+      "--gz-border-strong",
       "--gz-ink-solid",
       "--gz-ink-solid-fg",
       "--gz-fg-primary",

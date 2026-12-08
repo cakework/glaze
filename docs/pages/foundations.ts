@@ -3,25 +3,27 @@ import {
   type BadgeVariant,
   getPrimaryColor,
   getSurfaceTint,
-  type InputEventDetail,
-  type PrimaryColorConfig,
   type ResolvedPrimaryPalette,
   type ResolvedSurfaceTint,
-  resetPrimaryColor,
-  resetSurfaceTint,
   resolvePrimaryPalette,
-  resolveSurfaceTint,
-  type SegmentedChangeDetail,
-  type SurfaceTintConfig,
-  type SurfaceTintStrength,
-  type SwitchChangeDetail,
-  setPrimaryColor,
-  setSurfaceTint,
   type TabsChangeDetail,
 } from "../../src/index.js";
 import { contrastRatio, parseHexColor, type Rgb } from "../../src/theme/color.js";
 import type { FoundationPageId } from "../router.js";
+import {
+  formatContrastRatio,
+  renderPrimaryPickerControls,
+  renderSurfaceTintControls,
+  resolveActiveSurfaceTint,
+} from "./color-controls.js";
 import { renderInlineToc, renderSnippet, type TocHeading } from "./introduction.js";
+
+export {
+  type ColorPreset,
+  isPrimaryPresetActive,
+  PRIMARY_PRESETS,
+  renderPrimaryColorPopover,
+} from "./color-controls.js";
 
 interface SwatchDef {
   readonly token: string;
@@ -223,14 +225,19 @@ function buildContrastRows(
   ];
 }
 
-const TYPE_SCALE: ReadonlyArray<readonly [string, string, string]> = [
-  ["--gz-text-3xl", "2.125rem (34px)", "Workspace configuration"],
-  ["--gz-text-2xl", "1.75rem (28px)", "Deployment history"],
-  ["--gz-text-xl", "1.375rem (22px)", "Webhook delivery"],
-  ["--gz-text-lg", "1.125rem (18px)", "Signing secret rotation"],
-  ["--gz-text-base", "1rem (16px)", "Body prose reads at 16px across light and dark canvases."],
-  ["--gz-text-sm", "0.875rem (14px)", "Dense UI controls, table cells, and field labels."],
-  ["--gz-text-xs", "0.8125rem (13px)", "Metadata timestamps, field hints, and badge text."],
+const TYPE_SCALE: ReadonlyArray<readonly [string, string, string, boolean]> = [
+  ["--gz-text-3xl", "2.125rem (34px)", "Workspace configuration", true],
+  ["--gz-text-2xl", "1.75rem (28px)", "Deployment history", true],
+  ["--gz-text-xl", "1.375rem (22px)", "Webhook delivery", true],
+  ["--gz-text-lg", "1.125rem (18px)", "Signing secret rotation", false],
+  [
+    "--gz-text-base",
+    "1rem (16px)",
+    "Body prose reads at 16px across light and dark canvases.",
+    false,
+  ],
+  ["--gz-text-sm", "0.875rem (14px)", "Dense UI controls, table cells, and field labels.", false],
+  ["--gz-text-xs", "0.8125rem (13px)", "Metadata timestamps, field hints, and badge text.", false],
 ];
 
 const SPACE_SCALE: ReadonlyArray<readonly [string, string, string]> = [
@@ -256,32 +263,42 @@ const CONTROL_HEIGHTS: ReadonlyArray<readonly [string, string, string]> = [
 
 const RADII: ReadonlyArray<readonly [string, string, string]> = [
   ["--gz-radius-sm", "4px", "Checkboxes, inline tags, segmented items"],
-  ["--gz-radius-md", "6px", "Buttons, inputs, tooltips, banners"],
-  ["--gz-radius-lg", "10px", "Cards, dialogs, popovers, tables, toasts"],
+  ["--gz-radius-md", "7px", "Buttons, inputs, tooltips, pagination"],
+  ["--gz-radius-lg", "12px", "Cards, banners, dialogs, popovers, tables, toasts"],
   ["--gz-radius-full", "9999px", "Badges, switch tracks, circular thumbs"],
 ];
 
 const MOTION_DURATIONS: ReadonlyArray<readonly [string, string, string]> = [
+  [
+    "--gz-duration-press",
+    "100ms",
+    "Active press feedback on buttons, toggles, and dismiss controls",
+  ],
   ["--gz-duration-fast", "160ms", "Hover fills, focus rings, dismiss exits"],
   ["--gz-duration-base", "240ms", "Indicator slides, size morphs, popover open"],
   ["--gz-duration-slow", "320ms", "Dialog entry, checkmark draw, toast entrance"],
 ];
 
 const MOTION_CURVES: ReadonlyArray<readonly [string, string, string]> = [
-  ["--gz-ease-out", "cubic-bezier(0.16, 1, 0.3, 1)", "Entrances and state reveals"],
-  ["--gz-ease-in", "cubic-bezier(0.55, 0, 1, 0.45)", "Quick exits and dismissals"],
+  ["--gz-ease-out", "cubic-bezier(0.16, 1, 0.3, 1)", "Entrances, exits, and state reveals"],
+  ["--gz-ease-drawer", "cubic-bezier(0.32, 0.72, 0, 1)", "Drawer and sheet slide entrance"],
   ["--gz-ease-in-out", "cubic-bezier(0.4, 0, 0.2, 1)", "Morphing sizes and sliding indicators"],
   ["--gz-ease-spring", "cubic-bezier(0.22, 1.15, 0.36, 1)", "Switch thumb and icon confirmations"],
+  ["--gz-ease-in", "cubic-bezier(0.55, 0, 1, 0.45)", "Subtle departure curve (<= 150ms)"],
 ];
 
 const ELEVATIONS: ReadonlyArray<readonly [string, string]> = [
-  [
-    "--gz-shadow-xs",
-    "1px drop shadow for secondary buttons, <kbd>, and active theme-toggle buttons (none in Dark mode)",
-  ],
-  ["--gz-shadow-sm", "Elevated cards and active segmented items"],
+  ["--gz-shadow-xs", "Subtle control elevation for secondary buttons, <kbd>, and active thumbs"],
+  ["--gz-shadow-sm", "Elevated cards with a 1px translucent ring and ambient shadow"],
   ["--gz-shadow-md", "Floating overlays: dialogs, drawers, menus, popovers, tooltips, and toasts"],
+  ["--gz-shadow-inset", "Subtle inner shadow for inputs, textareas, selects, and control tracks"],
 ];
+
+const CHARACTER_PRESETS_SNIPPET = `:root {
+  /* Override display headings without changing UI controls or body prose */
+  --gz-font-display: "Custom Display", var(--gz-font-sans);
+  --gz-heading-weight: 500;
+}`;
 
 const SCOPED_THEME_SNIPPET = `<section data-theme="dark">
   <gz-card variant="default">
@@ -296,41 +313,6 @@ const LAYOUT_SNIPPET = `.toolbar {
   gap: var(--gz-space-3);
   padding: var(--gz-space-4);
 }`;
-
-const COLOR_PRESETS: ReadonlyArray<{
-  readonly label: string;
-  readonly value: string;
-  readonly swatch: string;
-}> = [
-  { label: "Cobalt", value: "#2563eb", swatch: "#2563eb" },
-  { label: "Teal", value: "#0f766e", swatch: "#0f766e" },
-  { label: "Forest", value: "#15803d", swatch: "#15803d" },
-  { label: "Indigo", value: "#4f46e5", swatch: "#4f46e5" },
-  { label: "Crimson", value: "#be123c", swatch: "#be123c" },
-  { label: "Amber", value: "#d97706", swatch: "#d97706" },
-];
-
-export interface PrimaryPreset {
-  readonly label: string;
-  readonly value: string | null;
-  readonly swatch: string;
-}
-
-export const PRIMARY_PRESETS: readonly PrimaryPreset[] = [
-  { label: "Monochrome", value: null, swatch: "#141417" },
-  ...COLOR_PRESETS,
-];
-
-export interface SurfaceTintPreset {
-  readonly label: string;
-  readonly value: string | null;
-  readonly swatch: string;
-}
-
-export const SURFACE_TINT_PRESETS: readonly SurfaceTintPreset[] = [
-  { label: "Neutral", value: null, swatch: "#f1f1f4" },
-  ...COLOR_PRESETS,
-];
 
 const PRIMARY_CSS_SNIPPET = `:root {
   --gz-primary: #2563eb;
@@ -370,64 +352,7 @@ setSurfaceTint({ color: "#2563eb", strength: "medium" });
 resetSurfaceTint();`;
 
 let motionExpanded = false;
-let primaryHexDraft = "";
-let primaryHexDirty = false;
-let primaryHexError = "";
 let primaryPreviewTab = "overview";
-let tintHexDraft = "";
-let tintHexDirty = false;
-let tintHexError = "";
-let headerPrimaryDraft = "";
-let headerPrimaryDirty = false;
-let headerPrimaryError = "";
-let headerTintDraft = "";
-let headerTintDirty = false;
-let headerTintError = "";
-
-function isSurfaceTintStrength(value: string): value is SurfaceTintStrength {
-  return value === "subtle" || value === "medium" || value === "strong";
-}
-
-function isSurfaceTintPresetActive(
-  presetValue: string | null,
-  activeTint: SurfaceTintConfig | null,
-): boolean {
-  if (presetValue === null) {
-    return activeTint === null;
-  }
-  return activeTint !== null && activeTint.color.toLowerCase() === presetValue.toLowerCase();
-}
-
-export function isPrimaryPresetActive(
-  preset: PrimaryPreset,
-  activeConfig: PrimaryColorConfig | null,
-  activePalette: ResolvedPrimaryPalette | null,
-): boolean {
-  if (preset.value === null) {
-    return activeConfig === null;
-  }
-  if (activeConfig === null) {
-    return false;
-  }
-  if (activeConfig.light.toLowerCase() === preset.value.toLowerCase()) {
-    return true;
-  }
-  if (activePalette) {
-    const presetPalette = resolvePrimaryPalette(preset.value);
-    if (
-      presetPalette &&
-      presetPalette.light.color.toLowerCase() === activePalette.light.color.toLowerCase() &&
-      presetPalette.dark.color.toLowerCase() === activePalette.dark.color.toLowerCase()
-    ) {
-      return true;
-    }
-  }
-  return false;
-}
-
-function formatContrastRatio(contrast: number): string {
-  return `${contrast.toFixed(1)}:1`;
-}
 
 function renderSwatch(swatch: SwatchDef): TemplateResult {
   return html`
@@ -476,36 +401,16 @@ function renderColorPage(
 
   const activePrimary = getPrimaryColor();
   const activePalette = activePrimary ? resolvePrimaryPalette(activePrimary) : null;
-  const displayHex = primaryHexDirty ? primaryHexDraft : (activePrimary?.light ?? "");
-  const nativeColorValue =
-    activePrimary && /^#[0-9a-f]{6}$/i.test(activePrimary.light)
-      ? activePrimary.light
-      : activePalette && /^#[0-9a-f]{6}$/i.test(activePalette.light.color)
-        ? activePalette.light.color
-        : "#141417";
-
-  const activeTint = getSurfaceTint();
-  const activeTintPalette: ResolvedSurfaceTint | null = activeTint
-    ? activeTint.color === "primary"
-      ? activePrimary
-        ? resolveSurfaceTint({ color: activePrimary.light, strength: activeTint.strength })
-        : null
-      : resolveSurfaceTint(activeTint)
-    : null;
-  const resolvedTintHex = activeTint && activeTint.color !== "primary" ? activeTint.color : "";
-  const displayTintHex = tintHexDirty ? tintHexDraft : resolvedTintHex;
-  const nativeTintColorValue =
-    resolvedTintHex && /^#[0-9a-f]{6}$/i.test(resolvedTintHex) ? resolvedTintHex : "#2563eb";
+  const activeTintPalette = resolveActiveSurfaceTint(getSurfaceTint(), activePrimary);
   const contrastRows = buildContrastRows(activePalette, activeTintPalette);
 
   return html`
     <article class="doc-article">
       <header class="page-header">
-        <nav class="breadcrumb" aria-label="Breadcrumb">
-          <a href="#/foundations/color">Foundations</a>
-          <span aria-hidden="true">/</span>
-          <span>Color and Themes</span>
-        </nav>
+        <gz-breadcrumb>
+          <gz-breadcrumb-item href="#/foundations/color">Foundations</gz-breadcrumb-item>
+          <gz-breadcrumb-item current>Color and Themes</gz-breadcrumb-item>
+        </gz-breadcrumb>
         <h1>Color and Themes</h1>
         <p class="lead">
           Monochrome Light and Dark tokens by default, semantic tokens for status, and optional
@@ -565,169 +470,7 @@ function renderColorPage(
         <h2 id="custom-primary-color">Custom primary color</h2>
         <p class="muted">Replace the default monochrome accent with a custom primary color.</p>
         <div class="stage">
-          <div class="primary-preset-list" role="group" aria-label="Primary color presets">
-            ${PRIMARY_PRESETS.map((preset) => {
-              const pressed = isPrimaryPresetActive(preset, activePrimary, activePalette);
-              return html`
-                <button
-                  type="button"
-                  class="primary-preset-btn"
-                  aria-pressed=${pressed ? "true" : "false"}
-                  @click=${() => {
-                    primaryHexDraft = "";
-                    primaryHexDirty = false;
-                    primaryHexError = "";
-                    if (preset.value === null) {
-                      resetPrimaryColor();
-                    } else {
-                      setPrimaryColor(preset.value);
-                    }
-                    refresh();
-                  }}
-                >
-                  <span
-                    class="primary-preset-dot"
-                    style=${`background-color: ${preset.swatch};`}
-                    aria-hidden="true"
-                  ></span>
-                  <span>${preset.label}</span>
-                </button>
-              `;
-            })}
-          </div>
-
-          <div class="stack-sm">
-            <div class="primary-picker-row">
-              <input
-                type="color"
-                class="color-input-native"
-                aria-label="Custom primary color picker"
-                .value=${nativeColorValue}
-                @input=${(event: Event) => {
-                  const target = event.target as HTMLInputElement;
-                  primaryHexDraft = target.value;
-                  primaryHexDirty = false;
-                  primaryHexError = "";
-                  setPrimaryColor(target.value);
-                  refresh();
-                }}
-              />
-              <gz-input
-                size="sm"
-                class="primary-hex-input"
-                aria-label="Custom primary hex color"
-                placeholder="#2563eb"
-                .value=${displayHex}
-                @gz-input=${(event: CustomEvent<InputEventDetail>) => {
-                  const raw = event.detail.value.trim();
-                  primaryHexDraft = event.detail.value;
-                  primaryHexDirty = true;
-                  primaryHexError = "";
-                  if (raw === "") {
-                    primaryHexDirty = false;
-                    resetPrimaryColor();
-                    refresh();
-                    return;
-                  }
-                  if (/^#?[0-9a-f]{6}$/i.test(raw)) {
-                    const normalized = raw.startsWith("#") ? raw : `#${raw}`;
-                    setPrimaryColor(normalized);
-                  }
-                  refresh();
-                }}
-                @gz-change=${(event: CustomEvent<InputEventDetail>) => {
-                  const raw = event.detail.value.trim();
-                  if (raw === "") {
-                    primaryHexDraft = "";
-                    primaryHexDirty = false;
-                    primaryHexError = "";
-                    resetPrimaryColor();
-                    refresh();
-                    return;
-                  }
-                  const candidate = /^[0-9a-f]{3}([0-9a-f]{3})?$/i.test(raw) ? `#${raw}` : raw;
-                  const resolved = setPrimaryColor(candidate);
-                  if (resolved) {
-                    primaryHexDraft = "";
-                    primaryHexDirty = false;
-                    primaryHexError = "";
-                  } else {
-                    primaryHexError = "Enter a valid hex color such as #2563eb.";
-                  }
-                  refresh();
-                }}
-              ></gz-input>
-              <gz-button
-                size="sm"
-                variant="secondary"
-                ?disabled=${activePrimary === null}
-                @click=${() => {
-                  primaryHexDraft = "";
-                  primaryHexDirty = false;
-                  primaryHexError = "";
-                  resetPrimaryColor();
-                  refresh();
-                }}
-              >
-                Reset to monochrome
-              </gz-button>
-            </div>
-            ${
-              primaryHexError
-                ? html`<span class="primary-hex-error" role="alert">${primaryHexError}</span>`
-                : nothing
-            }
-          </div>
-
-          <div class="primary-palette-readout" aria-live="polite">
-            ${
-              activePalette
-                ? html`
-                    <div class="primary-shade-item">
-                      <span
-                        class="primary-shade-chip"
-                        style=${`background-color: ${activePalette.light.color}; color: ${activePalette.light.fg};`}
-                        aria-hidden="true"
-                      >
-                        Aa
-                      </span>
-                      <span class="control-label">Light</span>
-                      <span class="mono">${activePalette.light.color}</span>
-                      <gz-badge variant=${activePalette.light.contrast >= 4.5 ? "success" : "warning"}>
-                        ${formatContrastRatio(activePalette.light.contrast)}
-                      </gz-badge>
-                    </div>
-                    <div class="primary-shade-item">
-                      <span
-                        class="primary-shade-chip"
-                        style=${`background-color: ${activePalette.dark.color}; color: ${activePalette.dark.fg};`}
-                        aria-hidden="true"
-                      >
-                        Aa
-                      </span>
-                      <span class="control-label">Dark</span>
-                      <span class="mono">${activePalette.dark.color}</span>
-                      <gz-badge variant=${activePalette.dark.contrast >= 4.5 ? "success" : "warning"}>
-                        ${formatContrastRatio(activePalette.dark.contrast)}
-                      </gz-badge>
-                    </div>
-                  `
-                : html`
-                    <div class="primary-shade-item">
-                      <span
-                        class="primary-shade-chip"
-                        style="background-color: var(--gz-ink-solid); color: var(--gz-ink-solid-fg);"
-                        aria-hidden="true"
-                      >
-                        Aa
-                      </span>
-                      <span class="muted">
-                        Default monochrome (<code>--gz-ink-solid</code>)
-                      </span>
-                    </div>
-                  `
-            }
-          </div>
+          ${renderPrimaryPickerControls("page", refresh)}
 
           <div class="primary-preview-panel">
             <div class="row">
@@ -787,250 +530,7 @@ function renderColorPage(
           component variants.
         </p>
         <div class="stage">
-          <div class="control-switches">
-            <gz-switch
-              ?checked=${activeTint !== null}
-              @gz-change=${(event: CustomEvent<SwitchChangeDetail>) => {
-                tintHexDraft = "";
-                tintHexDirty = false;
-                tintHexError = "";
-                if (event.detail.checked) {
-                  setSurfaceTint({ color: "primary", strength: "subtle" });
-                } else {
-                  resetSurfaceTint();
-                }
-                refresh();
-              }}
-            >
-              Tint surfaces
-            </gz-switch>
-            ${
-              activeTint
-                ? html`
-                    <gz-switch
-                      ?checked=${activeTint.color === "primary"}
-                      @gz-change=${(event: CustomEvent<SwitchChangeDetail>) => {
-                        tintHexDraft = "";
-                        tintHexDirty = false;
-                        tintHexError = "";
-                        if (event.detail.checked) {
-                          setSurfaceTint({ color: "primary", strength: activeTint.strength });
-                        } else {
-                          setSurfaceTint({
-                            color: activePrimary?.light ?? "#2563eb",
-                            strength: activeTint.strength,
-                          });
-                        }
-                        refresh();
-                      }}
-                    >
-                      Follow primary
-                    </gz-switch>
-                  `
-                : nothing
-            }
-          </div>
-
-          ${
-            activeTint
-              ? html`
-                  <div class="control-group">
-                    <span class="control-label">Strength</span>
-                    <gz-segmented
-                      size="sm"
-                      label="Surface tint strength"
-                      .value=${activeTint.strength}
-                      @gz-change=${(event: CustomEvent<SegmentedChangeDetail>) => {
-                        const nextStrength = event.detail.value;
-                        if (isSurfaceTintStrength(nextStrength)) {
-                          setSurfaceTint({ color: activeTint.color, strength: nextStrength });
-                          refresh();
-                        }
-                      }}
-                    >
-                      <gz-segmented-item value="subtle">Subtle</gz-segmented-item>
-                      <gz-segmented-item value="medium">Medium</gz-segmented-item>
-                      <gz-segmented-item value="strong">Strong</gz-segmented-item>
-                    </gz-segmented>
-                  </div>
-
-                  ${
-                    activeTint.color !== "primary"
-                      ? html`
-                          <div
-                            class="primary-preset-list"
-                            role="group"
-                            aria-label="Surface tint presets"
-                          >
-                            ${COLOR_PRESETS.map((preset) => {
-                              const pressed = isSurfaceTintPresetActive(preset.value, activeTint);
-                              return html`
-                                <button
-                                  type="button"
-                                  class="primary-preset-btn"
-                                  aria-pressed=${pressed ? "true" : "false"}
-                                  @click=${() => {
-                                    tintHexDraft = "";
-                                    tintHexDirty = false;
-                                    tintHexError = "";
-                                    setSurfaceTint({
-                                      color: preset.value,
-                                      strength: activeTint.strength,
-                                    });
-                                    refresh();
-                                  }}
-                                >
-                                  <span
-                                    class="primary-preset-dot"
-                                    style=${`background-color: ${preset.swatch};`}
-                                    aria-hidden="true"
-                                  ></span>
-                                  <span>${preset.label}</span>
-                                </button>
-                              `;
-                            })}
-                          </div>
-
-                          <div class="stack-sm">
-                            <div class="primary-picker-row">
-                              <input
-                                type="color"
-                                class="color-input-native"
-                                aria-label="Custom surface tint color picker"
-                                .value=${nativeTintColorValue}
-                                @input=${(event: Event) => {
-                                  const target = event.target as HTMLInputElement;
-                                  tintHexDraft = target.value;
-                                  tintHexDirty = false;
-                                  tintHexError = "";
-                                  setSurfaceTint({
-                                    color: target.value,
-                                    strength: activeTint.strength,
-                                  });
-                                  refresh();
-                                }}
-                              />
-                              <gz-input
-                                size="sm"
-                                class="primary-hex-input"
-                                aria-label="Custom surface tint hex color"
-                                placeholder="#2563eb"
-                                .value=${displayTintHex}
-                                ?invalid=${tintHexError.length > 0}
-                                @gz-input=${(event: CustomEvent<InputEventDetail>) => {
-                                  const raw = event.detail.value.trim();
-                                  tintHexDraft = event.detail.value;
-                                  tintHexDirty = true;
-                                  tintHexError = "";
-                                  if (/^#?[0-9a-f]{6}$/i.test(raw)) {
-                                    const normalized = raw.startsWith("#") ? raw : `#${raw}`;
-                                    setSurfaceTint({
-                                      color: normalized,
-                                      strength: activeTint.strength,
-                                    });
-                                  }
-                                  refresh();
-                                }}
-                                @gz-change=${(event: CustomEvent<InputEventDetail>) => {
-                                  const raw = event.detail.value.trim();
-                                  if (raw === "") {
-                                    tintHexDraft = "";
-                                    tintHexDirty = false;
-                                    tintHexError = "";
-                                    resetSurfaceTint();
-                                    refresh();
-                                    return;
-                                  }
-                                  const candidate = /^[0-9a-f]{3}([0-9a-f]{3})?$/i.test(raw)
-                                    ? `#${raw}`
-                                    : raw;
-                                  const resolved = setSurfaceTint({
-                                    color: candidate,
-                                    strength: activeTint.strength,
-                                  });
-                                  if (resolved) {
-                                    tintHexDraft = "";
-                                    tintHexDirty = false;
-                                    tintHexError = "";
-                                  } else {
-                                    tintHexError = "Enter a valid hex color such as #2563eb.";
-                                  }
-                                  refresh();
-                                }}
-                              ></gz-input>
-                            </div>
-                            ${
-                              tintHexError
-                                ? html`<span class="primary-hex-error" role="alert"
-                                    >${tintHexError}</span
-                                  >`
-                                : nothing
-                            }
-                          </div>
-                        `
-                      : nothing
-                  }
-                `
-              : nothing
-          }
-
-          <div class="primary-palette-readout" aria-live="polite">
-            ${
-              activeTintPalette
-                ? html`
-                    <div class="primary-shade-item">
-                      <span
-                        class="primary-shade-chip"
-                        style=${`background-color: ${activeTintPalette.light.canvas}; color: #111113;`}
-                        aria-hidden="true"
-                      >
-                        Aa
-                      </span>
-                      <span class="control-label">Light</span>
-                      <span class="mono">${activeTintPalette.light.canvas}</span>
-                      <gz-badge
-                        variant=${activeTintPalette.light.contrast >= 4.5 ? "success" : "warning"}
-                      >
-                        ${formatContrastRatio(activeTintPalette.light.contrast)}
-                      </gz-badge>
-                    </div>
-                    <div class="primary-shade-item">
-                      <span
-                        class="primary-shade-chip"
-                        style=${`background-color: ${activeTintPalette.dark.canvas}; color: #f2f2f5;`}
-                        aria-hidden="true"
-                      >
-                        Aa
-                      </span>
-                      <span class="control-label">Dark</span>
-                      <span class="mono">${activeTintPalette.dark.canvas}</span>
-                      <gz-badge
-                        variant=${activeTintPalette.dark.contrast >= 4.5 ? "success" : "warning"}
-                      >
-                        ${formatContrastRatio(activeTintPalette.dark.contrast)}
-                      </gz-badge>
-                    </div>
-                  `
-                : html`
-                    <div class="primary-shade-item">
-                      <span
-                        class="primary-shade-chip"
-                        style="background-color: var(--gz-bg-canvas); color: var(--gz-fg-primary);"
-                        aria-hidden="true"
-                      >
-                        Aa
-                      </span>
-                      <span class="muted">
-                        ${
-                          activeTint?.color === "primary"
-                            ? html`Following primary (monochrome)`
-                            : html`Default neutral (<code>--gz-bg-canvas</code>)`
-                        }
-                      </span>
-                    </div>
-                  `
-            }
-          </div>
+          ${renderSurfaceTintControls("page", refresh)}
 
           <div class="primary-preview-panel">
             <div class="surface-tint-preview-grid">
@@ -1108,20 +608,20 @@ function renderTypographyPage(routeHref: string, onJump: (id: string) => void): 
   const headings: readonly TocHeading[] = [
     { id: "font-families", label: "Self-hosted font families" },
     { id: "type-scale", label: "Fixed rem type scale" },
+    { id: "character-presets", label: "Character presets" },
     { id: "prose-container", label: "Prose flow (.gz-prose)" },
   ];
 
   return html`
     <article class="doc-article">
       <header class="page-header">
-        <nav class="breadcrumb" aria-label="Breadcrumb">
-          <a href="#/foundations/color">Foundations</a>
-          <span aria-hidden="true">/</span>
-          <span>Typography</span>
-        </nav>
+        <gz-breadcrumb>
+          <gz-breadcrumb-item href="#/foundations/color">Foundations</gz-breadcrumb-item>
+          <gz-breadcrumb-item current>Typography</gz-breadcrumb-item>
+        </gz-breadcrumb>
         <h1>Typography</h1>
         <p class="lead">
-          Self-hosted Inter Variable and JetBrains Mono Variable. Zero external font requests.
+          Self-hosted Geist Variable and Geist Mono Variable. Zero external font requests.
         </p>
       </header>
 
@@ -1129,51 +629,81 @@ function renderTypographyPage(routeHref: string, onJump: (id: string) => void): 
 
       <section class="doc-section" aria-labelledby="font-families">
         <h2 id="font-families">Self-hosted font families</h2>
-        <div class="grid-2">
-          <gz-card variant="default">
-            <span slot="header" class="card-title">Inter Variable</span>
+        <div class="spec-ledger">
+          <div class="spec-ledger-row">
             <div class="stack-sm">
+              <span class="spec-ledger-title">Geist Variable</span>
               <span class="type-token">--gz-font-sans</span>
-              <p class="card-copy">
-                Default sans font. OpenType <code>cv02</code>, <code>cv03</code>,
-                <code>cv04</code>, and <code>cv11</code> keep digits and single-story a distinct.
-              </p>
+              <span class="type-token">--gz-font-display</span>
             </div>
-          </gz-card>
-          <gz-card variant="default">
-            <span slot="header" class="card-title">JetBrains Mono Variable</span>
             <div class="stack-sm">
-              <span class="type-token">--gz-font-mono</span>
-              <p class="mono card-copy">
-                sha256:9f84b2c7 · 142.8 ms · 2026-12-06T07:06:26Z
-              </p>
-              <p class="card-copy">
-                Monospace font with <code>tabular-nums</code> so numeric columns align.
+              <span class="font-specimen-sample font-specimen-display">
+                Clear headings, controls, and body prose
+              </span>
+              <p class="spec-ledger-copy">
+                Default sans family across headings (<code>--gz-font-display</code> at
+                <code>--gz-heading-weight: 600</code>), UI controls, navigation, tables, and body
+                prose.
               </p>
             </div>
-          </gz-card>
+          </div>
+          <div class="spec-ledger-row">
+            <div class="stack-sm">
+              <span class="spec-ledger-title">Geist Mono Variable</span>
+              <span class="type-token">--gz-font-mono</span>
+            </div>
+            <div class="stack-sm">
+              <span class="font-specimen-sample font-specimen-mono">
+                sha256:9f84b2c7 · 142.8 ms · 2026-12-06T07:06:26Z
+              </span>
+              <p class="spec-ledger-copy">
+                Variable monospace family with <code>tabular-nums</code> so code snippets, hashes,
+                and numeric columns align.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
       <section class="doc-section" aria-labelledby="type-scale">
         <h2 id="type-scale">Fixed rem type scale</h2>
         <p class="muted">
-          Rem sizes scale with the browser root font size. Headings use
-          <code>line-height: 1.25</code> and body uses <code>1.6</code>.
+          Rem sizes scale with the browser root font size. Display tiers
+          (<code>--gz-text-xl</code> through <code>--gz-text-3xl</code>) use
+          <code>--gz-font-display</code> at <code>--gz-heading-weight</code>. Body prose uses
+          <code>line-height: 1.6</code>.
         </p>
         <div class="type-list">
           ${TYPE_SCALE.map(
-            ([token, size, sample]) => html`
+            ([token, size, sample, isDisplay]) => html`
               <div class="type-row">
                 <div class="stack-sm">
                   <span class="type-token">${token}</span>
                   <span class="small-muted">${size}</span>
                 </div>
-                <span style=${`font-size: var(${token}); line-height: 1.35;`}>${sample}</span>
+                <span
+                  class=${isDisplay ? "type-sample-display" : nothing}
+                  style=${`font-size: var(${token});${isDisplay ? "" : " line-height: 1.45;"}`}
+                >
+                  ${sample}
+                </span>
               </div>
             `,
           )}
         </div>
+      </section>
+
+      <section class="doc-section" aria-labelledby="character-presets">
+        <h2 id="character-presets">Character presets</h2>
+        <p class="muted">
+          Display headings use <code>--gz-font-sans</code> by default. Override
+          <code>--gz-font-display</code> and <code>--gz-heading-weight</code> in CSS to customize
+          heading typography globally or inside a subtree without affecting UI controls.
+        </p>
+        ${renderSnippet(CHARACTER_PRESETS_SNIPPET, "Copy CSS", {
+          label: "Heading font override",
+          language: "css",
+        })}
       </section>
 
       <section class="doc-section" aria-labelledby="prose-container">
@@ -1216,11 +746,10 @@ function renderSpacingPage(routeHref: string, onJump: (id: string) => void): Tem
   return html`
     <article class="doc-article">
       <header class="page-header">
-        <nav class="breadcrumb" aria-label="Breadcrumb">
-          <a href="#/foundations/color">Foundations</a>
-          <span aria-hidden="true">/</span>
-          <span>Spacing and Layout</span>
-        </nav>
+        <gz-breadcrumb>
+          <gz-breadcrumb-item href="#/foundations/color">Foundations</gz-breadcrumb-item>
+          <gz-breadcrumb-item current>Spacing and Layout</gz-breadcrumb-item>
+        </gz-breadcrumb>
         <h1>Spacing and Layout</h1>
         <p class="lead">
           4px (<code>0.25rem</code>) scale with 6px and 10px half-steps. Components have zero
@@ -1279,6 +808,11 @@ function renderSpacingPage(routeHref: string, onJump: (id: string) => void): Tem
 
       <section class="doc-section" aria-labelledby="radii">
         <h2 id="radii">Border radii</h2>
+        <p class="muted">
+          Set <code>data-corners="sharp"</code> or <code>data-corners="soft"</code> on
+          <code>&lt;html&gt;</code> or any container to override the default scale without
+          JavaScript.
+        </p>
         <div class="radius-grid">
           ${RADII.map(
             ([token, value, note]) => html`
@@ -1321,13 +855,12 @@ function renderMotionPage(
   return html`
     <article class="doc-article">
       <header class="page-header">
-        <nav class="breadcrumb" aria-label="Breadcrumb">
-          <a href="#/foundations/color">Foundations</a>
-          <span aria-hidden="true">/</span>
-          <span>Motion and Elevation</span>
-        </nav>
+        <gz-breadcrumb>
+          <gz-breadcrumb-item href="#/foundations/color">Foundations</gz-breadcrumb-item>
+          <gz-breadcrumb-item current>Motion and Elevation</gz-breadcrumb-item>
+        </gz-breadcrumb>
         <h1>Motion and Elevation</h1>
-        <p class="lead">Three durations, four easing curves, and three shadows.</p>
+        <p class="lead">Three durations, five easing curves, and four shadows.</p>
       </header>
 
       ${renderInlineToc(headings, routeHref, onJump)}
@@ -1428,372 +961,6 @@ function renderMotionPage(
         </div>
       </section>
     </article>
-  `;
-}
-
-export function renderPrimaryColorPopover(
-  onRefresh: () => void,
-  showLabel: boolean,
-): TemplateResult {
-  const activeConfig = getPrimaryColor();
-  const activePalette = activeConfig ? resolvePrimaryPalette(activeConfig) : null;
-  const matchedPreset = PRIMARY_PRESETS.find((preset) =>
-    isPrimaryPresetActive(preset, activeConfig, activePalette),
-  );
-  const triggerLabel = matchedPreset ? matchedPreset.label : (activeConfig?.light ?? "Monochrome");
-  const pickerHex = activeConfig?.light ?? "#141417";
-  const hexValue = headerPrimaryDirty ? headerPrimaryDraft : (activeConfig?.light ?? "");
-  const activeTint = getSurfaceTint();
-  const matchedTintPreset =
-    activeTint && activeTint.color !== "primary"
-      ? COLOR_PRESETS.find((preset) => isSurfaceTintPresetActive(preset.value, activeTint))
-      : undefined;
-  const tintStatusLabel =
-    activeTint === null
-      ? "Neutral"
-      : activeTint.color === "primary"
-        ? activeConfig
-          ? `Primary · ${activeTint.strength}`
-          : "Primary (mono)"
-        : `${matchedTintPreset ? matchedTintPreset.label : activeTint.color} · ${activeTint.strength}`;
-  const headerTintColor = activeTint && activeTint.color !== "primary" ? activeTint.color : "";
-  const headerTintPickerHex =
-    headerTintColor && /^#[0-9a-f]{6}$/i.test(headerTintColor) ? headerTintColor : "#2563eb";
-  const headerTintHexValue = headerTintDirty ? headerTintDraft : headerTintColor;
-
-  return html`
-    <gz-popover class="header-primary-popover" placement="bottom-end" offset="8">
-      <button
-        slot="trigger"
-        type="button"
-        class="header-primary-trigger"
-        aria-label=${`Primary color: ${triggerLabel}`}
-      >
-        <span class="header-primary-swatch" aria-hidden="true"></span>
-        ${showLabel ? html`<span class="header-primary-label">${triggerLabel}</span>` : nothing}
-        <svg
-          class="header-primary-chevron"
-          width="14"
-          height="14"
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.6"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M4 6l4 4 4-4"></path>
-        </svg>
-      </button>
-
-      <div class="header-primary-panel">
-        <div class="row-between">
-          <span class="header-primary-title">Primary color</span>
-          <gz-button
-            size="sm"
-            variant="ghost"
-            ?disabled=${activeConfig === null}
-            @click=${() => {
-              headerPrimaryDirty = false;
-              headerPrimaryDraft = "";
-              headerPrimaryError = "";
-              resetPrimaryColor();
-            }}
-          >
-            Reset
-          </gz-button>
-        </div>
-
-        <div class="header-primary-presets" role="group" aria-label="Primary color presets">
-          ${PRIMARY_PRESETS.map((preset) => {
-            const active = isPrimaryPresetActive(preset, activeConfig, activePalette);
-            return html`
-              <button
-                type="button"
-                class="primary-preset-btn"
-                aria-pressed=${active ? "true" : "false"}
-                @click=${() => {
-                  headerPrimaryDirty = false;
-                  headerPrimaryDraft = preset.value ?? "";
-                  headerPrimaryError = "";
-                  if (preset.value === null) {
-                    resetPrimaryColor();
-                  } else {
-                    setPrimaryColor(preset.value);
-                  }
-                }}
-              >
-                <span
-                  class="primary-preset-dot"
-                  style=${`background-color: ${preset.swatch};`}
-                  aria-hidden="true"
-                ></span>
-                <span>${preset.label}</span>
-              </button>
-            `;
-          })}
-        </div>
-
-        <div class="header-primary-custom">
-          <input
-            type="color"
-            class="color-input-native"
-            aria-label="Custom primary color picker"
-            .value=${pickerHex}
-            @input=${(event: Event) => {
-              const target = event.target as HTMLInputElement;
-              headerPrimaryDirty = false;
-              headerPrimaryDraft = target.value;
-              headerPrimaryError = "";
-              setPrimaryColor(target.value);
-            }}
-          />
-          <gz-input
-            size="sm"
-            class="header-primary-hex"
-            aria-label="Custom primary hex color"
-            placeholder="#2563eb"
-            .value=${hexValue}
-            ?invalid=${headerPrimaryError.length > 0}
-            @gz-input=${(event: CustomEvent<InputEventDetail>) => {
-              const raw = event.detail.value.trim();
-              headerPrimaryDraft = event.detail.value;
-              headerPrimaryDirty = true;
-              if (raw === "") {
-                headerPrimaryError = "";
-                headerPrimaryDirty = false;
-                resetPrimaryColor();
-                return;
-              }
-              const parsed = resolvePrimaryPalette(raw);
-              if (parsed) {
-                headerPrimaryError = "";
-                setPrimaryColor(raw);
-              } else {
-                headerPrimaryError = "Enter a valid hex color.";
-                onRefresh();
-              }
-            }}
-          ></gz-input>
-        </div>
-
-        ${
-          headerPrimaryError
-            ? html`<span class="primary-hex-error">${headerPrimaryError}</span>`
-            : nothing
-        }
-
-        ${
-          activePalette
-            ? html`
-                <div class="header-primary-readout">
-                  <div class="header-primary-shade">
-                    <span
-                      class="primary-shade-chip"
-                      style=${`background-color: ${activePalette.light.color}; color: ${activePalette.light.fg};`}
-                      aria-hidden="true"
-                      >Aa</span
-                    >
-                    <span class="mono">L ${activePalette.light.color}</span>
-                    <span class="mono small-muted">${activePalette.light.contrast.toFixed(1)}:1</span>
-                  </div>
-                  <div class="header-primary-shade">
-                    <span
-                      class="primary-shade-chip"
-                      style=${`background-color: ${activePalette.dark.color}; color: ${activePalette.dark.fg};`}
-                      aria-hidden="true"
-                      >Aa</span
-                    >
-                    <span class="mono">D ${activePalette.dark.color}</span>
-                    <span class="mono small-muted">${activePalette.dark.contrast.toFixed(1)}:1</span>
-                  </div>
-                </div>
-              `
-            : html`<span class="small-muted">Default monochrome</span>`
-        }
-
-        <gz-divider></gz-divider>
-
-        <div class="header-tint-section">
-          <div class="row-between">
-            <span class="header-primary-title">Surface tint</span>
-            <span class="mono small-muted">${tintStatusLabel}</span>
-          </div>
-
-          <gz-switch
-            ?checked=${activeTint !== null}
-            @gz-change=${(event: CustomEvent<SwitchChangeDetail>) => {
-              headerTintDraft = "";
-              headerTintDirty = false;
-              headerTintError = "";
-              if (event.detail.checked) {
-                setSurfaceTint({ color: "primary", strength: "subtle" });
-              } else {
-                resetSurfaceTint();
-              }
-            }}
-          >
-            Tint surfaces
-          </gz-switch>
-
-          ${
-            activeTint
-              ? html`
-                  <gz-switch
-                    ?checked=${activeTint.color === "primary"}
-                    @gz-change=${(event: CustomEvent<SwitchChangeDetail>) => {
-                      headerTintDraft = "";
-                      headerTintDirty = false;
-                      headerTintError = "";
-                      if (event.detail.checked) {
-                        setSurfaceTint({ color: "primary", strength: activeTint.strength });
-                      } else {
-                        setSurfaceTint({
-                          color: activeConfig?.light ?? "#2563eb",
-                          strength: activeTint.strength,
-                        });
-                      }
-                    }}
-                  >
-                    Follow primary
-                  </gz-switch>
-
-                  <gz-segmented
-                    size="sm"
-                    label="Surface tint strength"
-                    .value=${activeTint.strength}
-                    @gz-change=${(event: CustomEvent<SegmentedChangeDetail>) => {
-                      const nextStrength = event.detail.value;
-                      if (isSurfaceTintStrength(nextStrength)) {
-                        setSurfaceTint({ color: activeTint.color, strength: nextStrength });
-                      }
-                    }}
-                  >
-                    <gz-segmented-item value="subtle">Subtle</gz-segmented-item>
-                    <gz-segmented-item value="medium">Medium</gz-segmented-item>
-                    <gz-segmented-item value="strong">Strong</gz-segmented-item>
-                  </gz-segmented>
-
-                  ${
-                    activeTint.color !== "primary"
-                      ? html`
-                          <div
-                            class="header-primary-presets"
-                            role="group"
-                            aria-label="Surface tint presets"
-                          >
-                            ${COLOR_PRESETS.map((preset) => {
-                              const active = isSurfaceTintPresetActive(preset.value, activeTint);
-                              return html`
-                                <button
-                                  type="button"
-                                  class="primary-preset-btn"
-                                  aria-pressed=${active ? "true" : "false"}
-                                  @click=${() => {
-                                    headerTintDraft = "";
-                                    headerTintDirty = false;
-                                    headerTintError = "";
-                                    setSurfaceTint({
-                                      color: preset.value,
-                                      strength: activeTint.strength,
-                                    });
-                                  }}
-                                >
-                                  <span
-                                    class="primary-preset-dot"
-                                    style=${`background-color: ${preset.swatch};`}
-                                    aria-hidden="true"
-                                  ></span>
-                                  <span>${preset.label}</span>
-                                </button>
-                              `;
-                            })}
-                          </div>
-
-                          <div class="header-primary-custom">
-                            <input
-                              type="color"
-                              class="color-input-native"
-                              aria-label="Custom surface tint color picker"
-                              .value=${headerTintPickerHex}
-                              @input=${(event: Event) => {
-                                const target = event.target as HTMLInputElement;
-                                headerTintDraft = target.value;
-                                headerTintDirty = false;
-                                headerTintError = "";
-                                setSurfaceTint({
-                                  color: target.value,
-                                  strength: activeTint.strength,
-                                });
-                              }}
-                            />
-                            <gz-input
-                              size="sm"
-                              class="header-primary-hex"
-                              aria-label="Custom surface tint hex color"
-                              placeholder="#2563eb"
-                              .value=${headerTintHexValue}
-                              ?invalid=${headerTintError.length > 0}
-                              @gz-input=${(event: CustomEvent<InputEventDetail>) => {
-                                const raw = event.detail.value.trim();
-                                headerTintDraft = event.detail.value;
-                                headerTintDirty = true;
-                                headerTintError = "";
-                                if (/^#?[0-9a-f]{6}$/i.test(raw)) {
-                                  const normalized = raw.startsWith("#") ? raw : `#${raw}`;
-                                  setSurfaceTint({
-                                    color: normalized,
-                                    strength: activeTint.strength,
-                                  });
-                                  return;
-                                }
-                                onRefresh();
-                              }}
-                              @gz-change=${(event: CustomEvent<InputEventDetail>) => {
-                                const raw = event.detail.value.trim();
-                                if (raw === "") {
-                                  headerTintDraft = "";
-                                  headerTintDirty = false;
-                                  headerTintError = "";
-                                  resetSurfaceTint();
-                                  return;
-                                }
-                                const candidate = /^[0-9a-f]{3}([0-9a-f]{3})?$/i.test(raw)
-                                  ? `#${raw}`
-                                  : raw;
-                                const resolved = setSurfaceTint({
-                                  color: candidate,
-                                  strength: activeTint.strength,
-                                });
-                                if (resolved) {
-                                  headerTintDraft = "";
-                                  headerTintDirty = false;
-                                  headerTintError = "";
-                                } else {
-                                  headerTintError = "Enter a valid hex color such as #2563eb.";
-                                }
-                                onRefresh();
-                              }}
-                            ></gz-input>
-                          </div>
-
-                          ${
-                            headerTintError
-                              ? html`<span class="primary-hex-error" role="alert"
-                                  >${headerTintError}</span
-                                >`
-                              : nothing
-                          }
-                        `
-                      : nothing
-                  }
-                `
-              : nothing
-          }
-        </div>
-      </div>
-    </gz-popover>
   `;
 }
 

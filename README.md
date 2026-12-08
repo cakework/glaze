@@ -5,7 +5,7 @@
 ## What this package provides
 
 - Light and Dark `--gz-` CSS custom properties (monochrome neutral palette by default, semantic status colors, optional `--gz-primary` overrides).
-- Self-hosted Inter Variable and JetBrains Mono Variable fonts with zero external requests.
+- Self-hosted Geist Variable and Geist Mono Variable fonts with zero external requests.
 - 30 Lit component families registering 39 `gz-*` custom elements:
   - Actions and theme: `gz-button`, `gz-copy-button`, `gz-segmented` (`gz-segmented-item`), `gz-theme-toggle`.
   - Forms: `gz-input`, `gz-textarea`, `gz-select`, `gz-checkbox`, `gz-switch`, `gz-radio-group` (`gz-radio`).
@@ -105,6 +105,8 @@ Copy `bundle/glaze.js`, `bundle/glaze.css`, and `bundle/fonts/` together into yo
 Primary accents use monochrome solid fills in Light and Dark themes by default. Override `--gz-primary` in CSS, or call `setPrimaryColor("#2563eb")` in JavaScript to derive Light and Dark shades automatically. Pass `{ light, dark }` to set both shades directly. Both calls persist in `localStorage` and restore on `initTheme()`. Call `resetPrimaryColor()` to return to monochrome.
 
 Set `--gz-surface-tint` in CSS or call `setSurfaceTint({ color: "#3b82f6", strength: "subtle" })` in JavaScript to tint neutral surfaces, and call `resetSurfaceTint()` to clear it. Local accent surfaces read `--gz-accent-bg`, `--gz-accent-border`, and `--gz-accent-text`.
+
+Set `data-corners="sharp"` or `data-corners="soft"` on `<html>` or any container to adjust border radii without JavaScript. Override `--gz-font-display` and `--gz-heading-weight` in CSS to customize display headings without changing UI controls or body prose.
 
 ## Develop, build, and test locally
 

@@ -1,5 +1,5 @@
 import type { Placement } from "@floating-ui/dom";
-import { html, nothing, type TemplateResult } from "lit";
+import { html, type TemplateResult } from "lit";
 import {
   type BadgeVariant,
   type BannerVariant,
@@ -27,6 +27,7 @@ import {
   toast,
 } from "../../src/index.js";
 import { renderExtraOverviewDemo, renderExtraUsageMatrix } from "./component-demos-extra.js";
+import { renderFormOutput, serializeFormData } from "./demo-helpers.js";
 
 interface DeploymentRow {
   readonly id: string;
@@ -227,23 +228,6 @@ const demoState = {
   themeLastEvent: "",
 };
 
-function serializeFormData(form: HTMLFormElement): string {
-  const data = new FormData(form);
-  const payload: Record<string, string | string[]> = {};
-  for (const [key, value] of data.entries()) {
-    const str = String(value);
-    const existing = payload[key];
-    if (existing === undefined) {
-      payload[key] = str;
-    } else if (Array.isArray(existing)) {
-      existing.push(str);
-    } else {
-      payload[key] = [existing, str];
-    }
-  }
-  return JSON.stringify(payload, null, 2);
-}
-
 function createFormSubmitHandler(
   onPayload: (json: string) => void,
   refresh: () => void,
@@ -257,18 +241,6 @@ function createFormSubmitHandler(
     onPayload(serializeFormData(form));
     refresh();
   };
-}
-
-function renderFormOutput(json: string): TemplateResult | typeof nothing {
-  if (!json) {
-    return nothing;
-  }
-  return html`
-    <div class="output-panel" role="status" aria-live="polite">
-      <span class="control-label">Submitted FormData</span>
-      <pre><code>${json}</code></pre>
-    </div>
-  `;
 }
 
 export function renderOverviewDemo(slug: string, refresh: () => void): TemplateResult {

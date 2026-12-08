@@ -10,7 +10,10 @@ import {
   initTheme,
   subscribePrimaryColor,
   subscribeSurfaceTint,
+  subscribeTheme,
+  type ThemeMode,
 } from "../src/index.js";
+import { SlidingIndicatorController } from "../src/internal/sliding-indicator.js";
 import { renderComponentPage, renderComponentsIndexPage } from "./pages/component-page.js";
 import {
   renderExampleFullPreview,
@@ -53,114 +56,40 @@ let scrollLockTarget: string | null = null;
 let scrollSettleTimer: number | null = null;
 let scrollMaxTimer: number | null = null;
 
-let subpageTabsObserver: ResizeObserver | null = null;
-let observedSubpageTabsNav: HTMLElement | null = null;
-let subpageIndicatorReady = false;
-let lastSubpageTabsWidth = 0;
-let subpageAnimateFrame: number | null = null;
+const subpageTabsIndicator = new SlidingIndicatorController(appRoot, {
+  getContainer: () => appRoot?.querySelector<HTMLElement>(".subpage-tabs"),
+  getIndicator: () => appRoot?.querySelector<HTMLElement>(".subpage-tabs .subpage-tabs-indicator"),
+  getActiveElement: () =>
+    appRoot?.querySelector<HTMLAnchorElement>('.subpage-tabs a[aria-current="page"]'),
+});
 let lastSubpageSlug = "";
 let lastSubpageTab = "";
-
-function resetSubpageTabsObserver(): void {
-  subpageTabsObserver?.disconnect();
-  subpageTabsObserver = null;
-  observedSubpageTabsNav = null;
-  if (subpageAnimateFrame !== null && typeof cancelAnimationFrame === "function") {
-    cancelAnimationFrame(subpageAnimateFrame);
-    subpageAnimateFrame = null;
-  }
-  subpageIndicatorReady = false;
-  lastSubpageTabsWidth = 0;
-  lastSubpageSlug = "";
-  lastSubpageTab = "";
-}
-
-function armSubpageTabsAnimation(nav: HTMLElement): void {
-  if (typeof requestAnimationFrame !== "function") {
-    return;
-  }
-  if (subpageAnimateFrame !== null && typeof cancelAnimationFrame === "function") {
-    cancelAnimationFrame(subpageAnimateFrame);
-  }
-  subpageAnimateFrame = requestAnimationFrame(() => {
-    subpageAnimateFrame = null;
-    if (nav.isConnected && subpageIndicatorReady) {
-      nav.dataset.animate = "true";
-    }
-  });
-}
 
 function syncSubpageTabs(forceSnap = false): void {
   const nav = appRoot?.querySelector<HTMLElement>(".subpage-tabs") ?? null;
   const indicator = nav?.querySelector<HTMLElement>(".subpage-tabs-indicator") ?? null;
 
   if (currentRoute.kind !== "component" || !nav || !indicator) {
-    resetSubpageTabsObserver();
+    subpageTabsIndicator.disconnect();
+    lastSubpageSlug = "";
+    lastSubpageTab = "";
     return;
   }
 
-  const activeLink = nav.querySelector<HTMLAnchorElement>('a[aria-current="page"]');
-  if (!activeLink) {
-    nav.dataset.animate = "false";
-    nav.dataset.hasIndicator = "false";
-    subpageIndicatorReady = false;
-    indicator.style.transform = "";
-    indicator.style.width = "";
-    return;
+  const switchedComponent = Boolean(lastSubpageSlug) && lastSubpageSlug !== currentRoute.slug;
+  const switchedTab =
+    lastSubpageSlug === currentRoute.slug &&
+    Boolean(lastSubpageTab) &&
+    lastSubpageTab !== currentRoute.tab;
+
+  if (switchedComponent) {
+    subpageTabsIndicator.disconnect();
   }
-
-  const isNewNav = nav !== observedSubpageTabsNav;
-  if (isNewNav) {
-    subpageTabsObserver?.disconnect();
-    subpageTabsObserver = null;
-    observedSubpageTabsNav = nav;
-    if (typeof ResizeObserver !== "undefined") {
-      subpageTabsObserver = new ResizeObserver(() => {
-        const width = nav.getBoundingClientRect().width;
-        if (subpageIndicatorReady && Math.abs(width - lastSubpageTabsWidth) < 0.5) {
-          return;
-        }
-        syncSubpageTabs(true);
-      });
-      subpageTabsObserver.observe(nav);
-    }
-  }
-
-  const navRect = nav.getBoundingClientRect();
-  const linkRect = activeLink.getBoundingClientRect();
-
-  if (linkRect.width > 0 && navRect.width > 0) {
-    const left = linkRect.left - navRect.left + nav.scrollLeft - nav.clientLeft;
-    const switchedComponent = Boolean(lastSubpageSlug) && lastSubpageSlug !== currentRoute.slug;
-    const switchedTab =
-      lastSubpageSlug === currentRoute.slug &&
-      Boolean(lastSubpageTab) &&
-      lastSubpageTab !== currentRoute.tab;
-    const shouldSnap = isNewNav || !subpageIndicatorReady || switchedComponent || forceSnap;
-
-    if (shouldSnap) {
-      nav.dataset.animate = "false";
-    } else if (switchedTab) {
-      nav.dataset.animate = "true";
-    }
-
-    nav.dataset.hasIndicator = "true";
-    indicator.style.transform = `translateX(${left}px)`;
-    indicator.style.width = `${linkRect.width}px`;
-    subpageIndicatorReady = true;
-    lastSubpageTabsWidth = navRect.width;
-
-    if (shouldSnap) {
-      armSubpageTabsAnimation(nav);
-    }
-  } else {
-    nav.dataset.animate = "false";
-    nav.dataset.hasIndicator = "false";
-    subpageIndicatorReady = false;
-    lastSubpageTabsWidth = 0;
-    indicator.style.transform = "";
-    indicator.style.width = "";
-  }
+  subpageTabsIndicator.observe();
+  subpageTabsIndicator.update({
+    animate: !switchedComponent && switchedTab,
+    forceSnap: switchedComponent || forceSnap,
+  });
 
   lastSubpageSlug = currentRoute.slug;
   lastSubpageTab = currentRoute.tab;
@@ -292,7 +221,7 @@ function renderPageContent(route: DocsRoute): TemplateResult {
   switch (route.kind) {
     case "intro":
       return route.page === "overview"
-        ? renderOverviewPage(routeHref, jumpToHeading)
+        ? renderOverviewPage(routeHref, jumpToHeading, renderApp)
         : renderGettingStartedPage(routeHref, jumpToHeading);
     case "foundation":
       return renderFoundationPage(route.page, routeHref, jumpToHeading, renderApp);
@@ -469,6 +398,19 @@ function renderShellOnly(): void {
 
   const template: TemplateResult = html`
     <div class="docs-app">
+      <a
+        class="skip-link"
+        href=${routeHref}
+        @click=${(event: MouseEvent) => {
+          event.preventDefault();
+          const main = document.getElementById("main-content");
+          if (main) {
+            main.focus({ preventScroll: false });
+          }
+        }}
+      >
+        Skip to content
+      </a>
       <header class="site-header">
         <div class="site-header-inner">
           <div class="header-brand-cluster">
@@ -483,9 +425,38 @@ function renderShellOnly(): void {
               Menu
             </gz-button>
             <a class="brand-link" href="#/">
+              <svg
+                class="brand-mark"
+                width="18"
+                height="18"
+                viewBox="0 0 18 18"
+                fill="none"
+                aria-hidden="true"
+              >
+                <rect
+                  x="1.5"
+                  y="1.5"
+                  width="15"
+                  height="15"
+                  rx="3.5"
+                  stroke="currentColor"
+                  stroke-width="1.35"
+                ></rect>
+                <rect
+                  x="5"
+                  y="5"
+                  width="8"
+                  height="8"
+                  rx="1.5"
+                  fill="currentColor"
+                  fill-opacity="0.16"
+                  stroke="currentColor"
+                  stroke-width="1.15"
+                ></rect>
+              </svg>
               <span class="wordmark">Glaze</span>
               <span class="brand-byline">by Cakework</span>
-              <span class="version-pill">v0.1.0</span>
+              <gz-badge variant="neutral">v0.1.0</gz-badge>
             </a>
           </div>
 
@@ -505,14 +476,14 @@ function renderShellOnly(): void {
             <gz-input
               size="sm"
               clearable
-              placeholder="Filter pages..."
+              placeholder="Filter pages…"
               .value=${sidebarFilter}
               @gz-input=${handleFilterInput}
             ></gz-input>
             ${renderSidebarNav(activePageId, filteredGroups, false)}
           </aside>
 
-          <main class="docs-main">
+          <main id="main-content" class="docs-main" tabindex="-1">
             ${renderPageContent(currentRoute)}
             ${renderPagination(currentRoute)}
           </main>
@@ -526,7 +497,7 @@ function renderShellOnly(): void {
           <gz-input
             size="sm"
             clearable
-            placeholder="Filter pages..."
+            placeholder="Filter pages…"
             .value=${sidebarFilter}
             @gz-input=${handleFilterInput}
           ></gz-input>
@@ -594,6 +565,21 @@ if (typeof window.matchMedia === "function") {
   });
 }
 
+function syncThemeColorMeta(mode: ThemeMode): void {
+  const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
+  for (const meta of metas) {
+    if (mode === "system") {
+      meta.content = meta.media.includes("dark") ? "#0b0b0d" : "#ffffff";
+    } else {
+      meta.content = mode === "dark" ? "#0b0b0d" : "#ffffff";
+    }
+  }
+}
+
+subscribeTheme((mode) => {
+  syncThemeColorMeta(mode);
+});
+
 subscribePrimaryColor(() => {
   renderApp();
 });
@@ -605,7 +591,7 @@ subscribeSurfaceTint(() => {
 renderApp();
 
 document.fonts?.ready.then(() => {
-  if (subpageIndicatorReady) {
+  if (currentRoute.kind === "component") {
     syncSubpageTabs(true);
   }
 });

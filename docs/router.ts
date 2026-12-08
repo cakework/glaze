@@ -59,7 +59,7 @@ const FOUNDATION_ITEMS: readonly NavPageItem[] = [
     label: "Typography",
     href: "#/foundations/typography",
     group: "Foundations",
-    keywords: "inter jetbrains mono font scale prose rem",
+    keywords: "geist mono font display scale prose rem",
   },
   {
     id: "/foundations/spacing",

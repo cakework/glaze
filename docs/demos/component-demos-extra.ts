@@ -20,6 +20,7 @@ import {
   type SwitchChangeDetail,
   toast,
 } from "../../src/index.js";
+import { renderFormOutput, serializeFormData } from "./demo-helpers.js";
 
 const AVATAR_SAMPLE_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#18181b"/><circle cx="32" cy="24" r="11" fill="#e4e4e7"/><path d="M14 56c2-11 10-16 18-16s16 5 18 16" fill="#a1a1aa"/></svg>',
@@ -94,35 +95,6 @@ const extraState = {
   codeBlockStartLine: 1,
   codeBlockCopyable: true,
 };
-
-function serializeFormData(form: HTMLFormElement): string {
-  const data = new FormData(form);
-  const payload: Record<string, string | string[]> = {};
-  for (const [key, value] of data.entries()) {
-    const str = String(value);
-    const existing = payload[key];
-    if (existing === undefined) {
-      payload[key] = str;
-    } else if (Array.isArray(existing)) {
-      existing.push(str);
-    } else {
-      payload[key] = [existing, str];
-    }
-  }
-  return JSON.stringify(payload, null, 2);
-}
-
-function renderFormOutput(json: string): TemplateResult | typeof nothing {
-  if (!json) {
-    return nothing;
-  }
-  return html`
-    <div class="output-panel" role="status" aria-live="polite">
-      <span class="control-label">Submitted FormData</span>
-      <pre><code>${json}</code></pre>
-    </div>
-  `;
-}
 
 function renderWebhookIcon(): TemplateResult {
   return html`

@@ -388,11 +388,10 @@ export function renderComponentPage(
   return html`
     <article class="doc-article">
       <header class="page-header">
-        <nav class="breadcrumb" aria-label="Breadcrumb">
-          <a href="#/components">Components</a>
-          <span aria-hidden="true">/</span>
-          <span>${doc.name}</span>
-        </nav>
+        <gz-breadcrumb>
+          <gz-breadcrumb-item href="#/components">Components</gz-breadcrumb-item>
+          <gz-breadcrumb-item current>${doc.name}</gz-breadcrumb-item>
+        </gz-breadcrumb>
         <div class="component-title-group">
           <h1>${doc.name} (${getTabTitleSuffix(tab)})</h1>
           <span class="tag-code">${doc.tag}</span>
