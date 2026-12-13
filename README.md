@@ -36,7 +36,7 @@ Exports four packages for `aarch64-darwin`, `x86_64-darwin`, `x86_64-linux`, and
 
 - `packages.<system>.default`: unpacked npm package (`package.json`, `README.md`, `LICENSE`, `dist/`, `bundle/`, `custom-elements.json`).
 - `packages.<system>.assets`: static bundle directory (`glaze.js`, `glaze.css`, `base.css`, `fonts/`) for server-rendered apps.
-- `packages.<system>.tarball`: offline `.tgz` archive at `$out/cakeworkco-glaze-0.1.0.tgz`.
+- `packages.<system>.tarball`: offline `.tgz` archive at `$out/cakeworkco-glaze-<version>.tgz`.
 - `packages.<system>.catalog`: static catalog site (`index.html`, `assets/`).
 
 ## Bundled JavaScript and TypeScript apps

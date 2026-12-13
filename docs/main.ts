@@ -456,7 +456,7 @@ function renderShellOnly(): void {
               </svg>
               <span class="wordmark">Glaze</span>
               <span class="brand-byline">by Cakework</span>
-              <gz-badge variant="neutral">v0.1.0</gz-badge>
+              <gz-badge variant="neutral">v0.1.1</gz-badge>
             </a>
           </div>
 

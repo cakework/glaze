@@ -497,7 +497,7 @@ export function renderGettingStartedPage(
               </tr>
               <tr>
                 <td class="mono">packages.&lt;system&gt;.tarball</td>
-                <td>Offline archive at <code>$out/cakeworkco-glaze-0.1.0.tgz</code> for package managers.</td>
+                <td>Offline archive at <code>$out/cakeworkco-glaze-&lt;version&gt;.tgz</code> for package managers.</td>
               </tr>
               <tr>
                 <td class="mono">packages.&lt;system&gt;.catalog</td>

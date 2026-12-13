@@ -23,7 +23,7 @@
           fs = lib.fileset;
 
           pname = "glaze";
-          version = "0.1.0";
+          version = (builtins.fromJSON (builtins.readFile ./package.json)).version;
 
           pnpmDepsSrc = fs.toSource {
             root = ./.;
