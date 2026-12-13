@@ -2,14 +2,26 @@
   "name": "@cakeworkco/glaze",
   "version": "0.1.0",
   "description": "Lit web component design system",
-  "private": true,
+  "license": "MIT",
   "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cakework/glaze.git"
+  },
+  "homepage": "https://github.com/cakework/glaze#readme",
+  "bugs": {
+    "url": "https://github.com/cakework/glaze/issues"
+  },
   "customElements": "custom-elements.json",
   "files": [
     "dist",
     "bundle",
     "custom-elements.json",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "sideEffects": [
     "**/*.css",

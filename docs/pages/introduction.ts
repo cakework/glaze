@@ -79,11 +79,14 @@ const OVERVIEW_HEADINGS: readonly TocHeading[] = [
 ];
 
 const GETTING_STARTED_HEADINGS: readonly TocHeading[] = [
-  { id: "nix-flake", label: "Private Nix flake input" },
+  { id: "install-npm", label: "Install from npm" },
+  { id: "nix-flake", label: "Nix flake input" },
   { id: "bundled-apps", label: "Bundled JavaScript and TypeScript apps" },
   { id: "bundler-free", label: "Bundler-free internal tools" },
   { id: "theme-flash", label: "Preventing theme flash" },
 ];
+
+const NPM_INSTALL_SNIPPET = `pnpm add @cakeworkco/glaze`;
 
 const NIX_FLAKE_SNIPPET = `{
   inputs = {
@@ -449,18 +452,28 @@ export function renderGettingStartedPage(
         </gz-breadcrumb>
         <h1>Getting Started</h1>
         <p class="lead">
-          Install <code>@cakeworkco/glaze</code> from the Nix flake for bundled apps, or copy
-          <code>bundle/</code> for static HTML.
+          Install <code>@cakeworkco/glaze</code> from npm for bundled apps, or consume
+          <code>packages.&lt;system&gt;.assets</code> from the Nix flake for static HTML.
         </p>
       </header>
 
       ${renderInlineToc(GETTING_STARTED_HEADINGS, routeHref, onJump)}
 
-      <section class="doc-section" aria-labelledby="nix-flake">
-        <h2 id="nix-flake">Private Nix flake input</h2>
+      <section class="doc-section" aria-labelledby="install-npm">
+        <h2 id="install-npm">Install from npm</h2>
         <div class="gz-prose">
           <p>
-            Exports three packages for <code>aarch64-darwin</code>, <code>x86_64-darwin</code>,
+            Install the published package with your JavaScript package manager.
+          </p>
+        </div>
+        ${renderSnippet(NPM_INSTALL_SNIPPET, "Copy", { label: "Shell", language: "bash" })}
+      </section>
+
+      <section class="doc-section" aria-labelledby="nix-flake">
+        <h2 id="nix-flake">Nix flake input</h2>
+        <div class="gz-prose">
+          <p>
+            Exports four packages for <code>aarch64-darwin</code>, <code>x86_64-darwin</code>,
             <code>aarch64-linux</code>, and <code>x86_64-linux</code>.
           </p>
         </div>
@@ -476,7 +489,11 @@ export function renderGettingStartedPage(
             <tbody>
               <tr>
                 <td class="mono">packages.&lt;system&gt;.default</td>
-                <td>Unpacked npm package with <code>package.json</code>, <code>README.md</code>, <code>dist/</code>, <code>bundle/</code>, and <code>custom-elements.json</code>.</td>
+                <td>Unpacked npm package with <code>package.json</code>, <code>README.md</code>, <code>LICENSE</code>, <code>dist/</code>, <code>bundle/</code>, and <code>custom-elements.json</code>.</td>
+              </tr>
+              <tr>
+                <td class="mono">packages.&lt;system&gt;.assets</td>
+                <td>Static bundle directory (<code>glaze.js</code>, <code>glaze.css</code>, <code>base.css</code>, <code>fonts/</code>) for server-rendered apps.</td>
               </tr>
               <tr>
                 <td class="mono">packages.&lt;system&gt;.tarball</td>

@@ -48,6 +48,7 @@
               ./vite.bundle.config.ts
               ./vite.catalog.config.ts
               ./custom-elements-manifest.config.mjs
+              ./LICENSE
               ./README.md
               ./scripts
               ./src
@@ -94,8 +95,25 @@
             installPhase = ''
               runHook preInstall
               mkdir -p "$out"
-              cp package.json README.md custom-elements.json "$out/"
+              cp package.json README.md LICENSE custom-elements.json "$out/"
               cp -r dist bundle "$out/"
+              runHook postInstall
+            '';
+          };
+
+          assetsPkg = pkgs.stdenvNoCC.mkDerivation {
+            pname = "${pname}-assets";
+            inherit version;
+            src = defaultPkg;
+
+            dontConfigure = true;
+            dontBuild = true;
+
+            installPhase = ''
+              runHook preInstall
+              mkdir -p "$out"
+              cp -r bundle/. "$out/"
+              cp dist/base.css "$out/base.css"
               runHook postInstall
             '';
           };
@@ -155,6 +173,7 @@
         {
           packages = {
             default = defaultPkg;
+            assets = assetsPkg;
             tarball = tarballPkg;
             catalog = catalogPkg;
           };

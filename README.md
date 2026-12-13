@@ -2,6 +2,8 @@
 
 `@cakeworkco/glaze` is Cakework's Lit web component library and CSS token package.
 
+Glaze is maintained for Cakework applications. APIs and tokens can change before version 1.0.
+
 ## What this package provides
 
 - Light and Dark `--gz-` CSS custom properties (monochrome neutral palette by default, semantic status colors, optional `--gz-primary` overrides).
@@ -13,7 +15,13 @@
   - Surfaces and data: `gz-card`, `gz-code-block`, `gz-badge`, `gz-banner`, `gz-tabs` (`gz-tab`, `gz-tab-panel`), `gz-table`, `gz-accordion` (`gz-accordion-item`), `gz-avatar`, `gz-divider`.
   - Overlays and feedback: `gz-dialog`, `gz-drawer`, `gz-menu` (`gz-menu-item`, `gz-menu-divider`), `gz-popover`, `gz-tooltip`, `gz-toast` (`gz-toaster`, `toast`), `gz-progress`, `gz-skeleton`, `gz-empty-state`.
 
-## Private Nix flake input
+## Install from npm
+
+```sh
+pnpm add @cakeworkco/glaze
+```
+
+## Nix flake input
 
 ```nix
 {
@@ -24,9 +32,10 @@
 }
 ```
 
-Exports three packages for `aarch64-darwin`, `x86_64-darwin`, `x86_64-linux`, and `aarch64-linux`:
+Exports four packages for `aarch64-darwin`, `x86_64-darwin`, `x86_64-linux`, and `aarch64-linux`:
 
-- `packages.<system>.default`: unpacked npm package (`package.json`, `README.md`, `dist/`, `bundle/`, `custom-elements.json`).
+- `packages.<system>.default`: unpacked npm package (`package.json`, `README.md`, `LICENSE`, `dist/`, `bundle/`, `custom-elements.json`).
+- `packages.<system>.assets`: static bundle directory (`glaze.js`, `glaze.css`, `base.css`, `fonts/`) for server-rendered apps.
 - `packages.<system>.tarball`: offline `.tgz` archive at `$out/cakeworkco-glaze-0.1.0.tgz`.
 - `packages.<system>.catalog`: static catalog site (`index.html`, `assets/`).
 
@@ -122,6 +131,7 @@ Offline Nix builds and checks from the repository root:
 
 ```sh
 nix build .#default
+nix build .#assets
 nix build .#tarball
 nix build .#catalog
 nix flake check
@@ -150,3 +160,7 @@ The script serves `dist-catalog/` on localhost in headless Chromium and runs six
 - `toast.show()` displays a visible toast and clears it on `#/components/toast`.
 - Submitting the form on `#/components/input` includes the `<gz-input>` value in the payload.
 - Zero console errors, zero page errors, and zero failed HTTP requests (status `>= 400`).
+
+## License
+
+MIT. See `LICENSE`.
