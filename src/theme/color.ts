@@ -45,7 +45,7 @@ const WHITE_RGB: Rgb = [255, 255, 255];
 const WHITE_HEX = "#ffffff";
 const DARK_INK_RGB: Rgb = [17, 17, 19];
 const DARK_INK_HEX = "#111113";
-const LIGHT_INK_RGB: Rgb = [242, 242, 245];
+const LIGHT_INK_RGB: Rgb = [195, 196, 197];
 
 const SURFACE_TINT_FACTORS: Record<SurfaceTintStrength, number> = {
   subtle: 1,
@@ -325,10 +325,10 @@ export function resolveSurfaceTint(
   const lightBorderControlRgb = oklchToRgbGamutMapped(0.585, 0.028 * scaled, h);
   const lightBorderControlHoverRgb = oklchToRgbGamutMapped(0.44, 0.034 * scaled, h);
 
-  const darkCanvasRgb = oklchToRgbGamutMapped(0.148 + 0.004 * scaled, 0.011 * scaled, h);
-  const darkSubtleRgb = oklchToRgbGamutMapped(0.178 + 0.004 * scaled, 0.014 * scaled, h);
-  const darkSurfaceRgb = oklchToRgbGamutMapped(0.208 + 0.004 * scaled, 0.017 * scaled, h);
-  const darkElevatedRgb = oklchToRgbGamutMapped(0.248 + 0.004 * scaled, 0.02 * scaled, h);
+  const darkCanvasRgb = oklchToRgbGamutMapped(0.162 + 0.004 * scaled, 0.011 * scaled, h);
+  const darkSubtleRgb = oklchToRgbGamutMapped(0.195 + 0.004 * scaled, 0.014 * scaled, h);
+  const darkSurfaceRgb = oklchToRgbGamutMapped(0.218 + 0.004 * scaled, 0.017 * scaled, h);
+  const darkElevatedRgb = oklchToRgbGamutMapped(0.247 + 0.004 * scaled, 0.02 * scaled, h);
   const darkBorderInk = oklchToRgbGamutMapped(0.88, 0.03 * scaled, h);
   const darkBorderControlRgb = oklchToRgbGamutMapped(0.575, 0.032 * scaled, h);
   const darkBorderControlHoverRgb = oklchToRgbGamutMapped(0.71, 0.034 * scaled, h);

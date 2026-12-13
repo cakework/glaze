@@ -47,7 +47,7 @@ dd {
 h1,
 h2,
 h3 {
-  color: var(--gz-fg-primary);
+  color: var(--gz-fg-emphasis);
   font-family: var(--gz-font-display);
   font-weight: var(--gz-heading-weight);
   text-wrap: balance;
@@ -72,13 +72,28 @@ h3 {
 }
 
 h4 {
-  color: var(--gz-fg-primary);
+  color: var(--gz-fg-emphasis);
   font-family: var(--gz-font-sans);
   font-size: var(--gz-text-lg);
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: -0.01em;
   text-wrap: balance;
+}
+
+strong,
+b {
+  color: var(--gz-fg-emphasis);
+}
+
+.gz-eyebrow {
+  font-family: var(--gz-font-mono);
+  font-size: var(--gz-text-xs);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gz-fg-muted);
 }
 
 code,

@@ -187,22 +187,23 @@ const NON_COLOR_THEME_TOKENS = [
 const EXPECTED_LIGHT: Record<string, string> = {
   "--gz-bg-canvas": "#FFFFFF",
   "--gz-bg-subtle": "#F6F6F7",
-  "--gz-bg-surface": "#ECECEF",
+  "--gz-bg-surface": "#ECEDEF",
   "--gz-bg-elevated": "#FFFFFF",
-  "--gz-bg-hover": "rgba(17, 17, 19, 0.045)",
-  "--gz-bg-active": "rgba(17, 17, 19, 0.08)",
-  "--gz-shadow-color": "color-mix(in oklab, var(--gz-bg-surface) 18%, #111113)",
-  "--gz-scrim": "rgba(17, 17, 19, 0.44)",
-  "--gz-fg-primary": "#111113",
-  "--gz-fg-secondary": "#52525B",
-  "--gz-fg-muted": "#60606B",
-  "--gz-border-subtle": "rgba(17, 17, 19, 0.08)",
-  "--gz-border-default": "rgba(17, 17, 19, 0.14)",
-  "--gz-border-strong": "rgba(17, 17, 19, 0.24)",
-  "--gz-border-control": "#7D7D8A",
-  "--gz-border-control-hover": "#52525B",
-  "--gz-ink-solid": "#141417",
-  "--gz-ink-solid-hover": "#27272E",
+  "--gz-bg-hover": "rgba(12, 14, 17, 0.045)",
+  "--gz-bg-active": "rgba(12, 14, 17, 0.08)",
+  "--gz-shadow-color": "color-mix(in oklab, var(--gz-bg-surface) 18%, #0C0E11)",
+  "--gz-scrim": "rgba(12, 14, 17, 0.44)",
+  "--gz-fg-emphasis": "#0C0E11",
+  "--gz-fg-primary": "#1E2124",
+  "--gz-fg-secondary": "#525457",
+  "--gz-fg-muted": "#65686B",
+  "--gz-border-subtle": "rgba(12, 14, 17, 0.08)",
+  "--gz-border-default": "rgba(12, 14, 17, 0.14)",
+  "--gz-border-strong": "rgba(12, 14, 17, 0.24)",
+  "--gz-border-control": "#77797C",
+  "--gz-border-control-hover": "#525457",
+  "--gz-ink-solid": "#13161A",
+  "--gz-ink-solid-hover": "#26292E",
   "--gz-ink-solid-fg": "#FFFFFF",
   "--gz-shadow-xs":
     "inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px color-mix(in oklab, var(--gz-shadow-color) 5%, transparent)",
@@ -232,25 +233,26 @@ const EXPECTED_LIGHT: Record<string, string> = {
 };
 
 const EXPECTED_DARK: Record<string, string> = {
-  "--gz-bg-canvas": "#0B0B0D",
-  "--gz-bg-subtle": "#111114",
-  "--gz-bg-surface": "#17171B",
-  "--gz-bg-elevated": "#202026",
-  "--gz-bg-hover": "rgba(255, 255, 255, 0.055)",
-  "--gz-bg-active": "rgba(255, 255, 255, 0.09)",
+  "--gz-bg-canvas": "#0B0E12",
+  "--gz-bg-subtle": "#131519",
+  "--gz-bg-surface": "#181A1E",
+  "--gz-bg-elevated": "#1F2124",
+  "--gz-bg-hover": "rgba(220, 228, 242, 0.055)",
+  "--gz-bg-active": "rgba(220, 228, 242, 0.09)",
   "--gz-shadow-color": "#000000",
-  "--gz-scrim": "rgba(0, 0, 0, 0.6)",
-  "--gz-fg-primary": "#F2F2F5",
-  "--gz-fg-secondary": "#A0A0AC",
-  "--gz-fg-muted": "#8E8E9B",
-  "--gz-border-subtle": "rgba(255, 255, 255, 0.08)",
-  "--gz-border-default": "rgba(255, 255, 255, 0.14)",
-  "--gz-border-strong": "rgba(255, 255, 255, 0.24)",
-  "--gz-border-control": "#767685",
-  "--gz-border-control-hover": "#A0A0AC",
-  "--gz-ink-solid": "#EFEFF3",
+  "--gz-scrim": "rgba(5, 7, 10, 0.62)",
+  "--gz-fg-emphasis": "#E6E6E7",
+  "--gz-fg-primary": "#C3C4C5",
+  "--gz-fg-secondary": "#A2A4A5",
+  "--gz-fg-muted": "#8B8C8F",
+  "--gz-border-subtle": "rgba(220, 228, 242, 0.085)",
+  "--gz-border-default": "rgba(220, 228, 242, 0.145)",
+  "--gz-border-strong": "rgba(220, 228, 242, 0.24)",
+  "--gz-border-control": "#717376",
+  "--gz-border-control-hover": "#A2A4A5",
+  "--gz-ink-solid": "#E6E6E7",
   "--gz-ink-solid-hover": "#FFFFFF",
-  "--gz-ink-solid-fg": "#111113",
+  "--gz-ink-solid-fg": "#0B0E12",
   "--gz-shadow-xs": "inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 1px 2px rgba(0, 0, 0, 0.34)",
   "--gz-shadow-sm":
     "inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 0 0 1px rgba(255, 255, 255, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.44), 0 4px 10px -2px rgba(0, 0, 0, 0.32)",
@@ -261,15 +263,15 @@ const EXPECTED_DARK: Record<string, string> = {
   "--gz-shadow-solid-active": "inset 0 1px 1.5px rgba(0, 0, 0, 0.24)",
   "--gz-glaze-sheen":
     "linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 100%)",
-  "--gz-success-fg": "#5AD19A",
-  "--gz-success-bg": "rgba(45, 190, 125, 0.11)",
-  "--gz-success-border": "rgba(90, 209, 154, 0.22)",
-  "--gz-warning-fg": "#EFC05B",
-  "--gz-warning-bg": "rgba(235, 178, 52, 0.11)",
-  "--gz-warning-border": "rgba(239, 192, 91, 0.22)",
-  "--gz-danger-fg": "#F57A82",
-  "--gz-danger-bg": "rgba(229, 72, 85, 0.12)",
-  "--gz-danger-border": "rgba(245, 122, 130, 0.24)",
+  "--gz-success-fg": "#40D19B",
+  "--gz-success-bg": "rgba(0, 157, 140, 0.14)",
+  "--gz-success-border": "rgba(64, 209, 155, 0.24)",
+  "--gz-warning-fg": "#F4B85B",
+  "--gz-warning-bg": "rgba(172, 143, 56, 0.14)",
+  "--gz-warning-border": "rgba(244, 184, 91, 0.24)",
+  "--gz-danger-fg": "#F97A8A",
+  "--gz-danger-bg": "rgba(191, 84, 73, 0.15)",
+  "--gz-danger-border": "rgba(249, 122, 138, 0.26)",
   "--gz-danger-solid": "#D93843",
   "--gz-danger-solid-hover": "#E64B55",
   "--gz-danger-solid-fg": "#FFFFFF",
@@ -326,6 +328,12 @@ const EXPECTED_SCALE_TOKENS: Record<string, string> = {
   "--gz-space-10": "2.5rem",
   "--gz-space-12": "3rem",
   "--gz-space-16": "4rem",
+  "--gz-space-20": "5rem",
+  "--gz-space-24": "6rem",
+  "--gz-space-32": "8rem",
+  "--gz-gutter": "clamp(1.25rem, 3vw, 2.5rem)",
+  "--gz-container-gap": "clamp(1.25rem, 2.5vw, 2rem)",
+  "--gz-section-gap": "clamp(3.5rem, 6vw, 6rem)",
   "--gz-radius-sm": "4px",
   "--gz-radius-md": "7px",
   "--gz-radius-lg": "12px",
@@ -367,9 +375,9 @@ describe("design tokens (tokens.css)", () => {
   it("defines themeable corner presets without a redundant sans typography preset", () => {
     const sharpProps = parseCustomProps(extractBlock(css, '[data-corners="sharp"] {'));
     expect(sharpProps).toEqual({
-      "--gz-radius-sm": "2px",
-      "--gz-radius-md": "3px",
-      "--gz-radius-lg": "4px",
+      "--gz-radius-sm": "1px",
+      "--gz-radius-md": "2px",
+      "--gz-radius-lg": "3px",
     });
 
     const softProps = parseCustomProps(extractBlock(css, '[data-corners="soft"] {'));
@@ -431,6 +439,7 @@ describe("design tokens (tokens.css)", () => {
     expect(colorBlock).toContain("--gz-bg-canvas: light-dark(");
     expect(colorBlock).toContain("--gz-bg-hover: light-dark(");
     expect(colorBlock).toContain("--gz-bg-active: light-dark(");
+    expect(colorBlock).toContain("--gz-fg-emphasis: light-dark(");
     expect(colorBlock).toContain("--gz-fg-primary: light-dark(");
     expect(colorBlock).toContain("--gz-border-control: light-dark(");
     expect(colorBlock).toContain("--gz-border-control-hover: light-dark(");
@@ -512,16 +521,16 @@ describe("design tokens (tokens.css)", () => {
     expect(colorBlock).not.toContain("in oklch,");
     expect(colorBlock).not.toContain("in srgb,");
     expect(colorMaps.raw["--gz-bg-hover"]?.toLowerCase()).toBe(
-      "light-dark(var(--_gz-surface-hover-light, var(--_gz-bg-hover-tint-light, rgba(17, 17, 19, 0.045))), var(--_gz-surface-hover-dark, var(--_gz-bg-hover-tint-dark, rgba(255, 255, 255, 0.055))))",
+      "light-dark(var(--_gz-surface-hover-light, var(--_gz-bg-hover-tint-light, rgba(12, 14, 17, 0.045))), var(--_gz-surface-hover-dark, var(--_gz-bg-hover-tint-dark, rgba(220, 228, 242, 0.055))))",
     );
     expect(colorMaps.raw["--gz-bg-active"]?.toLowerCase()).toBe(
-      "light-dark(var(--_gz-surface-active-light, var(--_gz-bg-active-tint-light, rgba(17, 17, 19, 0.08))), var(--_gz-surface-active-dark, var(--_gz-bg-active-tint-dark, rgba(255, 255, 255, 0.09))))",
+      "light-dark(var(--_gz-surface-active-light, var(--_gz-bg-active-tint-light, rgba(12, 14, 17, 0.08))), var(--_gz-surface-active-dark, var(--_gz-bg-active-tint-dark, rgba(220, 228, 242, 0.09))))",
     );
     expect(colorMaps.raw["--gz-border-control"]?.toLowerCase()).toBe(
-      "light-dark(var(--_gz-surface-border-control-light, var(--_gz-border-control-tint-light, #7d7d8a)), var(--_gz-surface-border-control-dark, var(--_gz-border-control-tint-dark, #767685)))",
+      "light-dark(var(--_gz-surface-border-control-light, var(--_gz-border-control-tint-light, #77797c)), var(--_gz-surface-border-control-dark, var(--_gz-border-control-tint-dark, #717376)))",
     );
     expect(colorMaps.raw["--gz-border-control-hover"]?.toLowerCase()).toBe(
-      "light-dark(var(--_gz-surface-border-control-hover-light, var(--_gz-border-control-hover-tint-light, #52525b)), var(--_gz-surface-border-control-hover-dark, var(--_gz-border-control-hover-tint-dark, #a0a0ac)))",
+      "light-dark(var(--_gz-surface-border-control-hover-light, var(--_gz-border-control-hover-tint-light, #525457)), var(--_gz-surface-border-control-hover-dark, var(--_gz-border-control-hover-tint-dark, #a2a4a5)))",
     );
     expect(colorMaps.raw["--gz-accent-bg"]?.toLowerCase()).toBe(
       "light-dark(color-mix(in oklab, var(--gz-accent) 7%, var(--gz-bg-canvas)), color-mix(in oklab, var(--gz-accent) 13%, var(--gz-bg-canvas)))",
@@ -587,7 +596,12 @@ describe("design tokens (tokens.css)", () => {
       "--gz-bg-surface",
       "--gz-bg-elevated",
     ] as const;
-    const textTokens = ["--gz-fg-primary", "--gz-fg-secondary", "--gz-fg-muted"] as const;
+    const textTokens = [
+      "--gz-fg-emphasis",
+      "--gz-fg-primary",
+      "--gz-fg-secondary",
+      "--gz-fg-muted",
+    ] as const;
 
     for (const surface of surfaces) {
       const bg = parseHex(EXPECTED_LIGHT[surface]);
@@ -642,7 +656,12 @@ describe("design tokens (tokens.css)", () => {
       "--gz-bg-surface",
       "--gz-bg-elevated",
     ] as const;
-    const textTokens = ["--gz-fg-primary", "--gz-fg-secondary", "--gz-fg-muted"] as const;
+    const textTokens = [
+      "--gz-fg-emphasis",
+      "--gz-fg-primary",
+      "--gz-fg-secondary",
+      "--gz-fg-muted",
+    ] as const;
 
     for (const surface of surfaces) {
       const bg = parseHex(EXPECTED_DARK[surface]);
@@ -710,13 +729,15 @@ describe("design tokens (tokens.css)", () => {
     expect(lightBlock).toContain("color-scheme: light;");
     expect(darkBlock).toContain("color-scheme: dark;");
     expect(extractSurfaceFallback(lightProps["--gz-bg-canvas"])?.toLowerCase()).toBe("#ffffff");
-    expect(extractSurfaceFallback(darkProps["--gz-bg-canvas"])?.toLowerCase()).toBe("#0b0b0d");
-    expect(lightProps["--gz-fg-primary"]?.toLowerCase()).toBe("#111113");
-    expect(darkProps["--gz-fg-primary"]?.toLowerCase()).toBe("#f2f2f5");
+    expect(extractSurfaceFallback(darkProps["--gz-bg-canvas"])?.toLowerCase()).toBe("#0b0e12");
+    expect(lightProps["--gz-fg-emphasis"]?.toLowerCase()).toBe("#0c0e11");
+    expect(darkProps["--gz-fg-emphasis"]?.toLowerCase()).toBe("#e6e6e7");
+    expect(lightProps["--gz-fg-primary"]?.toLowerCase()).toBe("#1e2124");
+    expect(darkProps["--gz-fg-primary"]?.toLowerCase()).toBe("#c3c4c5");
     expect(extractSurfaceFallback(lightProps["--gz-border-control"])?.toLowerCase()).toBe(
-      "#7d7d8a",
+      "#77797c",
     );
-    expect(extractSurfaceFallback(darkProps["--gz-border-control"])?.toLowerCase()).toBe("#767685");
+    expect(extractSurfaceFallback(darkProps["--gz-border-control"])?.toLowerCase()).toBe("#717376");
     expect(lightProps["--gz-shadow-sm"]?.toLowerCase()).toBe(
       EXPECTED_LIGHT["--gz-shadow-sm"].toLowerCase(),
     );
@@ -740,6 +761,7 @@ describe("fonts, base, shared styles, and icons", () => {
     expect(baseCss).toContain("var(--gz-font-display)");
     expect(baseCss).toContain("var(--gz-heading-weight)");
     expect(baseCss).toContain("text-wrap: pretty");
+    expect(baseCss).toContain(".gz-eyebrow");
     expect(baseCss).not.toContain('"cv02"');
     expect(baseCss).toContain(".gz-prose");
   });

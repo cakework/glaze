@@ -569,8 +569,8 @@ describe("surface tint controller", () => {
   });
 
   it("maintains WCAG AAA (>= 7) light and dark canvas contrast against --gz-fg-primary across hues", () => {
-    const lightFgPrimary = parseHexColor("#111113");
-    const darkFgPrimary = parseHexColor("#f2f2f5");
+    const lightFgPrimary = parseHexColor("#1e2124");
+    const darkFgPrimary = parseHexColor("#c3c4c5");
     expect(lightFgPrimary).not.toBeNull();
     expect(darkFgPrimary).not.toBeNull();
     if (!lightFgPrimary || !darkFgPrimary) {

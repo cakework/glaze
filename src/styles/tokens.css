@@ -63,6 +63,13 @@
   --gz-space-10: 2.5rem;
   --gz-space-12: 3rem;
   --gz-space-16: 4rem;
+  --gz-space-20: 5rem;
+  --gz-space-24: 6rem;
+  --gz-space-32: 8rem;
+
+  --gz-gutter: clamp(1.25rem, 3vw, 2.5rem);
+  --gz-container-gap: clamp(1.25rem, 2.5vw, 2rem);
+  --gz-section-gap: clamp(3.5rem, 6vw, 6rem);
 
   --gz-radius-sm: 4px;
   --gz-radius-md: 7px;
@@ -95,9 +102,9 @@
 }
 
 [data-corners="sharp"] {
-  --gz-radius-sm: 2px;
-  --gz-radius-md: 3px;
-  --gz-radius-lg: 4px;
+  --gz-radius-sm: 1px;
+  --gz-radius-md: 2px;
+  --gz-radius-lg: 3px;
 }
 
 [data-corners="soft"] {
@@ -193,7 +200,7 @@
   );
   --_gz-bg-surface-tint-light: color-mix(
     in oklab,
-    #ececef,
+    #ecedef,
     var(--_gz-tint-light) calc(4.5% * var(--_gz-tint-strength))
   );
   --_gz-bg-elevated-tint-light: color-mix(
@@ -203,183 +210,184 @@
   );
   --_gz-bg-hover-tint-light: color-mix(
     in oklab,
-    rgba(17, 17, 19, 0.045),
+    rgba(12, 14, 17, 0.045),
     var(--_gz-tint-light) calc(8% * var(--_gz-tint-strength))
   );
   --_gz-bg-active-tint-light: color-mix(
     in oklab,
-    rgba(17, 17, 19, 0.08),
+    rgba(12, 14, 17, 0.08),
     var(--_gz-tint-light) calc(12% * var(--_gz-tint-strength))
   );
   --_gz-border-subtle-tint-light: color-mix(
     in oklab,
-    rgba(17, 17, 19, 0.08),
+    rgba(12, 14, 17, 0.08),
     var(--_gz-tint-light) calc(12% * var(--_gz-tint-strength))
   );
   --_gz-border-default-tint-light: color-mix(
     in oklab,
-    rgba(17, 17, 19, 0.14),
+    rgba(12, 14, 17, 0.14),
     var(--_gz-tint-light) calc(16% * var(--_gz-tint-strength))
   );
   --_gz-border-strong-tint-light: color-mix(
     in oklab,
-    rgba(17, 17, 19, 0.24),
+    rgba(12, 14, 17, 0.24),
     var(--_gz-tint-light) calc(20% * var(--_gz-tint-strength))
   );
   --_gz-border-control-tint-light: color-mix(
     in oklab,
-    #7d7d8a,
+    #77797c,
     var(--_gz-tint-light) calc(16% * var(--_gz-tint-strength))
   );
   --_gz-border-control-hover-tint-light: color-mix(
     in oklab,
-    #52525b,
+    #525457,
     var(--_gz-tint-light) calc(20% * var(--_gz-tint-strength))
   );
   --_gz-bg-canvas-tint-dark: color-mix(
     in oklab,
-    #0b0b0d,
+    #0b0e12,
     var(--_gz-tint-dark) calc(4.5% * var(--_gz-tint-strength))
   );
   --_gz-bg-subtle-tint-dark: color-mix(
     in oklab,
-    #111114,
+    #131519,
     var(--_gz-tint-dark) calc(6.5% * var(--_gz-tint-strength))
   );
   --_gz-bg-surface-tint-dark: color-mix(
     in oklab,
-    #17171b,
+    #181a1e,
     var(--_gz-tint-dark) calc(8.5% * var(--_gz-tint-strength))
   );
   --_gz-bg-elevated-tint-dark: color-mix(
     in oklab,
-    #202026,
+    #1f2124,
     var(--_gz-tint-dark) calc(9.5% * var(--_gz-tint-strength))
   );
   --_gz-bg-hover-tint-dark: color-mix(
     in oklab,
-    rgba(255, 255, 255, 0.055),
+    rgba(220, 228, 242, 0.055),
     var(--_gz-tint-dark) calc(10% * var(--_gz-tint-strength))
   );
   --_gz-bg-active-tint-dark: color-mix(
     in oklab,
-    rgba(255, 255, 255, 0.09),
+    rgba(220, 228, 242, 0.09),
     var(--_gz-tint-dark) calc(14% * var(--_gz-tint-strength))
   );
   --_gz-border-subtle-tint-dark: color-mix(
     in oklab,
-    rgba(255, 255, 255, 0.08),
+    rgba(220, 228, 242, 0.085),
     var(--_gz-tint-dark) calc(16% * var(--_gz-tint-strength))
   );
   --_gz-border-default-tint-dark: color-mix(
     in oklab,
-    rgba(255, 255, 255, 0.14),
+    rgba(220, 228, 242, 0.145),
     var(--_gz-tint-dark) calc(20% * var(--_gz-tint-strength))
   );
   --_gz-border-strong-tint-dark: color-mix(
     in oklab,
-    rgba(255, 255, 255, 0.24),
+    rgba(220, 228, 242, 0.24),
     var(--_gz-tint-dark) calc(24% * var(--_gz-tint-strength))
   );
   --_gz-border-control-tint-dark: color-mix(
     in oklab,
-    #767685,
+    #717376,
     var(--_gz-tint-dark) calc(18% * var(--_gz-tint-strength))
   );
   --_gz-border-control-hover-tint-dark: color-mix(
     in oklab,
-    #a0a0ac,
+    #a2a4a5,
     var(--_gz-tint-dark) calc(20% * var(--_gz-tint-strength))
   );
 
   --gz-bg-canvas: light-dark(
     var(--_gz-surface-canvas-light, var(--_gz-bg-canvas-tint-light, #ffffff)),
-    var(--_gz-surface-canvas-dark, var(--_gz-bg-canvas-tint-dark, #0b0b0d))
+    var(--_gz-surface-canvas-dark, var(--_gz-bg-canvas-tint-dark, #0b0e12))
   );
   --gz-bg-subtle: light-dark(
     var(--_gz-surface-subtle-light, var(--_gz-bg-subtle-tint-light, #f6f6f7)),
-    var(--_gz-surface-subtle-dark, var(--_gz-bg-subtle-tint-dark, #111114))
+    var(--_gz-surface-subtle-dark, var(--_gz-bg-subtle-tint-dark, #131519))
   );
   --gz-bg-surface: light-dark(
-    var(--_gz-surface-surface-light, var(--_gz-bg-surface-tint-light, #ececef)),
-    var(--_gz-surface-surface-dark, var(--_gz-bg-surface-tint-dark, #17171b))
+    var(--_gz-surface-surface-light, var(--_gz-bg-surface-tint-light, #ecedef)),
+    var(--_gz-surface-surface-dark, var(--_gz-bg-surface-tint-dark, #181a1e))
   );
   --gz-bg-elevated: light-dark(
     var(--_gz-surface-elevated-light, var(--_gz-bg-elevated-tint-light, #ffffff)),
-    var(--_gz-surface-elevated-dark, var(--_gz-bg-elevated-tint-dark, #202026))
+    var(--_gz-surface-elevated-dark, var(--_gz-bg-elevated-tint-dark, #1f2124))
   );
   --gz-bg-hover: light-dark(
-    var(--_gz-surface-hover-light, var(--_gz-bg-hover-tint-light, rgba(17, 17, 19, 0.045))),
-    var(--_gz-surface-hover-dark, var(--_gz-bg-hover-tint-dark, rgba(255, 255, 255, 0.055)))
+    var(--_gz-surface-hover-light, var(--_gz-bg-hover-tint-light, rgba(12, 14, 17, 0.045))),
+    var(--_gz-surface-hover-dark, var(--_gz-bg-hover-tint-dark, rgba(220, 228, 242, 0.055)))
   );
   --gz-bg-active: light-dark(
-    var(--_gz-surface-active-light, var(--_gz-bg-active-tint-light, rgba(17, 17, 19, 0.08))),
-    var(--_gz-surface-active-dark, var(--_gz-bg-active-tint-dark, rgba(255, 255, 255, 0.09)))
+    var(--_gz-surface-active-light, var(--_gz-bg-active-tint-light, rgba(12, 14, 17, 0.08))),
+    var(--_gz-surface-active-dark, var(--_gz-bg-active-tint-dark, rgba(220, 228, 242, 0.09)))
   );
-  --gz-shadow-color: light-dark(color-mix(in oklab, var(--gz-bg-surface) 18%, #111113), #000000);
-  --gz-scrim: light-dark(rgba(17, 17, 19, 0.44), rgba(0, 0, 0, 0.6));
+  --gz-shadow-color: light-dark(color-mix(in oklab, var(--gz-bg-surface) 18%, #0c0e11), #000000);
+  --gz-scrim: light-dark(rgba(12, 14, 17, 0.44), rgba(5, 7, 10, 0.62));
 
-  --gz-fg-primary: light-dark(#111113, #f2f2f5);
-  --gz-fg-secondary: light-dark(#52525b, #a0a0ac);
-  --gz-fg-muted: light-dark(#60606b, #8e8e9b);
+  --gz-fg-emphasis: light-dark(#0c0e11, #e6e6e7);
+  --gz-fg-primary: light-dark(#1e2124, #c3c4c5);
+  --gz-fg-secondary: light-dark(#525457, #a2a4a5);
+  --gz-fg-muted: light-dark(#65686b, #8b8c8f);
 
   --gz-border-subtle: light-dark(
     var(
       --_gz-surface-border-subtle-light,
-      var(--_gz-border-subtle-tint-light, rgba(17, 17, 19, 0.08))
+      var(--_gz-border-subtle-tint-light, rgba(12, 14, 17, 0.08))
     ),
     var(
       --_gz-surface-border-subtle-dark,
-      var(--_gz-border-subtle-tint-dark, rgba(255, 255, 255, 0.08))
+      var(--_gz-border-subtle-tint-dark, rgba(220, 228, 242, 0.085))
     )
   );
   --gz-border-default: light-dark(
     var(
       --_gz-surface-border-default-light,
-      var(--_gz-border-default-tint-light, rgba(17, 17, 19, 0.14))
+      var(--_gz-border-default-tint-light, rgba(12, 14, 17, 0.14))
     ),
     var(
       --_gz-surface-border-default-dark,
-      var(--_gz-border-default-tint-dark, rgba(255, 255, 255, 0.14))
+      var(--_gz-border-default-tint-dark, rgba(220, 228, 242, 0.145))
     )
   );
   --gz-border-strong: light-dark(
     var(
       --_gz-surface-border-strong-light,
-      var(--_gz-border-strong-tint-light, rgba(17, 17, 19, 0.24))
+      var(--_gz-border-strong-tint-light, rgba(12, 14, 17, 0.24))
     ),
     var(
       --_gz-surface-border-strong-dark,
-      var(--_gz-border-strong-tint-dark, rgba(255, 255, 255, 0.24))
+      var(--_gz-border-strong-tint-dark, rgba(220, 228, 242, 0.24))
     )
   );
   --gz-border-control: light-dark(
-    var(--_gz-surface-border-control-light, var(--_gz-border-control-tint-light, #7d7d8a)),
-    var(--_gz-surface-border-control-dark, var(--_gz-border-control-tint-dark, #767685))
+    var(--_gz-surface-border-control-light, var(--_gz-border-control-tint-light, #77797c)),
+    var(--_gz-surface-border-control-dark, var(--_gz-border-control-tint-dark, #717376))
   );
   --gz-border-control-hover: light-dark(
     var(
       --_gz-surface-border-control-hover-light,
-      var(--_gz-border-control-hover-tint-light, #52525b)
+      var(--_gz-border-control-hover-tint-light, #525457)
     ),
-    var(--_gz-surface-border-control-hover-dark, var(--_gz-border-control-hover-tint-dark, #a0a0ac))
+    var(--_gz-surface-border-control-hover-dark, var(--_gz-border-control-hover-tint-dark, #a2a4a5))
   );
 
-  --gz-ink-solid: light-dark(#141417, #efeff3);
-  --gz-ink-solid-hover: light-dark(#27272e, #ffffff);
-  --gz-ink-solid-fg: light-dark(#ffffff, #111113);
+  --gz-ink-solid: light-dark(#13161a, #e6e6e7);
+  --gz-ink-solid-hover: light-dark(#26292e, #ffffff);
+  --gz-ink-solid-fg: light-dark(#ffffff, #0b0e12);
 
-  --gz-success-fg: light-dark(#146c43, #5ad19a);
-  --gz-success-bg: light-dark(#ecf8f2, rgba(45, 190, 125, 0.11));
-  --gz-success-border: light-dark(rgba(20, 108, 67, 0.2), rgba(90, 209, 154, 0.22));
+  --gz-success-fg: light-dark(#146c43, #40d19b);
+  --gz-success-bg: light-dark(#ecf8f2, rgba(0, 157, 140, 0.14));
+  --gz-success-border: light-dark(rgba(20, 108, 67, 0.2), rgba(64, 209, 155, 0.24));
 
-  --gz-warning-fg: light-dark(#8a5300, #efc05b);
-  --gz-warning-bg: light-dark(#fef7e6, rgba(235, 178, 52, 0.11));
-  --gz-warning-border: light-dark(rgba(138, 83, 0, 0.2), rgba(239, 192, 91, 0.22));
+  --gz-warning-fg: light-dark(#8a5300, #f4b85b);
+  --gz-warning-bg: light-dark(#fef7e6, rgba(172, 143, 56, 0.14));
+  --gz-warning-border: light-dark(rgba(138, 83, 0, 0.2), rgba(244, 184, 91, 0.24));
 
-  --gz-danger-fg: light-dark(#b4232c, #f57a82);
-  --gz-danger-bg: light-dark(#fdf0f1, rgba(229, 72, 85, 0.12));
-  --gz-danger-border: light-dark(rgba(180, 35, 44, 0.22), rgba(245, 122, 130, 0.24));
+  --gz-danger-fg: light-dark(#b4232c, #f97a8a);
+  --gz-danger-bg: light-dark(#fdf0f1, rgba(191, 84, 73, 0.15));
+  --gz-danger-border: light-dark(rgba(180, 35, 44, 0.22), rgba(249, 122, 138, 0.26));
   --gz-danger-solid: light-dark(#c92a34, #d93843);
   --gz-danger-solid-hover: light-dark(#ad2029, #e64b55);
   --gz-danger-solid-fg: light-dark(#ffffff, #ffffff);
