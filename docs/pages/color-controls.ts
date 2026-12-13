@@ -28,6 +28,7 @@ export interface ColorPreset<T extends string | null = string | null> {
 
 const COLOR_PRESETS: readonly ColorPreset<string>[] = [
   { label: "Cobalt", value: "#2563eb", swatch: "#2563eb" },
+  { label: "Emerald", value: "#10b981", swatch: "#10b981" },
   { label: "Teal", value: "#0f766e", swatch: "#0f766e" },
   { label: "Forest", value: "#15803d", swatch: "#15803d" },
   { label: "Indigo", value: "#4f46e5", swatch: "#4f46e5" },
@@ -35,8 +36,13 @@ const COLOR_PRESETS: readonly ColorPreset<string>[] = [
   { label: "Amber", value: "#d97706", swatch: "#d97706" },
 ];
 
+const SURFACE_TINT_PRESETS: readonly ColorPreset<string>[] = [
+  { label: "Slate", value: "#475569", swatch: "#475569" },
+  ...COLOR_PRESETS,
+];
+
 export const PRIMARY_PRESETS: readonly ColorPreset[] = [
-  { label: "Monochrome", value: null, swatch: "#141417" },
+  { label: "Monochrome", value: null, swatch: "#13161a" },
   ...COLOR_PRESETS,
 ];
 
@@ -525,7 +531,7 @@ export function renderSurfaceTintControls(
           ${renderPresetGroup(
             mode,
             "Surface tint presets",
-            COLOR_PRESETS,
+            SURFACE_TINT_PRESETS,
             (preset) => isSurfaceTintPresetActive(preset.value, activeTint),
             (preset) => {
               clearHexDraft(draft);
@@ -570,14 +576,14 @@ export function renderSurfaceTintControls(
           label: "Light",
           shortLabel: "L",
           bg: activeTintPalette.light.canvas,
-          fg: "#111113",
+          fg: "#1e2124",
           contrast: activeTintPalette.light.contrast,
         },
         {
           label: "Dark",
           shortLabel: "D",
           bg: activeTintPalette.dark.canvas,
-          fg: "#f2f2f5",
+          fg: "#c3c4c5",
           contrast: activeTintPalette.dark.contrast,
         },
       ]

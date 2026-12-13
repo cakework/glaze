@@ -214,6 +214,7 @@ const demoState = {
 
   tableDensity: "comfortable" as TableDensity,
   tableSticky: false,
+  tableBordered: false,
 
   dialogSize: "md" as DialogSize,
   dialogDismissible: true,
@@ -261,6 +262,7 @@ export function renderOverviewDemo(slug: string, refresh: () => void): TemplateR
                 }}
               >
                 <gz-segmented-item value="primary">Primary</gz-segmented-item>
+                <gz-segmented-item value="soft">Soft</gz-segmented-item>
                 <gz-segmented-item value="secondary">Secondary</gz-segmented-item>
                 <gz-segmented-item value="ghost">Ghost</gz-segmented-item>
                 <gz-segmented-item value="danger">Danger</gz-segmented-item>
@@ -1178,6 +1180,15 @@ export function renderOverviewDemo(slug: string, refresh: () => void): TemplateR
                 >
                   Sticky header (fixed height)
                 </gz-switch>
+                <gz-switch
+                  .checked=${demoState.tableBordered}
+                  @gz-change=${(e: CustomEvent<SwitchChangeDetail>) => {
+                    demoState.tableBordered = e.detail.checked;
+                    refresh();
+                  }}
+                >
+                  Bordered columns
+                </gz-switch>
               </div>
             </div>
           </div>
@@ -1185,6 +1196,7 @@ export function renderOverviewDemo(slug: string, refresh: () => void): TemplateR
             class=${demoState.tableSticky ? "table-scroll-demo" : ""}
             .density=${demoState.tableDensity}
             ?sticky-header=${demoState.tableSticky}
+            ?bordered=${demoState.tableBordered}
           >
             <table>
               <thead>
@@ -1580,7 +1592,13 @@ export function renderOverviewDemo(slug: string, refresh: () => void): TemplateR
 export function renderUsageMatrix(slug: string, refresh: () => void): TemplateResult {
   switch (slug) {
     case "button": {
-      const variants: readonly ButtonVariant[] = ["primary", "secondary", "ghost", "danger"];
+      const variants: readonly ButtonVariant[] = [
+        "primary",
+        "soft",
+        "secondary",
+        "ghost",
+        "danger",
+      ];
       const sizes: readonly ButtonSize[] = ["sm", "md", "lg"];
       return html`
         <div class="stage">
@@ -1956,8 +1974,8 @@ export function renderUsageMatrix(slug: string, refresh: () => void): TemplateRe
             </gz-table>
           </div>
           <div class="stack-sm">
-            <span class="control-label">Compact density</span>
-            <gz-table density="compact">
+            <span class="control-label">Compact with bordered columns</span>
+            <gz-table density="compact" bordered>
               <table>
                 <thead>
                   <tr>

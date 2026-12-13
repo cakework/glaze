@@ -271,6 +271,7 @@ export function renderLandingExample(scope: PreviewScope, refresh: () => void): 
           aria-label="Architecture"
         >
           <div class="ex-land-section-head">
+            <span class="gz-eyebrow">01 / Architecture</span>
             <h4 class="ex-land-heading">How Cakework Cloud runs builds</h4>
           </div>
           <div class="ex-spec-ledger">
@@ -293,6 +294,7 @@ export function renderLandingExample(scope: PreviewScope, refresh: () => void): 
         >
           <div class="ex-land-pricing-head">
             <div class="ex-land-section-head">
+              <span class="gz-eyebrow">02 / Plans</span>
               <h4 class="ex-land-heading">Plans</h4>
               <p class="ex-feature-copy">Start free and pay per active seat as build volume grows.</p>
             </div>
@@ -362,6 +364,7 @@ export function renderLandingExample(scope: PreviewScope, refresh: () => void): 
           aria-label="Frequently asked questions"
         >
           <div class="ex-land-section-head">
+            <span class="gz-eyebrow">03 / Questions</span>
             <h4 class="ex-land-heading">Frequently asked questions</h4>
           </div>
           <gz-accordion>
@@ -388,6 +391,7 @@ export function renderLandingExample(scope: PreviewScope, refresh: () => void): 
         <section class="ex-land-container ex-land-colophon" aria-label="Get started">
           <div class="ex-cta-band">
             <div class="ex-cta-copy">
+              <span class="gz-eyebrow">04 / Start</span>
               <h4 class="ex-land-heading">Ready to connect a repository?</h4>
               <p class="ex-feature-copy">
                 Start on the free tier with 1,000 monthly build minutes or talk through
@@ -408,7 +412,7 @@ export function renderLandingExample(scope: PreviewScope, refresh: () => void): 
                 Start free
               </gz-button>
               <gz-button
-                variant="secondary"
+                variant="soft"
                 @click=${() =>
                   toast.show({
                     title: "Book demo",

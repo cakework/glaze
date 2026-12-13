@@ -48,7 +48,8 @@ const NEUTRAL_SWATCH_GROUPS: readonly SwatchGroup[] = [
   {
     label: "Ink",
     swatches: [
-      { token: "--gz-fg-primary", role: "Primary ink" },
+      { token: "--gz-fg-emphasis", role: "Emphasis ink" },
+      { token: "--gz-fg-primary", role: "Primary body ink" },
       { token: "--gz-fg-secondary", role: "Secondary ink" },
       { token: "--gz-fg-muted", role: "Muted ink" },
     ],
@@ -156,39 +157,44 @@ function buildContrastRows(
   activeTintPalette: ResolvedSurfaceTint | null,
 ): readonly ContrastRow[] {
   const lightCanvas = mustParseHex(activeTintPalette?.light.canvas ?? "#ffffff");
-  const darkCanvas = mustParseHex(activeTintPalette?.dark.canvas ?? "#0b0b0d");
+  const darkCanvas = mustParseHex(activeTintPalette?.dark.canvas ?? "#0b0e12");
 
-  const lightAccent = mustParseHex(activePalette?.light.color ?? "#141417");
+  const lightAccent = mustParseHex(activePalette?.light.color ?? "#13161a");
   const lightAccentFg = mustParseHex(activePalette?.light.fg ?? "#ffffff");
-  const darkAccent = mustParseHex(activePalette?.dark.color ?? "#efeff3");
-  const darkAccentFg = mustParseHex(activePalette?.dark.fg ?? "#111113");
+  const darkAccent = mustParseHex(activePalette?.dark.color ?? "#e6e6e7");
+  const darkAccentFg = mustParseHex(activePalette?.dark.fg ?? "#0b0e12");
 
   const lightAccentBg = mixSrgb(lightAccent, lightCanvas, 0.07);
   const lightAccentText = mixSrgb(lightAccent, [0, 0, 0], 0.82);
   const darkAccentBg = mixSrgb(darkAccent, darkCanvas, 0.13);
   const darkAccentText = mixSrgb(darkAccent, [255, 255, 255], 0.88);
 
-  const lightBorderControl = mustParseHex(activeTintPalette?.light.borderControl ?? "#7d7d8a");
-  const darkBorderControl = mustParseHex(activeTintPalette?.dark.borderControl ?? "#767685");
+  const lightBorderControl = mustParseHex(activeTintPalette?.light.borderControl ?? "#77797c");
+  const darkBorderControl = mustParseHex(activeTintPalette?.dark.borderControl ?? "#717376");
   const lightBorderRatio = contrastRatio(lightBorderControl, lightCanvas);
   const darkBorderRatio = contrastRatio(darkBorderControl, darkCanvas);
   const borderPasses = lightBorderRatio >= 3 && darkBorderRatio >= 3;
 
   return [
     buildTextContrastRow(
+      "--gz-fg-emphasis on --gz-bg-canvas",
+      contrastRatio(mustParseHex("#0c0e11"), lightCanvas),
+      contrastRatio(mustParseHex("#e6e6e7"), darkCanvas),
+    ),
+    buildTextContrastRow(
       "--gz-fg-primary on --gz-bg-canvas",
-      contrastRatio(mustParseHex("#111113"), lightCanvas),
-      contrastRatio(mustParseHex("#f2f2f5"), darkCanvas),
+      contrastRatio(mustParseHex("#1e2124"), lightCanvas),
+      contrastRatio(mustParseHex("#c3c4c5"), darkCanvas),
     ),
     buildTextContrastRow(
       "--gz-fg-secondary on --gz-bg-canvas",
-      contrastRatio(mustParseHex("#52525b"), lightCanvas),
-      contrastRatio(mustParseHex("#a0a0ac"), darkCanvas),
+      contrastRatio(mustParseHex("#525457"), lightCanvas),
+      contrastRatio(mustParseHex("#a2a4a5"), darkCanvas),
     ),
     buildTextContrastRow(
       "--gz-fg-muted on --gz-bg-canvas",
-      contrastRatio(mustParseHex("#60606b"), lightCanvas),
-      contrastRatio(mustParseHex("#8e8e9b"), darkCanvas),
+      contrastRatio(mustParseHex("#65686b"), lightCanvas),
+      contrastRatio(mustParseHex("#8b8c8f"), darkCanvas),
     ),
     buildTextContrastRow(
       "--gz-accent-fg on --gz-accent",
@@ -210,17 +216,17 @@ function buildContrastRows(
     buildTextContrastRow(
       "--gz-success-fg on --gz-success-bg",
       contrastRatio(mustParseHex("#146c43"), mustParseHex("#ecf8f2")),
-      contrastRatio(mustParseHex("#5ad19a"), mixSrgb([45, 190, 125], darkCanvas, 0.11)),
+      contrastRatio(mustParseHex("#40d19b"), mixSrgb([0, 157, 140], darkCanvas, 0.14)),
     ),
     buildTextContrastRow(
       "--gz-warning-fg on --gz-warning-bg",
       contrastRatio(mustParseHex("#8a5300"), mustParseHex("#fef7e6")),
-      contrastRatio(mustParseHex("#efc05b"), mixSrgb([235, 178, 52], darkCanvas, 0.11)),
+      contrastRatio(mustParseHex("#f4b85b"), mixSrgb([172, 143, 56], darkCanvas, 0.14)),
     ),
     buildTextContrastRow(
       "--gz-danger-fg on --gz-danger-bg",
       contrastRatio(mustParseHex("#b4232c"), mustParseHex("#fdf0f1")),
-      contrastRatio(mustParseHex("#f57a82"), mixSrgb([229, 72, 85], darkCanvas, 0.12)),
+      contrastRatio(mustParseHex("#f97a8a"), mixSrgb([191, 84, 73], darkCanvas, 0.15)),
     ),
   ];
 }
@@ -253,6 +259,15 @@ const SPACE_SCALE: ReadonlyArray<readonly [string, string, string]> = [
   ["--gz-space-10", "2.5rem", "40px"],
   ["--gz-space-12", "3rem", "48px"],
   ["--gz-space-16", "4rem", "64px"],
+  ["--gz-space-20", "5rem", "80px"],
+  ["--gz-space-24", "6rem", "96px"],
+  ["--gz-space-32", "8rem", "128px"],
+];
+
+const LAYOUT_RHYTHM: ReadonlyArray<readonly [string, string, string]> = [
+  ["--gz-gutter", "clamp(1.25rem, 3vw, 2.5rem)", "Horizontal page padding across viewports"],
+  ["--gz-container-gap", "clamp(1.25rem, 2.5vw, 2rem)", "Gap between grid columns and cards"],
+  ["--gz-section-gap", "clamp(3.5rem, 6vw, 6rem)", "Vertical separation between major page bands"],
 ];
 
 const CONTROL_HEIGHTS: ReadonlyArray<readonly [string, string, string]> = [
@@ -609,6 +624,7 @@ function renderTypographyPage(routeHref: string, onJump: (id: string) => void): 
     { id: "font-families", label: "Self-hosted font families" },
     { id: "type-scale", label: "Fixed rem type scale" },
     { id: "character-presets", label: "Character presets" },
+    { id: "section-eyebrow", label: "Section eyebrow (.gz-eyebrow)" },
     { id: "prose-container", label: "Prose flow (.gz-prose)" },
   ];
 
@@ -706,6 +722,22 @@ function renderTypographyPage(routeHref: string, onJump: (id: string) => void): 
         })}
       </section>
 
+      <section class="doc-section" aria-labelledby="section-eyebrow">
+        <h2 id="section-eyebrow">Section eyebrow (.gz-eyebrow)</h2>
+        <p class="muted">
+          Add <code>.gz-eyebrow</code> (from <code>base.css</code>) above section headings for
+          tracked uppercase monospace category labels.
+        </p>
+        <div class="stage-canvas">
+          <div class="stack-sm">
+            <span class="gz-eyebrow">01 / Architecture</span>
+            <span style="font-size: var(--gz-text-xl); font-weight: var(--gz-heading-weight); color: var(--gz-fg-emphasis); letter-spacing: -0.02em;">
+              Deterministic builds across regions
+            </span>
+          </div>
+        </div>
+      </section>
+
       <section class="doc-section" aria-labelledby="prose-container">
         <h2 id="prose-container">Prose flow (.gz-prose)</h2>
         <p class="muted">
@@ -738,6 +770,7 @@ function renderTypographyPage(routeHref: string, onJump: (id: string) => void): 
 function renderSpacingPage(routeHref: string, onJump: (id: string) => void): TemplateResult {
   const headings: readonly TocHeading[] = [
     { id: "spacing-scale", label: "4px spacing scale" },
+    { id: "layout-rhythm", label: "Layout rhythm" },
     { id: "control-heights", label: "Control heights" },
     { id: "radii", label: "Border radii" },
     { id: "zero-margin", label: "Zero-margin composition" },
@@ -776,6 +809,36 @@ function renderSpacingPage(routeHref: string, onJump: (id: string) => void): Tem
         </div>
       </section>
 
+      <section class="doc-section" aria-labelledby="layout-rhythm">
+        <h2 id="layout-rhythm">Layout rhythm</h2>
+        <p class="muted">
+          Responsive layout tokens separate macro page bands while keeping controls compact inside
+          each group.
+        </p>
+        <gz-table>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Token</th>
+                <th scope="col">Value</th>
+                <th scope="col">Usage</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${LAYOUT_RHYTHM.map(
+                ([token, value, usage]) => html`
+                  <tr>
+                    <td class="mono">${token}</td>
+                    <td class="mono">${value}</td>
+                    <td>${usage}</td>
+                  </tr>
+                `,
+              )}
+            </tbody>
+          </table>
+        </gz-table>
+      </section>
+
       <section class="doc-section" aria-labelledby="control-heights">
         <h2 id="control-heights">Control heights</h2>
         <p class="muted">
@@ -809,9 +872,10 @@ function renderSpacingPage(routeHref: string, onJump: (id: string) => void): Tem
       <section class="doc-section" aria-labelledby="radii">
         <h2 id="radii">Border radii</h2>
         <p class="muted">
-          Set <code>data-corners="sharp"</code> or <code>data-corners="soft"</code> on
-          <code>&lt;html&gt;</code> or any container to override the default scale without
-          JavaScript.
+          Set <code>data-corners="sharp"</code> (<code>1px</code> / <code>2px</code> /
+          <code>3px</code>) or <code>data-corners="soft"</code> (<code>6px</code> /
+          <code>10px</code> / <code>16px</code>) on <code>&lt;html&gt;</code> or any container to
+          override the default scale without JavaScript.
         </p>
         <div class="radius-grid">
           ${RADII.map(

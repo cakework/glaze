@@ -621,7 +621,7 @@ export function renderDashboardExample(scope: PreviewScope, refresh: () => void)
                   </gz-empty-state>
                 `
               : html`
-                  <gz-table density="compact">
+                  <gz-table density="compact" bordered>
                     <table>
                       <thead>
                         <tr>

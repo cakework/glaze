@@ -70,12 +70,13 @@ export const CORE_COMPONENTS: readonly ComponentDoc[] = [
     tag: "<gz-button>",
     category: "Actions",
     summary:
-      "Form-associated action button with four emphasis variants and built-in loading state.",
+      "Form-associated action button with five emphasis variants and built-in loading state.",
     snippet: `<gz-button variant="primary">Create release</gz-button>
+<gz-button variant="soft">Preview changes</gz-button>
 <gz-button variant="secondary">Cancel</gz-button>
 <gz-button variant="danger">Delete workspace</gz-button>`,
     useCases: [
-      "Use primary for the single main action, and secondary or ghost for supporting actions.",
+      "Use primary for the single main action, soft for a tinted accent alternative, and secondary or ghost for supporting actions.",
       "Use loading for async commands instead of disabled so focus and width stay stable.",
       "Use accessible-when-disabled when a disabled button needs keyboard focus for a tooltip.",
     ],
@@ -101,10 +102,10 @@ export const CORE_COMPONENTS: readonly ComponentDoc[] = [
     attributes: [
       {
         name: "variant",
-        type: '"primary" | "secondary" | "ghost" | "danger"',
+        type: '"primary" | "soft" | "secondary" | "ghost" | "danger"',
         defaultValue: '"primary"',
         description:
-          "Emphasis style: primary fill, secondary bordered surface, ghost transparent, or danger red.",
+          "Emphasis style: primary fill, soft accent tint, secondary bordered surface, ghost transparent, or danger red.",
       },
       {
         name: "size",

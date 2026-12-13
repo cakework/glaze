@@ -335,6 +335,7 @@ export const UI_COMPONENTS: readonly ComponentDoc[] = [
     useCases: [
       "Present structured multi-column records where users compare values across rows.",
       'Choose density="compact" for dense logs or engineering tables instead of custom cell CSS.',
+      "Add bordered when wide specification tables benefit from vertical column dividers.",
       "Use <gz-card> lists instead when rows need multi-line layouts on narrow screens.",
     ],
     cautions: [
@@ -366,6 +367,12 @@ export const UI_COMPONENTS: readonly ComponentDoc[] = [
         type: "boolean",
         defaultValue: "false",
         description: "Pins <thead> <th> cells to the top of a height-constrained wrapper.",
+      },
+      {
+        name: "bordered",
+        type: "boolean",
+        defaultValue: "false",
+        description: "Adds subtle 1px vertical hairline dividers between adjacent columns.",
       },
     ],
     slots: [
