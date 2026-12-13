@@ -146,7 +146,7 @@ export class GzThemeToggle extends LitElement {
       .option[aria-pressed="true"] {
         background-color: var(--gz-theme-toggle-active-bg, var(--gz-bg-elevated));
         background-image: var(--gz-theme-toggle-active-gradient, var(--gz-surface-gradient));
-        color: var(--gz-fg-primary);
+        color: var(--gz-fg-emphasis);
         border-color: var(--gz-theme-toggle-active-border, var(--gz-border-default));
         box-shadow: var(--gz-theme-toggle-active-shadow, var(--gz-shadow-xs));
       }

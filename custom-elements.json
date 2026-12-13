@@ -4,72 +4,6 @@
   "modules": [
     {
       "kind": "javascript-module",
-      "path": "src/components/badge/gz-badge.ts",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "",
-          "name": "GzBadge",
-          "members": [
-            {
-              "kind": "field",
-              "name": "variant",
-              "type": {
-                "text": "BadgeVariant"
-              },
-              "default": "\"neutral\"",
-              "attribute": "variant",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "dot",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "attribute": "dot",
-              "reflects": true
-            }
-          ],
-          "attributes": [
-            {
-              "name": "variant",
-              "type": {
-                "text": "BadgeVariant"
-              },
-              "default": "\"neutral\"",
-              "fieldName": "variant"
-            },
-            {
-              "name": "dot",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "fieldName": "dot"
-            }
-          ],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "customElement": true
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "GzBadge",
-          "declaration": {
-            "name": "GzBadge",
-            "module": "src/components/badge/gz-badge.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
       "path": "src/components/accordion/gz-accordion.ts",
       "declarations": [
         {
@@ -737,78 +671,73 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/components/card/gz-card.ts",
+      "path": "src/components/banner/gz-banner.ts",
       "declarations": [
         {
           "kind": "class",
           "description": "",
-          "name": "GzCard",
+          "name": "GzBanner",
           "members": [
             {
               "kind": "field",
               "name": "variant",
               "type": {
-                "text": "CardVariant"
+                "text": "BannerVariant"
               },
-              "default": "\"default\"",
+              "default": "\"neutral\"",
               "attribute": "variant",
               "reflects": true
             },
             {
               "kind": "field",
-              "name": "padding",
+              "name": "heading",
               "type": {
-                "text": "CardPadding"
+                "text": "string"
               },
-              "default": "\"md\"",
-              "attribute": "padding",
+              "default": "\"\"",
+              "attribute": "heading"
+            },
+            {
+              "kind": "field",
+              "name": "dismissible",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "dismissible",
               "reflects": true
             },
             {
               "kind": "field",
-              "name": "headerEl",
+              "name": "dismissed",
               "type": {
-                "text": "HTMLDivElement | undefined"
+                "text": "boolean"
               },
-              "privacy": "private"
+              "default": "false",
+              "attribute": "dismissed",
+              "reflects": true
             },
             {
               "kind": "field",
-              "name": "footerEl",
+              "name": "ariaRole",
               "type": {
-                "text": "HTMLDivElement | undefined"
+                "text": "\"alert\" | \"status\""
               },
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "headerSlot",
-              "type": {
-                "text": "HTMLSlotElement | undefined"
-              },
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "footerSlot",
-              "type": {
-                "text": "HTMLSlotElement | undefined"
-              },
-              "privacy": "private"
-            },
-            {
-              "kind": "method",
-              "name": "syncSlotChrome",
               "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "leadingIcon",
+              "type": {
+                "text": "TemplateResult"
+              },
+              "privacy": "private",
+              "readonly": true
             },
             {
               "kind": "method",
-              "name": "handleSlotChange",
+              "name": "handleDismiss",
               "privacy": "private",
               "return": {
                 "type": {
@@ -817,22 +746,46 @@
               }
             }
           ],
+          "events": [
+            {
+              "name": "gz-dismiss",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ],
           "attributes": [
             {
               "name": "variant",
               "type": {
-                "text": "CardVariant"
+                "text": "BannerVariant"
               },
-              "default": "\"default\"",
+              "default": "\"neutral\"",
               "fieldName": "variant"
             },
             {
-              "name": "padding",
+              "name": "heading",
               "type": {
-                "text": "CardPadding"
+                "text": "string"
               },
-              "default": "\"md\"",
-              "fieldName": "padding"
+              "default": "\"\"",
+              "fieldName": "heading"
+            },
+            {
+              "name": "dismissible",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "dismissible"
+            },
+            {
+              "name": "dismissed",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "dismissed"
             }
           ],
           "superclass": {
@@ -845,10 +798,10 @@
       "exports": [
         {
           "kind": "js",
-          "name": "GzCard",
+          "name": "GzBanner",
           "declaration": {
-            "name": "GzCard",
-            "module": "src/components/card/gz-card.ts"
+            "name": "GzBanner",
+            "module": "src/components/banner/gz-banner.ts"
           }
         }
       ]
@@ -1216,18 +1169,18 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/components/banner/gz-banner.ts",
+      "path": "src/components/badge/gz-badge.ts",
       "declarations": [
         {
           "kind": "class",
           "description": "",
-          "name": "GzBanner",
+          "name": "GzBadge",
           "members": [
             {
               "kind": "field",
               "name": "variant",
               "type": {
-                "text": "BannerVariant"
+                "text": "BadgeVariant"
               },
               "default": "\"neutral\"",
               "attribute": "variant",
@@ -1235,102 +1188,31 @@
             },
             {
               "kind": "field",
-              "name": "heading",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "attribute": "heading"
-            },
-            {
-              "kind": "field",
-              "name": "dismissible",
+              "name": "dot",
               "type": {
                 "text": "boolean"
               },
               "default": "false",
-              "attribute": "dismissible",
+              "attribute": "dot",
               "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "dismissed",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "attribute": "dismissed",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "ariaRole",
-              "type": {
-                "text": "\"alert\" | \"status\""
-              },
-              "privacy": "private",
-              "readonly": true
-            },
-            {
-              "kind": "field",
-              "name": "leadingIcon",
-              "type": {
-                "text": "TemplateResult"
-              },
-              "privacy": "private",
-              "readonly": true
-            },
-            {
-              "kind": "method",
-              "name": "handleDismiss",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            }
-          ],
-          "events": [
-            {
-              "name": "gz-dismiss",
-              "type": {
-                "text": "CustomEvent"
-              }
             }
           ],
           "attributes": [
             {
               "name": "variant",
               "type": {
-                "text": "BannerVariant"
+                "text": "BadgeVariant"
               },
               "default": "\"neutral\"",
               "fieldName": "variant"
             },
             {
-              "name": "heading",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "fieldName": "heading"
-            },
-            {
-              "name": "dismissible",
+              "name": "dot",
               "type": {
                 "text": "boolean"
               },
               "default": "false",
-              "fieldName": "dismissible"
-            },
-            {
-              "name": "dismissed",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "fieldName": "dismissed"
+              "fieldName": "dot"
             }
           ],
           "superclass": {
@@ -1343,10 +1225,128 @@
       "exports": [
         {
           "kind": "js",
-          "name": "GzBanner",
+          "name": "GzBadge",
           "declaration": {
-            "name": "GzBanner",
-            "module": "src/components/banner/gz-banner.ts"
+            "name": "GzBadge",
+            "module": "src/components/badge/gz-badge.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/card/gz-card.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "GzCard",
+          "members": [
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "CardVariant"
+              },
+              "default": "\"default\"",
+              "attribute": "variant",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "padding",
+              "type": {
+                "text": "CardPadding"
+              },
+              "default": "\"md\"",
+              "attribute": "padding",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "headerEl",
+              "type": {
+                "text": "HTMLDivElement | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "footerEl",
+              "type": {
+                "text": "HTMLDivElement | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "headerSlot",
+              "type": {
+                "text": "HTMLSlotElement | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "footerSlot",
+              "type": {
+                "text": "HTMLSlotElement | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "syncSlotChrome",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "handleSlotChange",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            }
+          ],
+          "attributes": [
+            {
+              "name": "variant",
+              "type": {
+                "text": "CardVariant"
+              },
+              "default": "\"default\"",
+              "fieldName": "variant"
+            },
+            {
+              "name": "padding",
+              "type": {
+                "text": "CardPadding"
+              },
+              "default": "\"md\"",
+              "fieldName": "padding"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "GzCard",
+          "declaration": {
+            "name": "GzCard",
+            "module": "src/components/card/gz-card.ts"
           }
         }
       ]
@@ -6514,132 +6514,6 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/components/skeleton/gz-skeleton.ts",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "",
-          "name": "GzSkeleton",
-          "members": [
-            {
-              "kind": "field",
-              "name": "variant",
-              "type": {
-                "text": "SkeletonVariant"
-              },
-              "default": "\"text\"",
-              "attribute": "variant",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "width",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "attribute": "width"
-            },
-            {
-              "kind": "field",
-              "name": "height",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "attribute": "height"
-            },
-            {
-              "kind": "field",
-              "name": "lines",
-              "type": {
-                "text": "number"
-              },
-              "default": "1",
-              "attribute": "lines"
-            },
-            {
-              "kind": "field",
-              "name": "safeLineCount",
-              "type": {
-                "text": "number"
-              },
-              "privacy": "private",
-              "readonly": true
-            },
-            {
-              "kind": "method",
-              "name": "buildBoneStyle",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "string | typeof nothing"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "isMultiLine",
-                  "type": {
-                    "text": "boolean"
-                  }
-                }
-              ]
-            }
-          ],
-          "attributes": [
-            {
-              "name": "variant",
-              "type": {
-                "text": "SkeletonVariant"
-              },
-              "default": "\"text\"",
-              "fieldName": "variant"
-            },
-            {
-              "name": "width",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "fieldName": "width"
-            },
-            {
-              "name": "height",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "fieldName": "height"
-            },
-            {
-              "name": "lines",
-              "type": {
-                "text": "number"
-              },
-              "default": "1",
-              "fieldName": "lines"
-            }
-          ],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "customElement": true
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "GzSkeleton",
-          "declaration": {
-            "name": "GzSkeleton",
-            "module": "src/components/skeleton/gz-skeleton.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
       "path": "src/components/select/gz-select.ts",
       "declarations": [
         {
@@ -7225,6 +7099,132 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/skeleton/gz-skeleton.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "GzSkeleton",
+          "members": [
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "SkeletonVariant"
+              },
+              "default": "\"text\"",
+              "attribute": "variant",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "width",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "attribute": "width"
+            },
+            {
+              "kind": "field",
+              "name": "height",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "attribute": "height"
+            },
+            {
+              "kind": "field",
+              "name": "lines",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "attribute": "lines"
+            },
+            {
+              "kind": "field",
+              "name": "safeLineCount",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "buildBoneStyle",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string | typeof nothing"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "isMultiLine",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ]
+            }
+          ],
+          "attributes": [
+            {
+              "name": "variant",
+              "type": {
+                "text": "SkeletonVariant"
+              },
+              "default": "\"text\"",
+              "fieldName": "variant"
+            },
+            {
+              "name": "width",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "fieldName": "width"
+            },
+            {
+              "name": "height",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "fieldName": "height"
+            },
+            {
+              "name": "lines",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "fieldName": "lines"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "GzSkeleton",
+          "declaration": {
+            "name": "GzSkeleton",
+            "module": "src/components/skeleton/gz-skeleton.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/switch/gz-switch.ts",
       "declarations": [
         {
@@ -7688,7 +7688,7 @@
         {
           "kind": "variable",
           "name": "tableLightStyles",
-          "default": "` gz-table > table { width: 100%; border-collapse: collapse; border-spacing: 0; font-family: var(--gz-font-sans); font-size: var(--gz-text-sm); line-height: 1.45; font-variant-numeric: tabular-nums; color: var(--gz-fg-primary); text-align: left; } gz-table > table th { padding: var(--gz-space-2_5) var(--gz-space-4); font-size: var(--gz-text-xs); font-weight: 600; color: var(--gz-fg-secondary); background-color: var(--gz-bg-subtle); border-bottom: var(--gz-border-hairline, 1px) solid var(--gz-border-default); text-align: left; text-wrap: balance; white-space: nowrap; } gz-table > table td { padding: var(--gz-space-3) var(--gz-space-4); border-bottom: var(--gz-border-hairline, 1px) solid var(--gz-border-subtle); vertical-align: middle; } gz-table > table tbody tr:last-child td { border-bottom: 0; } @media (hover: hover) and (pointer: fine) { gz-table > table tbody tr:hover td { background-color: var(--gz-bg-hover); } } gz-table[density=\"compact\"] > table th { padding: var(--gz-space-1_5) var(--gz-space-3); } gz-table[density=\"compact\"] > table td { padding: var(--gz-space-2) var(--gz-space-3); } gz-table[sticky-header] > table thead th { position: sticky; top: 0; z-index: 1; } `"
+          "default": "` gz-table > table { width: 100%; border-collapse: collapse; border-spacing: 0; font-family: var(--gz-font-sans); font-size: var(--gz-text-sm); line-height: 1.45; font-variant-numeric: tabular-nums; color: var(--gz-fg-primary); text-align: left; } gz-table > table th { padding: var(--gz-space-2_5) var(--gz-space-4); font-size: var(--gz-text-xs); font-weight: 600; color: var(--gz-fg-secondary); background-color: var(--gz-bg-subtle); border-bottom: var(--gz-border-hairline, 1px) solid var(--gz-border-default); text-align: left; text-wrap: balance; white-space: nowrap; } gz-table > table td { padding: var(--gz-space-3) var(--gz-space-4); border-bottom: var(--gz-border-hairline, 1px) solid var(--gz-border-subtle); vertical-align: middle; } gz-table > table tbody tr:last-child td { border-bottom: 0; } @media (hover: hover) and (pointer: fine) { gz-table > table tbody tr:hover td { background-color: var(--gz-bg-hover); } } gz-table[density=\"compact\"] > table th { padding: var(--gz-space-1_5) var(--gz-space-3); } gz-table[density=\"compact\"] > table td { padding: var(--gz-space-2) var(--gz-space-3); } gz-table[sticky-header] > table thead th { position: sticky; top: 0; z-index: 1; } gz-table[bordered] > table th + th, gz-table[bordered] > table td + td { border-left: var(--gz-border-hairline, 1px) solid var(--gz-border-subtle); } `"
         },
         {
           "kind": "class",
@@ -7714,6 +7714,16 @@
               "default": "false",
               "attribute": "sticky-header",
               "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "bordered",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "bordered",
+              "reflects": true
             }
           ],
           "attributes": [
@@ -7732,6 +7742,14 @@
               },
               "default": "false",
               "fieldName": "stickyHeader"
+            },
+            {
+              "name": "bordered",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "bordered"
             }
           ],
           "superclass": {

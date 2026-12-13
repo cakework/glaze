@@ -46,11 +46,22 @@ describe("gz-button", () => {
     expect(el.getAttribute("variant")).toBe("primary");
     expect(el.getAttribute("size")).toBe("md");
 
-    for (const variant of ["primary", "secondary", "ghost", "danger"] as const) {
+    for (const variant of ["primary", "soft", "secondary", "ghost", "danger"] as const) {
       el.variant = variant;
       await el.updateComplete;
       expect(el.getAttribute("variant")).toBe(variant);
     }
+
+    const cssText = combinedStyles("gz-button");
+    expect(cssText).toMatch(
+      /:host\(\[variant="soft"\]\)\s+\.button\s*\{[^}]*background-color\s*:\s*var\(--gz-accent-bg\)[^}]*\}/,
+    );
+    expect(cssText).toMatch(
+      /:host\(\[variant="soft"\]\)\s+\.button\s*\{[^}]*color\s*:\s*var\(--gz-accent-text\)[^}]*\}/,
+    );
+    expect(cssText).toMatch(
+      /:host\(\[variant="soft"\]\)\s+\.button\s*\{[^}]*border-color\s*:\s*var\(--gz-accent-border\)[^}]*\}/,
+    );
 
     for (const size of ["sm", "md", "lg"] as const) {
       el.size = size;

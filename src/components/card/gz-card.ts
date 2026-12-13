@@ -90,6 +90,7 @@ export class GzCard extends LitElement {
         gap: var(--gz-space-3);
         min-height: var(--gz-card-header-min-height);
         padding: var(--gz-card-header-padding-y) var(--gz-card-padding-x);
+        color: var(--gz-fg-emphasis);
         border-bottom: var(--gz-border-hairline, 1px) solid var(--gz-border-subtle);
       }
 

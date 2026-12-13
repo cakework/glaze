@@ -5,7 +5,7 @@ import { defineElement } from "../../internal/define.js";
 import { animateElementSize } from "../../internal/motion.js";
 import { reducedMotionStyles, sharedStyles } from "../../styles/shared.js";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+export type ButtonVariant = "primary" | "soft" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
 export type ButtonType = "button" | "submit" | "reset";
 
@@ -98,6 +98,26 @@ export class GzButton extends LitElement {
         background-image: none;
         border-color: color-mix(in oklab, var(--gz-accent) 88%, var(--gz-accent-fg));
         box-shadow: var(--gz-shadow-solid-active);
+        transition-duration: var(--gz-duration-press);
+      }
+
+      :host([variant="soft"]) .button {
+        background-color: var(--gz-accent-bg);
+        color: var(--gz-accent-text);
+        border-color: var(--gz-accent-border);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        :host([variant="soft"]) .button:hover:not(:disabled):not([aria-disabled="true"]) {
+          background-color: color-mix(in oklab, var(--gz-accent) 16%, var(--gz-bg-canvas));
+          border-color: color-mix(in oklab, var(--gz-accent) 36%, transparent);
+        }
+      }
+
+      :host([variant="soft"]) .button:active:not(:disabled):not([aria-disabled="true"]) {
+        background-color: color-mix(in oklab, var(--gz-accent) 22%, var(--gz-bg-canvas));
+        border-color: color-mix(in oklab, var(--gz-accent) 42%, transparent);
+        box-shadow: var(--gz-shadow-inset);
         transition-duration: var(--gz-duration-press);
       }
 

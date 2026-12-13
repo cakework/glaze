@@ -809,8 +809,10 @@ describe("gz-table", () => {
 
     expect(el.density).toBe("comfortable");
     expect(el.stickyHeader).toBe(false);
+    expect(el.bordered).toBe(false);
     expect(el.getAttribute("density")).toBe("comfortable");
     expect(el.hasAttribute("sticky-header")).toBe(false);
+    expect(el.hasAttribute("bordered")).toBe(false);
 
     const wrapper = el.shadowRoot?.querySelector(".wrapper");
     const slot = el.shadowRoot?.querySelector<HTMLSlotElement>("slot");
@@ -825,10 +827,12 @@ describe("gz-table", () => {
 
     el.density = "compact";
     el.stickyHeader = true;
+    el.bordered = true;
     await el.updateComplete;
 
     expect(el.getAttribute("density")).toBe("compact");
     expect(el.hasAttribute("sticky-header")).toBe(true);
+    expect(el.hasAttribute("bordered")).toBe(true);
   });
 
   it("adopts horizontal-hairline table styles automatically and contains zero margin rules", async () => {
@@ -846,6 +850,8 @@ describe("gz-table", () => {
     expect(tableLightStyles).toContain("--gz-border-subtle");
     expect(tableLightStyles).toContain("--gz-bg-hover");
     expect(tableLightStyles).toContain("position: sticky");
+    expect(tableLightStyles).toContain("gz-table[bordered] > table th + th");
+    expect(tableLightStyles).toContain("gz-table[bordered] > table td + td");
 
     const hasAdopted =
       document.adoptedStyleSheets.some((sheet) =>

@@ -158,7 +158,7 @@ export class GzDialog extends LitElement {
         line-height: 1.25;
         letter-spacing: -0.015em;
         text-wrap: balance;
-        color: var(--gz-fg-primary);
+        color: var(--gz-fg-emphasis);
       }
 
       .close-button {

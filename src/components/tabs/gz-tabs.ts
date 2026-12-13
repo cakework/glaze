@@ -53,7 +53,7 @@ export class GzTab extends LitElement {
       }
 
       :host([selected]) {
-        color: var(--gz-fg-primary);
+        color: var(--gz-fg-emphasis);
       }
 
       :host([selected])::after {

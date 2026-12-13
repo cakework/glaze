@@ -146,7 +146,7 @@ export class GzToast extends LitElement {
 
       .title {
         font-weight: 600;
-        color: var(--gz-fg-primary);
+        color: var(--gz-fg-emphasis);
         text-wrap: balance;
       }
 

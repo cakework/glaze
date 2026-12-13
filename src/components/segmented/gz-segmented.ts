@@ -58,7 +58,7 @@ export class GzSegmentedItem extends LitElement {
       }
 
       :host([selected]) {
-        color: var(--gz-fg-primary);
+        color: var(--gz-fg-emphasis);
         border-color: var(--gz-segmented-selected-border, var(--gz-border-default));
         background-color: var(--gz-segmented-selected-bg, var(--gz-bg-elevated));
         background-image: var(--gz-segmented-selected-gradient, var(--gz-surface-gradient));

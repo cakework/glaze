@@ -38,7 +38,7 @@ export class GzAccordionItem extends LitElement {
         padding: var(--gz-space-3) var(--gz-space-4);
         border: 0;
         background-color: transparent;
-        color: var(--gz-fg-primary);
+        color: var(--gz-fg-emphasis);
         font-family: var(--gz-font-sans);
         font-size: var(--gz-text-sm);
         font-weight: 500;

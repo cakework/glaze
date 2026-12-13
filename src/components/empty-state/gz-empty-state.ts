@@ -62,7 +62,7 @@ export class GzEmptyState extends LitElement {
         line-height: 1.35;
         letter-spacing: -0.01em;
         text-wrap: balance;
-        color: var(--gz-fg-primary);
+        color: var(--gz-fg-emphasis);
       }
 
       .description {

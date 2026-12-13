@@ -59,6 +59,11 @@ gz-table[sticky-header] > table thead th {
   top: 0;
   z-index: 1;
 }
+
+gz-table[bordered] > table th + th,
+gz-table[bordered] > table td + td {
+  border-left: var(--gz-border-hairline, 1px) solid var(--gz-border-subtle);
+}
 `;
 
 const lightSheetsByDocument = new WeakMap<Document, CSSStyleSheet>();
@@ -163,6 +168,9 @@ export class GzTable extends LitElement {
 
   @property({ type: Boolean, attribute: "sticky-header", reflect: true })
   stickyHeader = false;
+
+  @property({ type: Boolean, reflect: true })
+  bordered = false;
 
   override connectedCallback(): void {
     super.connectedCallback();

@@ -59,7 +59,7 @@ export class GzBreadcrumbItem extends LitElement {
       }
 
       .current {
-        color: var(--gz-fg-primary);
+        color: var(--gz-fg-emphasis);
         font-weight: 500;
       }
 
