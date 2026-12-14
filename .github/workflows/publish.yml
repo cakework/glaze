@@ -2,17 +2,24 @@ name: Publish
 
 on:
   push:
-    tags:
-      - "v*"
+    tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build and package without publishing or creating a release
+        type: boolean
+        default: true
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v7
 
@@ -42,20 +49,72 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Verify and build
-        run: |
-          pnpm lint
-          pnpm typecheck
-          pnpm test
-          pnpm build
+      - name: Lint
+        run: pnpm lint
 
-      - name: Pack tarball
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+      - name: Package release archives
         run: |
-          mkdir -p .pack
-          pnpm pack --pack-destination .pack
+          mkdir -p release-artifacts
+          pnpm pack --pack-destination release-artifacts
+          # A branch ref contains slashes, which would break the upload glob.
+          name="glaze-assets-${GITHUB_REF_NAME//\//-}"
+          mkdir -p "release-artifacts/${name}"
+          cp -r bundle/. "release-artifacts/${name}/"
+          cp dist/base.css "release-artifacts/${name}/base.css"
+          cp README.md LICENSE "release-artifacts/${name}/"
+          tar -czf "release-artifacts/${name}.tar.gz" -C release-artifacts "${name}"
+          rm -rf "release-artifacts/${name}"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: |
+            release-artifacts/*.tgz
+            release-artifacts/*.tar.gz
+          if-no-files-found: error
 
       - name: Upgrade npm for OIDC trusted publishing
+        if: ${{ startsWith(github.ref, 'refs/tags/v') && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false)) }}
         run: npm install -g npm@latest
 
       - name: Publish to npm
-        run: npm publish .pack/*.tgz --provenance --access public
+        if: ${{ startsWith(github.ref, 'refs/tags/v') && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false)) }}
+        run: npm publish release-artifacts/*.tgz --provenance --access public
+
+  release:
+    needs: publish
+    # Publish only for a v* tag push, or a tag dispatch with dry_run turned off.
+    # The event check is required: an absent input compares equal to false.
+    if: ${{ startsWith(github.ref, 'refs/tags/v') && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false)) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: dist
+
+      - name: Write checksums
+        run: cd dist && sha256sum -- *.tgz *.tar.gz > SHA256SUMS
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "${GITHUB_REF_NAME}"
+          --repo "${GITHUB_REPOSITORY}"
+          --title "${GITHUB_REF_NAME}"
+          --generate-notes
+          --verify-tag
+          dist/*
